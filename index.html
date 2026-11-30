@@ -272,6 +272,8 @@ footer .corp .fnote{margin-top:10px;font-size:13px;color:var(--mute)}
   .cbtn{padding:5px 9px;font-size:13px;min-height:38px}.cbtn.a2h{font-size:13px}}
 .a2card{display:grid;gap:2px;width:100%;text-align:left;margin-top:12px;border:1px solid var(--line);background:var(--soft);border-radius:14px;padding:12px 14px;font:inherit;color:var(--ink);cursor:pointer}
 .a2card b{font-size:16px}.a2card span{font-size:14px;color:var(--mute)}
+/* 已有人報名（還沒成團）的日期 */
+.d .pd{font-size:13px;font-weight:700;color:light-dark(#b45309,#fbbf24)}
 /* 免小費 */
 .notip{margin:8px 0 0;display:inline-block;background:light-dark(#ecf8f0,#173323);color:light-dark(#11753d,#7fe0a6);font-weight:700;font-size:15px;border-radius:10px;padding:6px 12px}
 .ntl{display:block;color:light-dark(#11753d,#7fe0a6);font-weight:700;font-size:15px}
@@ -1638,7 +1640,7 @@ function renderRec(reshuffle) {
   const need = t => (t.minGroup || 15) - t.paid;
   // 一半「熱門」（已成團、快成團、名額不多），一半「隨機好行程」（有行程表、還有位子）；每次打開都不一樣
   const w = t => 1 + (t.departed ? 3 : 0) + (!t.departed && t.paid && need(t) <= 5 ? 3 : 0) + (t.seats <= 8 ? 2 : 0) + (t.pdf && t.pdf.fileId ? 2 : 0);
-  const pool = PUB.tours.filter(t => t.bookable && !t.waitlist && t.date >= d0 && t.date <= d1 && t.pdf);
+  const pool = PUB.tours.filter(t => t.departed && t.bookable && !t.waitlist && t.date >= d0 && t.date <= d1 && t.pdf);   // 本週推薦只挑已成團的（吳頡霖 11/30）
   const keyed = pool.map(t => [Math.pow(Math.random(), 1 / w(t)), t]).sort((a, b) => b[0] - a[0]).map(x => x[1]);   // 依權重隨機排
   const seen = new Set(), perDest = {}, pick = [];
   for (const t of keyed) { const g = groupKey(t); if (seen.has(g) || seen.has(t.title) || (perDest[t.dest] || 0) >= 1) continue; seen.add(g); seen.add(t.title); perDest[t.dest] = 1; pick.push(t); if (pick.length >= 10) break; }
@@ -1670,13 +1672,15 @@ function render(keep) {
   // 先依地區、目的地分段，段內再依出發日或價格
   const destCount = {}; rows.forEach(t => destCount[t.dest] = (destCount[t.dest] || 0) + 1);
   // 同名行程排在一起：每個行程名稱取最早出發日（或最低價）當排序依據
-  const titleKey = {};
+  const titleKey = {}, heat = {};   // heat：同一個行程有成團的日期 2、有人報名 1、都沒人 0 → 同目的地裡排前面
+  for (const [, g] of groups) { const t = g[0].dest + '|' + g[0].title, v = g.some(x => x.departed) ? 2 : g.some(x => x.paid > 0) ? 1 : 0; heat[t] = Math.max(heat[t] || 0, v); }
   for (const [, g] of groups) { const t = g[0].dest + '|' + g[0].title, v = byPrice ? minP(g) : g[0].date; if (titleKey[t] == null || v < titleKey[t]) titleKey[t] = v; }
   const cmp = (x, y) => x < y ? -1 : x > y ? 1 : 0;
   let gs = [...groups.entries()].sort((a, b) => {
     if (listMode) return lIdx(a[1]) - lIdx(b[1]) || cmp(a[1][0].date, b[1][0].date);
     const A = a[1][0], B = b[1][0];
     return (co.indexOf(A.category || '其他') - co.indexOf(B.category || '其他')) || (destCount[B.dest] - destCount[A.dest]) || A.dest.localeCompare(B.dest, 'zh-Hant')
+      || (byPrice ? 0 : (heat[B.dest + '|' + B.title] - heat[A.dest + '|' + A.title]))
       || cmp(titleKey[A.dest + '|' + A.title], titleKey[B.dest + '|' + B.title]) || A.title.localeCompare(B.title, 'zh-Hant')
       || (byPrice ? minP(a[1]) - minP(b[1]) : cmp(A.date, B.date));
   });
@@ -1771,7 +1775,7 @@ function stub(t, f, ok) {
   const d = ymd(t.date), s = statusOf(t);
   const tagOpen = `<button class="d ${t.bookable ? '' : 'full'}" type="button" data-id="${esc(t.id)}">`;
   return `${tagOpen}<div class="dt">${d.m}/${d.d}<i>週${d.w}</i>${f && t.days !== f.days ? `<em class="bd">${t.days} 天</em>` : ''}</div>
-    <div class="pr">${money(t.price)}${ok === 'some' && saveOf(t) ? `<span class="tg">${saleName(t)}</span>` : ''}</div><div class="st ${s[0]}"><span class="sl">${s[1]}</span>${s[2] ? `<span class="gs">・${s[2]}</span>` : ''}</div>${(() => { const pm = (t.promos || []).filter(p => !(ok !== 'none' && isEarlyP(p))); return pm.length ? `<span class="pm">${esc(pm.join('・'))}</span>` : ''; })()}</button>`;
+    <div class="pr">${money(t.price)}${ok === 'some' && saveOf(t) ? `<span class="tg">${saleName(t)}</span>` : ''}</div><div class="st ${s[0]}"><span class="sl">${s[1]}</span>${s[2] ? `<span class="gs">・${s[2]}</span>` : ''}</div>${!t.departed && t.bookable && t.paid > 0 ? `<div class="pd">已有 ${t.paid} 人報名</div>` : ''}${(() => { const pm = (t.promos || []).filter(p => !(ok !== 'none' && isEarlyP(p))); return pm.length ? `<span class="pm">${esc(pm.join('・'))}</span>` : ''; })()}</button>`;
 }
 
 /* ---------- 行程頁：同一頁看 PDF ＋ 報名資訊（不用跳出去） ---------- */
