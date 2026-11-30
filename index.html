@@ -379,12 +379,38 @@ h1{font-weight:700;font-size:clamp(26px,5.6vw,36px);letter-spacing:.02em;color:v
 .hgrid.rack button[aria-pressed=true] .cv{outline:3px solid var(--sea);outline-offset:2px}
 .hgrid.rack button[aria-pressed=true]{color:var(--sea)}
 .hgrid.rack button:focus-visible{outline:none}.hgrid.rack button:focus-visible .cv{outline:3px solid var(--ink);outline-offset:2px}
-.hmore{display:none!important}
 /* 主題：一行滑動 */
 .themes2 .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.themes2 .chips::-webkit-scrollbar{display:none}
 .chip{background:var(--bg);border:1px solid var(--line);font-weight:500;flex:none}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .chip small{opacity:.55}
+/* 熱門地區：大圖卡片 */
+.hgrid.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;border:0;border-radius:0;background:none;overflow:visible}
+.hgrid.dgrid button{position:relative;display:block;padding:0;border:0;border-radius:14px;overflow:hidden;aspect-ratio:4/3;min-height:0;background:var(--soft);cursor:pointer;text-align:left}
+.hgrid.dgrid img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hgrid.dgrid button::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.66),rgba(0,0,0,0) 58%)}
+.hgrid.dgrid .dn{position:absolute;left:12px;right:10px;bottom:10px;z-index:1;color:#fff;font-size:20px;font-weight:800;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.hgrid.dgrid .dn small{display:block;margin-top:2px;font-size:14px;font-weight:500;color:#fff;opacity:.95}
+.hgrid.dgrid button[aria-pressed=true]{outline:3px solid var(--sea);outline-offset:2px}
+.hgrid.dgrid button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media(min-width:700px){.hgrid.dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hmore{display:block;width:100%;margin-top:10px;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+/* 快速按鈕 */
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -2px 2px;padding:2px}
+.quick::-webkit-scrollbar{display:none}.quick:empty{display:none}
+.qk{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:42px;font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer}
+.qk[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+/* 客人評價 */
+.revs{margin-top:28px}
+.gsc{color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}.gsc b{font-size:17px;font-weight:800}.gsc small{margin-left:6px;color:var(--link);font-size:14px}
+.rvs{display:grid;grid-auto-flow:column;grid-auto-columns:82%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 0 6px;scrollbar-width:none}
+.rvs::-webkit-scrollbar{display:none}@media(min-width:700px){.rvs{grid-auto-columns:300px}}
+.rv{margin:0;scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;display:flex;flex-direction:column;gap:8px}
+.rvst{color:#f5a623;letter-spacing:2px;font-size:15px}
+.rv blockquote{margin:0;font-size:16px;line-height:1.65;color:var(--ink);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.rv figcaption{margin-top:auto;display:flex;flex-direction:column;font-size:14px;color:var(--mute)}.rv figcaption b{color:var(--ink);font-size:15px}
+.rvgo{align-self:flex-start;border:0;background:none;padding:4px 0;color:var(--link);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.rvn{margin:4px 0 0;font-size:13px;color:var(--mute)}
 /* 本週推薦：大封面 */
 .rec{margin-top:26px}
 .rc{border:1px solid var(--line);border-radius:14px}
@@ -413,7 +439,7 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 #a2{bottom:calc(72px + env(safe-area-inset-bottom))}
 @media(min-width:700px){#a2{bottom:96px}}
 /* 不同畫面顯示不同區塊 */
-body:not([data-view=home]) .hero,body:not([data-view=home]) #hotWrap,body:not([data-view=home]) #rec{display:none}
+body:not([data-view=home]) .hero,body:not([data-view=home]) #hotWrap,body:not([data-view=home]) #rec,body:not([data-view=home]) #revs,body:not([data-view=home]) #quick{display:none}
 body[data-view=home] #qbar{display:none}
 body[data-view=fav] .panel,body[data-view=recent] .panel,body[data-view=fav] #count,body[data-view=recent] #count{display:none}
 .ahead{padding:14px 0 4px}.ahead h1{font-size:28px}.ahead p{margin:4px 0 0;color:var(--mute);font-size:15px}
@@ -485,6 +511,7 @@ body[data-view=area] .panel{padding-top:8px}
       <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="搜尋目的地、日期、關鍵字…" aria-label="搜尋目的地、日期、關鍵字"></label>
       <button class="fbtn" id="fBtn" type="button" aria-label="篩選條件"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><em id="fN" hidden></em></button>
     </div>
+    <div class="quick" id="quick" aria-label="快速篩選"></div>
     <div class="qbar" id="qbar"></div>
     <div class="hot" id="hotWrap">
       <div class="hh"><b><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9h17M3.5 15h17M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>熱門地區</b><button type="button" id="allBtn">查看所有地區 ›</button></div>
@@ -495,6 +522,7 @@ body[data-view=area] .panel{padding-top:8px}
   </section>
   <div class="mbar" id="mbar" hidden><div class="chips" id="dchips"></div><div class="chips" id="mchips"></div></div>
   <section class="rec" id="rec" hidden aria-label="本週推薦"><div class="rech"><b>本週推薦</b><button class="sbtn" type="button" id="recMore">換一批</button></div><div class="recs" id="recs"></div></section>
+  <section class="revs" id="revs" hidden aria-label="客人評價"><div class="rech"><b>客人回來怎麼說</b><a class="gsc" href="https://www.google.com/maps/place/%E6%89%BE%E5%88%B0%E4%BA%86%E6%97%85%E8%A1%8C%E7%A4%BE%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/data=!4m2!3m1!1s0x0:0x1079f3841b2ea52f" target="_blank" rel="noopener" data-ev="reviews">Google <b>4.9</b> ★<small>近 2 萬則評論 ›</small></a></div><div class="rvs" id="rvs"></div><p class="rvn">節錄自找到了旅行社 Google 商家頁的評論，姓名已部分遮蔽。</p></section>
   <div class="meta" id="count"></div>
   <div id="list" aria-live="polite"></div>
 </main>
@@ -520,6 +548,7 @@ body[data-view=area] .panel{padding-top:8px}
       <p>傳真：04-23101102</p>
       <p class="fnote">團費與名額會隨時變動，報名前請以 LINE 客服確認為準。</p>
       <p class="fnote"><a href="/privacy.html">消費者權益保護與隱私權政策</a></p>
+      <p class="fnote">地區風景照片：Unsplash</p>
     </div>
     <div><button type="button" id="impBtn">管理者：手動匯入動態</button></div>
     <section id="imp" aria-label="手動匯入">
@@ -554,7 +583,7 @@ body[data-view=area] .panel{padding-top:8px}
       <div id="themeWrap" class="fac"><p class="lab">想玩什麼</p><div class="chips" id="themes"></div></div>
       <label class="tog"><input type="checkbox" id="fSeat" checked>只看還可以報名的</label>
       <div class="sels">
-        <select id="fStat" aria-label="報名狀況"><option value="">報名狀況不限</option><option value="any">已有人報名</option><option value="five">已付訂 5 人以上</option><option value="go">已成團</option></select>
+        <select id="fStat" aria-label="報名狀況"><option value="">報名狀況不限</option><option value="any">已有人報名</option><option value="five">已付訂 5 人以上</option><option value="go">已成團</option><option value="last">最後名額（剩 8 位內）</option></select>
         <select id="fPrice" aria-label="價格" class="priceSel"><option value="">價格不限</option><option value="0-30000">3 萬以下</option><option value="30000-50000">3～5 萬</option><option value="50000-100000">5～10 萬</option><option value="100000-99999999">10 萬以上</option></select>
         <select id="fSort" aria-label="排序"><option value="date">依出發日</option><option value="price">價格低到高</option></select>
       </div>
@@ -1386,6 +1415,25 @@ const HOT = [['韓國', t => t.category === '韓國'], ['日本', t => t.categor
   ['巴爾幹', t => /巴爾幹/.test(t.dest + t.title)], ['瑞士', t => /瑞士/.test(t.dest + t.title)], ['奧捷', t => /奧捷|奧地利・捷克|捷克/.test(t.dest + t.title)],
   ['張家界', t => /張家界/.test(t.dest)], ['哈爾濱', t => /哈爾濱|雪鄉/.test(t.dest + t.title)], ['希臘', t => /希臘/.test(t.dest)]];   // 順序照吳頡霖指定
 const hotFn = n => (HOT.find(h => h[0] === n) || [])[1];
+// 熱門地區大圖：Unsplash 免費授權照片（公司 Sheet 的 photos 有填就優先用那張）
+const DEST_PH = { 韓國: 'photo-1638964663550-e2123ac8900b', 日本: 'photo-1762018824220-d4a9ebda2b28', 越南: 'photo-1643029891412-92f9a81a8c16', 泰國: 'photo-1736128023093-9a2d76b20cf2',
+  芬蘭: 'photo-1505136026201-bbc1bc0949fa', 羅浮敦: 'photo-1710762635726-531b4a22d4ca', 巴爾幹: 'photo-1414862625453-d87604a607e4', 瑞士: 'photo-1572041341933-57caa3b8f6d5',
+  奧捷: 'photo-1572376390533-dca20771dc30', 張家界: 'photo-1567266565245-c08dc046815f', 哈爾濱: 'photo-1716308352490-271359910f14', 希臘: 'photo-1783442828255-cd8ea1f13750' };
+const phUrl = (id, w) => `https://images.unsplash.com/${id}?w=${w}&h=${Math.round(w * .75)}&fit=crop&auto=format&q=70`;
+// 快速按鈕：點一下＝幫客人設好篩選條件，再點一下取消
+const isLast = t => t.bookable && !t.waitlist && t.seats != null && t.seats <= 8;
+const QUICK = [['s:last', '🔥 最後名額', isLast], ['s:go', '✅ 已成團', t => t.departed && t.bookable], ['p:0-30000', '💰 3 萬以下', t => t.price <= 30000 && t.bookable],
+  ['d:台中', '台中出發', t => t.depart === '台中'], ['d:高雄', '高雄出發', t => t.depart === '高雄'],
+  ['t:雪景', '❄️ 雪景'], ['t:溫泉', '♨️ 溫泉'], ['t:極光', '🌌 極光'], ['t:賞櫻', '🌸 賞櫻'], ['t:親子', '👨‍👩‍👧 親子']];
+const qOn = k => { const [ty, v] = [k.slice(0, 1), k.slice(2)]; return ty === 's' ? $('#fStat').value === v : ty === 'p' ? $('#fPrice').value === v : ty === 'd' ? dep === v : theme === v; };
+// 客人評價：只放 Google 上的真實評論（節錄原文，不改字），trip 有團時可以點去看
+const REVIEWS = [
+  { n: '羅O惠', d: '2026-11-10', trip: '巴爾幹 18 天', h: '巴爾幹', x: '這次18天的巴爾幹半島之旅讓我們留下滿滿的美好回憶…行程時間掌控、解說詳實鉅細靡遺、危機處理能力等等都超級專業。' },
+  { n: 'Grant V.', d: '2026-11-10', trip: '克羅埃西亞・斯洛維尼亞 15 天', q: '克羅埃西亞', x: '15天的旅程，有美景、有故事、有歡笑，也有許多值得珍藏的瞬間。…感謝找到了旅行社精心設計行程，讓這趟旅程如此豐富，也感謝我的業務推薦~' },
+  { n: '鄭O成', d: '2026-11-02', trip: '芬蘭極光 10 天', h: '芬蘭', x: '謝謝業務在旅途中一直關心是否安好及滿意…本次旅程加上了兩次觀看極光及各項景點的安排玩的非常開心' },
+  { n: '蔡OO', d: '2026-10-14', trip: '瑞士火車 15 天', h: '瑞士', x: '老公帶我參加找到了旅行社10/3瑞士火車15天，留下美好的旅行👍👍👍…下次一定會再來參加的😄😄😄' },
+  { n: 'Angela C.', d: '2026-11-02', trip: '芬蘭極光', h: '芬蘭', x: '第一次參加找到了旅行社，我覺得他的CP值各方面都非常的高，我會介紹我朋友來參加這個旅行社' },
+  { n: '劉OO', d: '2026-10-13', trip: '克羅埃西亞・斯洛維尼亞 10 天', q: '克羅埃西亞', x: '行程安排豐富走訪許多城鎮，十六湖及亞得里亞海真的好美，自費行程彈性選擇，每個行程都非常值得！' }];
 // 主題：從行程名稱、團型判斷（雪梨不算雪）
 const THEMES = [['雪景', /玩雪|雪景|雪壁|雪璧|樹冰|雪鄉|滑雪|破冰|冰柱|霧冰|冰雪/], ['極光', /極光/], ['賞櫻', /櫻/], ['賞楓', /楓|銀杏/], ['賞花', /花季|鬱金香|油菜花|杜鵑|芝櫻|紫藤|花田|牡丹|賞花/], ['溫泉', /溫泉/], ['親子', /親子|迪士尼|樂園|AQUAFIELD/], ['無購物', /無購物/], ['聖誕市集', /聖誕/], ['跨年', /跨年/], ['火車鐵道', /火車|鐵道|列車/], ['海島', /(?<![冰半])島(?!根)|峇里|帛琉|宿霧|富國|沙巴|長灘/]];
 /* ---------- 收藏、看過的（存在客人自己的手機） ---------- */
@@ -1483,7 +1531,7 @@ function pass(t, skip) {
     && (skip === 'mon' || !$('#dFrom').value || t.date >= $('#dFrom').value) && (skip === 'mon' || !$('#dTo').value || t.date <= $('#dTo').value)
     && (skip === 'theme' || theme === '全部' || themeOf(t).includes(theme))
     && (skip === 'hot' || !hot || (hotFn(hot) || (() => true))(t))
-    && (!stt || (stt === 'any' ? (t.paid + t.hold) > 0 : stt === 'five' ? t.paid >= 5 : t.departed))
+    && (!stt || (stt === 'any' ? (t.paid + t.hold) > 0 : stt === 'five' ? t.paid >= 5 : stt === 'last' ? isLast(t) : t.departed))
     && t.price >= pr[0] && t.price <= pr[1]
     && (!q || q.split(/\s+/).every(w => qHit(t, w)));
 }
@@ -1578,14 +1626,18 @@ function setup() {
   $('#themeWrap').hidden = !th.length && theme === '全部';
   chipList($('#themes'), 't', [['全部', '都看看', null]].concat(th.map(n => [n, n, tc[n]])), theme);
   // 熱門地區格子：有團的前 12 個
-  const hb = T.filter(t => pass(t, 'hot')), hs = HOT.map(([n, f]) => [n, hb.filter(f).length]).filter(x => x[1] > 0).slice(0, 12);
-  $('#hotWrap').hidden = !hs.length || (!hot && (hs.length < 3 || !!$('#q').value.trim()));   // 打字搜尋時先收起熱門地區，讓結果早點出現
-  const PH = PUB.photos || {}, lim = hs.length;
-  // 每個地區拿「出發日最多的那份 DM」當封面
-  const cover = n => { if (PH[n]) return PH[n]; const f = (HOT.find(x => x[0] === n) || [])[1]; if (!f) return ''; const cnt = {}; hb.filter(f).forEach(t => { const id = t.pdf && t.pdf.fileId; if (id) cnt[id] = (cnt[id] || 0) + 1; }); const best = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; return best ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(best) + '&sz=w320' : ''; };
-  $('#hot').className = 'hgrid rack';
-  $('#hot').innerHTML = hs.slice(0, lim).map(([n, c]) => { const u = cover(n); return `<button type="button" data-h="${esc(n)}" aria-pressed="${hot === n}"><span class="cv"${u ? ` style="background-image:url('${esc(u)}')"` : ''}>${u ? '' : '✈'}</span>${esc(n)}<small>${c} 個出發日</small></button>`; }).join('');
-  $('#hotMore').hidden = true;
+  const hb = T.filter(t => pass(t, 'hot')), hs = HOT.map(([n, f]) => { const r = hb.filter(f); return [n, r.length, new Set(r.map(groupKey)).size]; }).filter(x => x[1] > 0).slice(0, 12);
+  const anyF = dep !== '全部' || mon !== '全部' || theme !== '全部' || !!($('#fPrice').value || $('#fStat').value || $('#dFrom').value || $('#dTo').value);
+  $('#hotWrap').hidden = !hs.length || (!hot && (hs.length < 3 || !!$('#q').value.trim() || anyF));   // 打字搜尋或點了快速按鈕時先收起，讓結果早點出現
+  const PH = PUB.photos || {}, lim = hotOpen || hot ? hs.length : 6;
+  // 封面：Sheet 填的照片 → 內建風景照 → 出發日最多的那份 DM
+  const cover = n => { if (PH[n]) return PH[n]; if (DEST_PH[n]) return phUrl(DEST_PH[n], 480); const f = (HOT.find(x => x[0] === n) || [])[1]; if (!f) return ''; const cnt = {}; hb.filter(f).forEach(t => { const id = t.pdf && t.pdf.fileId; if (id) cnt[id] = (cnt[id] || 0) + 1; }); const best = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; return best ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(best) + '&sz=w480' : ''; };
+  $('#hot').className = 'hgrid dgrid';
+  $('#hot').innerHTML = hs.slice(0, lim).map(([n, c, g]) => { const u = cover(n); return `<button type="button" data-h="${esc(n)}" aria-pressed="${hot === n}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="dn">${esc(n)}<small>${g} 個行程</small></span></button>`; }).join('');
+  $('#hotMore').hidden = hs.length <= 6 || !!hot; $('#hotMore').textContent = hotOpen ? '收起' : `看更多地區（還有 ${hs.length - 6} 個）`;
+  // 快速按鈕：沒有團的按鈕不顯示
+  const fut = T.filter(t => t.bookable);
+  $('#quick').innerHTML = QUICK.filter(([k, , f]) => qOn(k) || fut.some(f || (t => themeOf(t).includes(k.slice(2))))).map(([k, l]) => `<button type="button" class="qk" data-q="${esc(k)}" aria-pressed="${qOn(k)}">${esc(l)}</button>`).join('');
   // 目前套用的條件（點一下拿掉）
   const act = [];
   if (hot) act.push(['hot', hot]);
@@ -1634,6 +1686,7 @@ function setup() {
 // 本週推薦：近 1 週～4 個月內出發、快成團或名額不多的，每個行程一張、同目的地最多 2 張（只在沒選條件時顯示）
 function renderRec(reshuffle) {
   const idle = page === 'home' && !hot && cat === '全部' && dest === '全部' && dep === '全部' && mon === '全部' && theme === '全部' && !$('#q').value && !$('#dFrom').value && !$('#dTo').value && !$('#fPrice').value && !$('#fStat').value;
+  renderRevs(idle);
   if (!idle) { $('#rec').hidden = true; return; }
   if (!reshuffle && $('#recs').childElementCount && $('#recs').dataset.v === PUB.lastSuccessAt) { $('#rec').hidden = false; return; }   // 篩選來回切換時不要一直換
   const now = Date.now(), d0 = new Date(now + 7 * 864e5).toISOString().slice(0, 10), d1 = new Date(now + 180 * 864e5).toISOString().slice(0, 10);
@@ -1653,6 +1706,11 @@ function renderRec(reshuffle) {
     const ph = photoOf(t), img = ph ? ` style="background-image:url('${esc(ph)}')"` : t.pdf && t.pdf.fileId ? ` style="background:#f6eef1 center/contain no-repeat url('https://drive.google.com/thumbnail?id=${encodeURIComponent(t.pdf.fileId)}&sz=w400')"` : '';
     return `<button class="rc" type="button" data-id="${esc(t.id)}"><div class="im"${img}><span class="bg">${esc(badge)}</span>${img ? '' : `<em>${esc(t.dest)}</em>`}</div><div class="tx"><span class="mt">${esc(t.dest)}・${t.days || '?'} 天・${esc(depTxt(t.depart))}出發</span><h3>${esc(t.title)}</h3><span class="why">👉 ${esc(why)}</span><span class="mt">${d.m}/${d.d}（週${d.w}）出發</span><span class="pp">${money(t.price)}${saveOf(t) ? `<s class="was">${kNum(t.listPrice)}</s>` : ''}</span></div></button>`; }).join('');
   $('#recs').scrollLeft = 0;
+}
+function renderRevs(idle) {
+  $('#revs').hidden = !idle || !REVIEWS.length; if (!idle || $('#rvs').childElementCount) return;
+  const has = r => PUB.tours.some(t => t.bookable && (r.h ? (hotFn(r.h) || (() => false))(t) : qHit(t, r.q.toLowerCase())));
+  $('#rvs').innerHTML = REVIEWS.map((r, i) => `<figure class="rv"><div class="rvst" aria-label="5 顆星">★★★★★</div><blockquote>${esc(r.x)}</blockquote><figcaption><b>${esc(r.n)}</b><span>${esc(r.trip)}・${esc(r.d.slice(0, 7).replace('-', '/'))}</span></figcaption>${has(r) ? `<button type="button" class="rvgo" data-rv="${i}">看${esc(r.h || r.q)}的行程 ›</button>` : ''}</figure>`).join('');
 }
 function setupDests() { setup(); }
 let pvDone = false;
@@ -2008,6 +2066,11 @@ chipEv('#themes', 't', v => { theme = v; if (v !== '全部') ev('theme', null, v
 const clearAll = () => { cat = dest = dep = mon = theme = '全部'; hot = null; $('#q').value = ''; $('#fStat').value = ''; $('#fPrice').value = ''; $('#dFrom').value = ''; $('#dTo').value = ''; setup(); };
 $('#clear').addEventListener('click', clearAll);
 $('#hotMore').addEventListener('click', () => { hotOpen = !hotOpen; setup(); });
+$('#quick').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; const k = b.dataset.q, ty = k.slice(0, 1), v = k.slice(2), on = qOn(k);
+  if (ty === 's') $('#fStat').value = on ? '' : v; else if (ty === 'p') $('#fPrice').value = on ? '' : v; else if (ty === 'd') dep = on ? '全部' : v; else theme = on ? '全部' : v;
+  if (!on) ev('quick', null, b.textContent); setup(); if (!on) setTimeout(() => { const y = $('#quick').getBoundingClientRect().top + scrollY - 12; window.scrollTo({ top: y, behavior: 'smooth' }); }, 60); });
+$('#rvs').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b) return; const r = REVIEWS[+b.dataset.rv]; ev('review', null, r.trip);
+  if (r.h) { hot = r.h; cat = dest = mon = '全部'; } else $('#q').value = r.q; page = 'home'; setup(); window.scrollTo({ top: 0 }); });
 $('#hot').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; ev('hot', null, b.dataset.h); hot = b.dataset.h; cat = dest = '全部'; mon = '全部'; page = 'home'; setup(); });
 $('#act').addEventListener('click', e => { const b = e.target.closest('[data-x]'); if (!b) return; const k = b.dataset.x;
   if (k === 'all') return clearAll(); if (k === 'hot') hot = null; if (k === 'cat') { cat = '全部'; dest = '全部'; } if (k === 'dest') dest = '全部'; if (k === 'dep') dep = '全部'; if (k === 'mon') mon = '全部'; if (k === 'theme') theme = '全部';
