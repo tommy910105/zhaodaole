@@ -1464,7 +1464,7 @@ const ME_PIC = (document.getElementById('mePic') || {}).src || '';
 const lineMsg = t => isMobile ? 'https://line.me/R/oaMessage/' + encodeURIComponent(CONFIG.LINE_ID) + '/?' + encodeURIComponent(t) : CONFIG.LINE_URL;
 // 業務模式：只有吳頡霖自己的手機打開過 zhaodaole.com.tw/#me 才看得到「多選傳給客人」，客人看不到；#me-off 關掉
 if (location.hash === '#me' || location.hash === '#me-off') { store.set('zdl-me', location.hash === '#me' ? 1 : 0); history.replaceState(null, '', location.pathname + location.search); }
-const IS_ME = !!store.get('zdl-me');
+let IS_ME = !!store.get('zdl-me');
 if (IS_ME) document.documentElement.classList.add('me');
 const todayStr = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
 
@@ -2205,6 +2205,10 @@ $('#list').addEventListener('click', e => { const m = e.target.closest('[data-mo
 let qT = null, qE = null, qComposing = false;
 // 注音／拼音還在選字時不要搜尋，不然 iPhone 的選字列會被打斷（打不出中文）
 $('#q').addEventListener('compositionstart', () => { qComposing = true; clearTimeout(qT); });
+// 業務模式也能在「加到主畫面」的 App 裡開：在搜尋框輸入 #me（關掉輸入 #me-off）。主畫面 App 跟瀏覽器的記憶是分開的
+function meCode() { const v = $('#q').value.trim().toLowerCase(); if (v !== '#me' && v !== '#me-off') return false;
+  const on = v === '#me'; store.set('zdl-me', on ? 1 : 0); IS_ME = on; document.documentElement.classList.toggle('me', on); if (!on && picking) setPicking(false);
+  $('#q').value = ''; $('#q').blur(); qxUI(); setup(); showToast(on ? '已開啟業務模式（多選傳給客人）' : '已關閉業務模式'); return true; }
 $('#q').addEventListener('compositionend', () => { qComposing = false; clearTimeout(qT); qT = setTimeout(setup, 200); });
 $('#q').addEventListener('focus', ensureKw);
 // 搜尋框有字時顯示「✕ 清除」，客人不用自己一個字一個字刪
@@ -2220,8 +2224,16 @@ function resetHome() {
 }
 $('#brandHome').addEventListener('click', e => { if (e.target.closest('a')) return; ev('logoHome'); resetHome(); });
 $('#brandHome').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resetHome(); } });
-$('#q').addEventListener('input', e => { if (e.isComposing || qComposing) return; ensureKw(); clearTimeout(qT); qT = setTimeout(setup, 200); clearTimeout(qE); qE = setTimeout(() => { const v = $('#q').value.trim(); if (v) ev('search', null, v); }, 1500); });
-['#fStat', '#fPrice', '#dFrom', '#dTo'].forEach(s => $(s).addEventListener('change', () => { if (s[1] === 'd') mon = '全部'; setup(); }));
+$('#q').addEventListener('input', e => { if (e.isComposing || qComposing) return; if (meCode()) return; ensureKw(); clearTimeout(qT); qT = setTimeout(setup, 200); clearTimeout(qE); qE = setTimeout(() => { const v = $('#q').value.trim(); if (v) ev('search', null, v); }, 1500); });
+['#fStat', '#fPrice'].forEach(s => $(s).addEventListener('change', setup));
+// 出發日區間：像訂房網站，選了最早出發日，第二格就從那天開始選（吳頡霖 12/1）
+const addDays = (v, n) => { const d = new Date(v + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function dMins() { const n = new Date(), td = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); $('#dFrom').min = td; $('#dTo').min = $('#dFrom').value || td; }
+$('#dFrom').addEventListener('change', () => { mon = '全部'; const f = $('#dFrom').value;
+  if (f && (!$('#dTo').value || $('#dTo').value < f)) $('#dTo').value = addDays(f, 7);   // 先帶一週，客人再改
+  dMins(); setup(); if (f) setTimeout(() => { try { $('#dTo').showPicker(); } catch (e) { $('#dTo').focus(); } }, 150); });
+$('#dTo').addEventListener('change', () => { mon = '全部'; const f = $('#dFrom').value, t = $('#dTo').value; if (f && t && t < f) { $('#dFrom').value = t; $('#dTo').value = f; } dMins(); setup(); });
+dMins();
 $('#qbar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; openFs(); const el = document.getElementById(b.dataset.go) || $('.' + b.dataset.go); if (el) setTimeout(() => el.scrollIntoView({ block: 'center' }), 50); });
 $('#recMore').addEventListener('click', () => renderRec(true));
 document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || '', t = vwId ? PUB.tours.find(x => x.id === vwId) : null;
@@ -2261,8 +2273,9 @@ document.addEventListener('click', e => {
   const f = e.target.closest('[data-fav]'); if (f) { e.stopPropagation(); const t = PUB.tours.find(x => x.id === f.dataset.fav); if (!t) return; const on = toggleFav(t); favToast(on); if (page === 'fav' && !on) setup(); }
 }, true);
 $('#vwFav').addEventListener('click', () => { const t = PUB.tours.find(x => x.id === vwId); if (!t) return; favToast(toggleFav(t)); if (page === 'fav') setup(); });
-function favToast(on) { let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
-  el.textContent = on ? '♥ 已收藏，按下面「收藏」就看得到' : '已取消收藏'; el.classList.add('on'); clearTimeout(favToast.t); favToast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+function showToast(msg) { let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+  el.textContent = msg; el.classList.add('on'); clearTimeout(showToast.t); showToast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+function favToast(on) { showToast(on ? '♥ 已收藏，按下面「收藏」就看得到' : '已取消收藏'); }
 $('#tabLine').href = lineMsg('你好，我想詢問行程');
 document.addEventListener('visibilitychange', () => { if (!document.hidden && CONFIG.API_URL) load(false); });
 
