@@ -1675,7 +1675,14 @@ const kwOf = t => (KW && t.pdf && t.pdf.fileId && KW[t.pdf.fileId]) || '';
 // 行程表裡「名字剛好包含地名」的詞不算：搜宮崎（九州）不要跑出寫了「宮崎駿」的東北團（吳頡霖 12/1）
 const KW_FALSE = { 宮崎: ['宮崎駿'] };
 // 異體字當成同一個字（露臺＝露台）；打的字中間少了幾個也找得到（森林露台 → 森林精靈露台）（吳頡霖 12/1）
-const nz = s => String(s).replace(/臺/g, '台').replace(/峯/g, '峰').replace(/裏/g, '裡');
+const NZ = { 臺: '台', 峯: '峰', 裏: '裡', 温: '溫', 沢: '澤', 滝: '瀧', 浜: '濱', 竜: '龍', 国: '國', 楽: '樂', 嶽: '岳', 祕: '秘', 蔵: '藏', 桜: '櫻', 黒: '黑', 広: '廣', 関: '關', 県: '縣', 塩: '鹽', 豊: '豐', 鉄: '鐵', 気: '氣' };
+const NZ_RE = new RegExp('[' + Object.keys(NZ).join('') + ']', 'g');
+const nz = s => String(s).replace(NZ_RE, c => NZ[c]);
+// 同一個地方不同譯名：搜哪一個都找得到（吳頡霖 12/1 掃過現有行程表）
+const SYN_G = [['琉森', '盧森', '盧塞恩'], ['羅浮敦', '羅弗敦'], ['薩爾斯堡', '薩爾茲堡'], ['哈修塔特', '哈斯達特', '哈爾施塔特'], ['因特拉肯', '茵特拉根', '因特拉根'], ['策馬特', '采爾馬特'],
+  ['馬特洪峰', '馬特宏峰'], ['峴港', '蜆港'], ['普吉', '布吉'], ['峇里', '巴里島'], ['伊斯坦堡', '伊斯坦布爾'], ['卡帕多奇亞', '卡帕多起亞', '卡帕多西亞'], ['棉堡', '巴穆卡雷'], ['十六湖', '普利特維采'],
+  ['杜布羅夫尼克', '杜布洛夫尼克'], ['羅瓦涅米', '洛凡涅米'], ['聖誕老人村', '聖誕老公公村'], ['聖托里尼', '聖多里尼'], ['新天鵝堡', '新天鵝城堡']];
+let synBusy = false;
 const FZ = new Map();
 function fuzzyKw(t, w) {
   const ch = [...w]; if (ch.length < 4 || /[a-z0-9]/.test(w)) return false;
@@ -1688,13 +1695,15 @@ const kwStrip = (s, w) => (KW_FALSE[w] || []).reduce((a, x) => a.split(x).join('
 // 搜尋：多個字用空白分開都要符合；「3月」「3/15」「0315」可以找日期
 function qHit(t, w) {
   w = nz(Q_SYN[w] || w);
+  const g = !synBusy && SYN_G.find(x => x.includes(w));
+  if (g) { synBusy = true; try { return g.some(a => qHit(t, a)); } finally { synBusy = false; } }
   const m1 = w.match(/^(\d{1,2})月$/); if (m1) return +t.date.slice(5, 7) === +m1[1];
   const m2 = w.match(/^(\d{1,2})[\/\-.](\d{1,2})$/) || w.match(/^(\d{2})(\d{2})$/); if (m2) return +t.date.slice(5, 7) === +m2[1] && +t.date.slice(8, 10) === +m2[2];
   const at = ATTR.find(([re]) => re.test(w)); if (at) return at[1](t);
   if (REGION[w]) return regionHit(t, w);
   if (w.length >= 2 && !/^[a-z0-9]+$/.test(w) && kwStrip(nz(kwOf(t)), w).includes(w)) return true;   // 行程表裡有寫
   if (fuzzyKw(t, w)) return true;
-  return [t.dest, t.title, t.tourType, t.feature, isPlace(w) ? '' : t.airline, t.id, t.category, depTxt(t.depart), themeOf(t).join(' '), (t.promos || []).join(' '), countriesOf(t), t.pdf ? t.pdf.name : ''].join(' ').replace(/臺/g, '台').toLowerCase().includes(w);
+  return [t.dest, t.title, t.tourType, t.feature, isPlace(w) ? '' : t.airline, t.id, t.category, depTxt(t.depart), themeOf(t).join(' '), (t.promos || []).join(' '), countriesOf(t), t.pdf ? t.pdf.name : ''].join(' ').replace(NZ_RE, c => NZ[c]).toLowerCase().includes(w);
 }
 const countBy = (rows, f) => { const c = {}; rows.forEach(t => [].concat(f(t)).forEach(k => { if (k) c[k] = (c[k] || 0) + 1; })); return c; };
 const a2can = () => { try { return A2.can; } catch (e) { return false; } };
