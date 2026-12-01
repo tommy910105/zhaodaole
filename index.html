@@ -653,6 +653,12 @@ header h1{background:linear-gradient(90deg,#fff 0%,#ffd7a8 100%);-webkit-backgro
 .pbox .bk b,.pbox .payp b{background:none;-webkit-background-clip:border-box;background-clip:border-box}
 .bk .bkn{font-size:13px;color:var(--mute)}
 .favsh{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
+/* 每天去哪裡（預覽） */
+.vdays{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--card);box-shadow:var(--sh1)}.vdays[hidden]{display:none!important}
+.vdays>b{font-size:17px;color:var(--ink)}
+.vdays p{margin:0;font-size:15px;line-height:1.6;display:grid;grid-template-columns:auto 1fr;gap:10px;color:var(--ink)}.vdays p span{font-weight:700;color:var(--link);white-space:nowrap}
+.vdays small{color:var(--mute);font-size:13px}
+@media(max-width:899px){#vwInfo>.vdays{order:2;margin:0 16px 12px}}
 /* 電腦版：快速按鈕、主題一排放不下就換行；其他橫排可以按住拖曳 */
 @media(min-width:700px){.hgrid.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}   /* 熱門地區 4 張一排，不會剩一張在第二排 */
 @media(hover:hover) and (pointer:fine) and (min-width:700px){.quick,.themes2 .chips{flex-wrap:wrap;overflow:visible}}
@@ -2152,7 +2158,7 @@ function openViewer(id, keepPdf) {
   const vsum = `<div class="vsum"><span class="vst">${esc(t.dest)}・${t.days ? t.days + ' 天' : '天數待確認'}・${esc(depTxt(t.depart))}出發</span><b class="vtt">${esc(t.title)}</b>
     ${saveOf(t) ? `<span class="ol">${esc(offerLabel(t))}</span>` : ''}<div class="vpr"><b>${money(t.price)}<small>／人</small></b><span>${d.m}/${d.d}（週${d.w}）出發</span></div>${saveOf(t) ? `<span class="oo">${offerLine(t)}</span>` : ''}${(() => { const tp = tipOf(t); return `<span class="ntl">✓ 免小費${tp && tp.total ? `・這團約省 NT$${kNum(tp.total)}` : ''}</span>`; })()}
     <div class="vsl"><span class="${statusOf(t)[0]}">${esc(statusOf(t)[1])}</span>${t.bookable && !t.waitlist ? `<span>還有 ${t.seats} 位</span>` : ''}${sib.length > 1 ? `<button type="button" class="vjump" data-jump="vwSib">其他 ${sib.length - 1} 個出發日 ↓</button>` : ''}</div></div>`;
-  $('#vwInfo').innerHTML = vsum + `<div class="tags">${t.promos && t.promos.length ? t.promos.map(p => `<span class="hot">${esc(p)}</span>`).join('') : ''}<span>${esc(t.dest)}</span>${t.days ? `<span>${t.days} 天</span>` : ''}<span>${esc(t.airline)}</span>${t.feature ? `<span>${esc(t.feature)}</span>` : ''}${shiftTxt(t) ? `<span>${shiftTxt(t)}</span>` : ''}</div>
+  $('#vwInfo').innerHTML = vsum + '<div class="vdays" id="vwDays" hidden></div>' + `<div class="tags">${t.promos && t.promos.length ? t.promos.map(p => `<span class="hot">${esc(p)}</span>`).join('') : ''}<span>${esc(t.dest)}</span>${t.days ? `<span>${t.days} 天</span>` : ''}<span>${esc(t.airline)}</span>${t.feature ? `<span>${esc(t.feature)}</span>` : ''}${shiftTxt(t) ? `<span>${shiftTxt(t)}</span>` : ''}</div>
     <h3 id="vwT">${esc(t.title)}</h3>${t.pdf && t.pdf.url ? `<a class="pdfalt" href="${esc(t.pdf.url)}" target="_blank" rel="noopener">行程表沒顯示？點這裡在新視窗打開</a>` : ''}
     <div class="pbox" id="vwPbox">${saveOf(t) ? `<span class="ol">${esc(offerLabel(t))}</span>` : ''}<small>團費（${d.m}/${d.d} 出發）</small><div><span class="cur">TWD</span><b>${money(t.price).replace('NT$', '')}</b><small>／人</small></div>
       ${saveOf(t) ? `<span class="oo">${offerLine(t)}</span>` : ''}
@@ -2187,6 +2193,7 @@ function openViewer(id, keepPdf) {
     <div class="agent vm"><img class="mepic" src="${ME_PIC}" alt="吳頡霖" width="72" height="72"><small>您的服務專員</small><b>吳頡霖</b><a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a></div>`;
   setTimeout(paxUI, 0);
   $('#vwBar').innerHTML = `<div><b>${money(t.price)}</b><small>${d.m}/${d.d} 出發・${statusOf(t)[1]}</small></div><a class="btn g lnk" data-form="1" data-msg="${esc(msg)}" href="${esc(lineMsg(msg + paxTxt() + BK_FORM))}" target="_blank" rel="noopener">${t.waitlist ? 'LINE 排候補' : t.bookable ? 'LINE 報名' : 'LINE 候補'}</a><a class="btn callb" href="tel:${esc(CONFIG.PHONE)}" aria-label="打電話">電話</a>`;
+  showDays(t);
   favUI();
   if (!$('#vw').classList.contains('open')) { $('#vw').classList.add('open'); $('#vw').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('#vwX').focus(); try { history.pushState({ vw: 1 }, '', '#t=' + encodeURIComponent(id)); } catch (e) {} }
   else { try { history.replaceState({ vw: 1 }, '', '#t=' + encodeURIComponent(id)); } catch (e) {} }
@@ -2198,6 +2205,18 @@ function closeViewer(fromPop) {
 }
 // 每團自己的網址：網址後面加 #t=團號，點開直接看那一團
 const tourUrl = t => location.origin + location.pathname + '#t=' + encodeURIComponent(t.id);
+// 每天去哪裡：Apps Script 從行程表抓的「第 N 天」標題（預覽中，只有 preview.html 會顯示；吳頡霖 12/1）
+const DAYS_ON = /preview/.test(location.pathname);
+let DAYS = null, daysP = null;
+function showDays(t) {
+  const box = $('#vwDays'); if (!box || !DAYS_ON || !t.pdf || !t.pdf.fileId || !CONFIG.API_URL) return;
+  const draw = () => { const L = DAYS && DAYS[t.pdf.fileId]; if (!L || !L.length || vwId !== t.id) return;
+    box.innerHTML = '<b>📅 每天去哪裡</b>' + L.map(s => { const m = String(s).match(/^第(\d+)天｜(.*)$/); return `<p><span>第 ${m ? m[1] : ''} 天</span>${esc((m ? m[2] : s).replace(/\uFFFD+/g, ' '))}</p>`; }).join('') + '<small>從行程表整理的重點，詳細內容以下面的行程表為準</small>';
+    box.hidden = false; };
+  if (DAYS) return draw();
+  const c = store.get('zdl-days-c'); if (c && c.d && Date.now() - c.at < 6 * 3600e3) { DAYS = c.d; return draw(); }
+  (daysP = daysP || fetch(CONFIG.API_URL + '?days=1').then(r => r.json()).then(j => { DAYS = j.days || {}; store.set('zdl-days-c', { at: Date.now(), d: DAYS }); })).then(draw).catch(() => {});
+}
 // 收藏清單傳給家人：每個行程一段，最近可報名的日期＋最低團費＋連結（吳頡霖 12/1）
 function favText() {
   const gs = new Map(); filtered().forEach(t => { const k = groupKey(t); if (!gs.has(k)) gs.set(k, []); gs.get(k).push(t); });
