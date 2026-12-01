@@ -1672,6 +1672,9 @@ function ensureKw() {
   fetch(CONFIG.API_URL + '?kw=1').then(r => r.json()).then(j => { KW = j.kw || {}; store.set('zdl-kw', { at: Date.now(), kw: KW }); if ($('#q').value.trim()) setup(); }).catch(() => {}).finally(() => { kwBusy = false; });
 }
 const kwOf = t => (KW && t.pdf && t.pdf.fileId && KW[t.pdf.fileId]) || '';
+// 行程表裡「名字剛好包含地名」的詞不算：搜宮崎（九州）不要跑出寫了「宮崎駿」的東北團（吳頡霖 12/1）
+const KW_FALSE = { 宮崎: ['宮崎駿'] };
+const kwStrip = (s, w) => (KW_FALSE[w] || []).reduce((a, x) => a.split(x).join(' '), s);
 // 搜尋：多個字用空白分開都要符合；「3月」「3/15」「0315」可以找日期
 function qHit(t, w) {
   w = Q_SYN[w] || w;
@@ -1679,7 +1682,7 @@ function qHit(t, w) {
   const m2 = w.match(/^(\d{1,2})[\/\-.](\d{1,2})$/) || w.match(/^(\d{2})(\d{2})$/); if (m2) return +t.date.slice(5, 7) === +m2[1] && +t.date.slice(8, 10) === +m2[2];
   const at = ATTR.find(([re]) => re.test(w)); if (at) return at[1](t);
   if (REGION[w]) return regionHit(t, w);
-  if (w.length >= 2 && !/^[a-z0-9]+$/.test(w) && kwOf(t).includes(w)) return true;   // 行程表裡有寫
+  if (w.length >= 2 && !/^[a-z0-9]+$/.test(w) && kwStrip(kwOf(t), w).includes(w)) return true;   // 行程表裡有寫
   return [t.dest, t.title, t.tourType, t.feature, isPlace(w) ? '' : t.airline, t.id, t.category, depTxt(t.depart), themeOf(t).join(' '), (t.promos || []).join(' '), countriesOf(t), t.pdf ? t.pdf.name : ''].join(' ').toLowerCase().includes(w);
 }
 const countBy = (rows, f) => { const c = {}; rows.forEach(t => [].concat(f(t)).forEach(k => { if (k) c[k] = (c[k] || 0) + 1; })); return c; };
