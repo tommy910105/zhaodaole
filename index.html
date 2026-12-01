@@ -1672,6 +1672,10 @@ function ensureKw() {
   fetch(CONFIG.API_URL + '?kw=1').then(r => r.json()).then(j => { KW = j.kw || {}; store.set('zdl-kw', { at: Date.now(), kw: KW }); if ($('#q').value.trim()) setup(); }).catch(() => {}).finally(() => { kwBusy = false; });
 }
 const kwOf = t => (KW && t.pdf && t.pdf.fileId && KW[t.pdf.fileId]) || '';
+// 搜尋很常呼叫：行程表詞、行程欄位整理過一次就記住（不然每打一個字要卡 1～2 秒）
+const NKW = new Map(); let nkwSrc = null;
+const nkwOf = t => { const id = t.pdf && t.pdf.fileId; if (!id || !KW || !KW[id]) return ''; if (nkwSrc !== KW) { NKW.clear(); nkwSrc = KW; } let v = NKW.get(id); if (v === undefined) { v = nz(KW[id]); NKW.set(id, v); } return v; };
+const HAY = new WeakMap();
 // 行程表裡「名字剛好包含地名」的詞不算：搜宮崎（九州）不要跑出寫了「宮崎駿」的東北團（吳頡霖 12/1）
 const KW_FALSE = { 宮崎: ['宮崎駿'] };
 // 異體字當成同一個字（露臺＝露台）；打的字中間少了幾個也找得到（森林露台 → 森林精靈露台）（吳頡霖 12/1）
@@ -1690,7 +1694,7 @@ function fuzzyKw(t, w) {
   const ch = [...w]; if (ch.length < 4 || /[a-z0-9]/.test(w)) return false;
   const id = t.pdf && t.pdf.fileId; if (!id || !KW || !KW[id]) return false;
   const k = w + '|' + id; if (FZ.has(k)) return FZ.get(k);
-  const r = nz(KW[id]).split(' ').some(term => { if (term.length > ch.length + 3 || term[0] !== ch[0]) return false; let i = 0; for (const c of term) if (c === ch[i]) i++; return i === ch.length; });
+  const r = nkwOf(t).split(' ').some(term => { if (term.length > ch.length + 3 || term[0] !== ch[0]) return false; let i = 0; for (const c of term) if (c === ch[i]) i++; return i === ch.length; });
   if (FZ.size > 30000) FZ.clear(); FZ.set(k, r); return r;
 }
 const kwStrip = (s, w) => (KW_FALSE[w] || []).reduce((a, x) => a.split(x).join(' '), s);
@@ -1703,9 +1707,11 @@ function qHit(t, w) {
   const m2 = w.match(/^(\d{1,2})[\/\-.](\d{1,2})$/) || w.match(/^(\d{2})(\d{2})$/); if (m2) return +t.date.slice(5, 7) === +m2[1] && +t.date.slice(8, 10) === +m2[2];
   const at = ATTR.find(([re]) => re.test(w)); if (at) return at[1](t);
   if (REGION[w]) return regionHit(t, w);
-  if (w.length >= 2 && !/^[a-z0-9]+$/.test(w) && kwStrip(nz(kwOf(t)), w).includes(w)) return true;   // 行程表裡有寫
+  if (w.length >= 2 && !/^[a-z0-9]+$/.test(w) && kwStrip(nkwOf(t), w).includes(w)) return true;   // 行程表裡有寫
   if (fuzzyKw(t, w)) return true;
-  return [t.dest, t.title, t.tourType, t.feature, isPlace(w) ? '' : t.airline, t.id, t.category, depTxt(t.depart), themeOf(t).join(' '), (t.promos || []).join(' '), countriesOf(t), t.pdf ? t.pdf.name : ''].join(' ').replace(NZ_RE, c => NZ[c]).toLowerCase().includes(w);
+  let h = HAY.get(t);
+  if (!h) { const f = air => [t.dest, t.title, t.tourType, t.feature, air, t.id, t.category, depTxt(t.depart), themeOf(t).join(' '), (t.promos || []).join(' '), countriesOf(t), t.pdf ? t.pdf.name : ''].join(' ').replace(NZ_RE, c => NZ[c]).toLowerCase(); h = [f(''), f(t.airline)]; HAY.set(t, h); }
+  return h[isPlace(w) ? 0 : 1].includes(w);
 }
 const countBy = (rows, f) => { const c = {}; rows.forEach(t => [].concat(f(t)).forEach(k => { if (k) c[k] = (c[k] || 0) + 1; })); return c; };
 const a2can = () => { try { return A2.can; } catch (e) { return false; } };
