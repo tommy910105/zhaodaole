@@ -1613,10 +1613,10 @@ const noShop = t => isEuro(t) || /無購物/.test([t.title, t.tourType, t.featur
 // 團費包含（吳頡霖 12/1）
 const INCL = ['來回機票', '行程表上的行程', '托運行李', '250 萬旅行業責任險', '20 萬意外醫療險', '免小費'];
 const INCL_TXT = '機票、行程、托運行李、250萬責任險＋20萬醫療險、免小費';
-// 付款優惠（吳頡霖 12/1）：四家銀行信用卡 3、6 期 0 利率；玉山 Unicard 瑞士、芬蘭、巴爾幹 17／18 天每人現折 1,000
+// 付款優惠（吳頡霖 12/1）：四家銀行信用卡 3、6 期 0 利率；玉山 Unicard 瑞士（德瑞不算）、芬蘭、巴爾幹 17／18 天每人現折 1,000
 const PAY_TXT = '中信、台新、永豐、台北富邦信用卡可分 3 期或 6 期，0 利率';
 const esun = t => { if (!/長程/.test(t.category || '')) return false; const s = (t.dest || '') + (t.title || '');
-  return /瑞士/.test(s) || /芬蘭/.test(s) || (/巴爾幹/.test(s) && (t.days === 17 || t.days === 18)); };
+  return (/瑞士/.test(s) && !/德國|德瑞/.test(s)) || /芬蘭/.test(s) || (/巴爾幹/.test(s) && (t.days === 17 || t.days === 18)); };
 const ESUN_RULE = '刷玉山 Unicard 付款每人現折 NT$1,000。不能和促銷團、VIP 或其他優惠一起用；刷卡人要是參團本人，每人每張卡一團折一次。報名時跟頡霖說要用這個優惠。';
 // 熱門地區大圖：Unsplash 免費授權照片（公司 Sheet 的 photos 有填就優先用那張）
 const DEST_PH = { 韓國: 'photo-1638964663550-e2123ac8900b', 日本: 'photo-1762018824220-d4a9ebda2b28', 越南: 'photo-1643029891412-92f9a81a8c16', 泰國: 'photo-1736128023093-9a2d76b20cf2',
@@ -2193,9 +2193,7 @@ function pickText() {
     const L = [`✈ ${f.title}${f.depart ? `｜${depTxt(f.depart)}出發` : ''}`];
     if (ps.length === 1) L.push(`【團費：${num(ps[0][0])}】${off(ps[0][1][0])}`, `航空公司：${f.airline}`, `出發日：${ps[0][1].map(md).join('、')}`, `天數：${days || '?'}天`);
     else { ps.forEach(([p, a]) => L.push(`【團費：${num(p)}】${off(a[0])}`, `出發日：${a.map(md).join('、')}`)); L.push(`航空公司：${f.airline}`, `天數：${days || '?'}天`); }
-    L.push(`團費已含：${INCL_TXT}${noShop(f) ? '、全程無購物' : ''}`);
-    if (esun(f)) L.push('玉山 Unicard 刷卡每人現折 1,000（不能和促銷、VIP 優惠一起用）');
-    L.push(`刷卡分期：${PAY_TXT}`);
+    if (esun(f)) L.push('玉山 Unicard 刷卡每人現折 1,000（不能和促銷、VIP 優惠一起用）');   // 團費已含、刷卡分期不放，太長（吳頡霖 12/1）
     L.push('', '行程表與即時名額如下列連結：'); if (f.pdf && f.pdf.name) L.push(f.pdf.name.replace(/\.pdf$/i, '') + '.pdf'); L.push(tourUrl(f));
     return L.join('\n');
   }).join('\n\n－－－－－－－－\n\n');
@@ -2212,7 +2210,6 @@ const shareText = t => { const d = ymd(t.date), st = statusOf(t);
     st[0] === 'go' ? `✅ 已成團確定出發${t.seats != null ? `，還有 ${t.seats} 位` : ''}` : st[0] === 'ok' ? `🟢 可報名${t.seats != null ? `，還有 ${t.seats} 位` : ''}` : `ℹ️ ${st[1]}`,
     `✓ 團費含${INCL_TXT}${noShop(t) ? '、無購物' : ''}`,
     ...(esun(t) ? ['💳 玉山 Unicard 刷卡每人現折 1,000（不能和促銷、VIP 優惠一起用）'] : []),
-    `💳 ${PAY_TXT}`,
     `👉 行程表和其他日期：${tourUrl(t)}`,
     `想報名或問問題，LINE 找吳頡霖：${CONFIG.LINE_ID}`].join('\n'); };
 const shareLine = t => 'https://line.me/R/share?text=' + encodeURIComponent(shareText(t));
