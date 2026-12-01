@@ -1619,7 +1619,7 @@ function pass(t, skip) {
 // 搜國家也找得到：從目的地、團型、行程名稱、行程表檔名判斷「行程有到哪些國家」（例：羅弗敦「斯德哥爾摩進、哥本哈根出」→ 挪威、瑞典、丹麥）
 const AREA_C = [
   [/北歐・波羅的海|波羅的海三小國\+北歐/, '挪威 瑞典 丹麥 芬蘭 愛沙尼亞 拉脫維亞 立陶宛 波羅的海 北歐'],
-  [/波蘭・波羅的海|波羅的海/, '波蘭 愛沙尼亞 拉脫維亞 立陶宛 波羅的海'],
+  [/波蘭/, '波蘭 愛沙尼亞 拉脫維亞 立陶宛 波羅的海'],
   [/北歐/, '挪威 瑞典 丹麥 芬蘭 北歐'], [/羅浮敦|羅弗敦/, '挪威 瑞典 北歐'],
   [/奧地利・捷克|奧捷/, '奧地利 捷克 東歐'], [/小東歐/, '匈牙利 東歐'],
   [/巴爾幹/, '匈牙利 保加利亞 羅馬尼亞 科索沃 北馬其頓 阿爾巴尼亞 蒙特內哥羅 波士尼亞 克羅埃西亞'],   // 吳頡霖確認 11/29
@@ -1637,6 +1637,11 @@ const CITY_C = { 斯德哥爾摩: '瑞典', 哥本哈根: '丹麥', 奧斯陸: '
   墨爾本: '澳洲', 黃金海岸: '澳洲', 黃刀: '加拿大', 班夫: '加拿大', 蒙特婁: '加拿大', 尼加拉: '加拿大 美國', 華盛頓: '美國', 紐約: '美國', 洛杉磯: '美國', 舊金山: '美國',
   拉斯維加斯: '美國', 斯洛維尼: '斯洛維尼亞', 波士尼亞: '波士尼亞', 華沙: '波蘭', 克拉科夫: '波蘭', 杜拜: '阿聯' };
 const Q_SYN = { 意大利: '義大利', 克羅地亞: '克羅埃西亞', 澳大利亞: '澳洲', 斯洛文尼亞: '斯洛維尼亞', 捷克共和國: '捷克', 奧地利亞: '奧地利', 英格蘭: '英國', 蘇格蘭: '英國', 星馬: '新馬', 羅弗敦: '羅浮敦', 秘魯: '祕魯' };
+// 搜「歐洲／東歐／中歐…」這種大區域：照行程到的國家判斷，不看行程表內文（北海道行程表寫「歐洲風情」不算）（吳頡霖 12/1）
+const REGION = (() => { const N = '挪威 瑞典 丹麥 芬蘭 冰島 北歐 波羅的海 愛沙尼亞 拉脫維亞 立陶宛', E = '奧地利 捷克 匈牙利 波蘭 斯洛伐克 羅馬尼亞 保加利亞 克羅埃西亞 斯洛維尼亞 波士尼亞 蒙特內哥羅 阿爾巴尼亞 北馬其頓 科索沃 塞爾維亞 巴爾幹 東歐 波羅的海 愛沙尼亞 拉脫維亞 立陶宛',
+  C = '德國 奧地利 瑞士 捷克 匈牙利 波蘭 斯洛伐克 斯洛維尼亞 列支敦斯登', W = '荷蘭 德國 比利時 法國 盧森堡 西歐 荷比法', S = '義大利 西班牙 葡萄牙 希臘 馬爾他 北義 南法', U = '英國 愛爾蘭 冰島';
+  const sp = x => x.split(' '); return { 歐洲: sp([N, E, C, W, S, U, '土耳其 歐洲河輪 河輪'].join(' ')), 北歐: sp(N), 東歐: sp(E), 中歐: sp(C), 西歐: sp(W), 南歐: sp(S), 美洲: sp('美國 加拿大 祕魯 南美 美西 美加東'), 紐澳: sp('澳洲 紐西蘭 雪梨'), 非洲: sp('肯亞 埃及 非洲') }; })();
+const regionHit = (t, w) => { const src = countriesOf(t) + ' ' + t.dest + ' ' + t.title; return REGION[w].some(c => src.includes(c)); };
 const CTRY = new WeakMap();
 const countriesOf = t => { let c = CTRY.get(t); if (c != null) return c;
   const src = [t.dest, t.tourType, t.title, t.pdf && t.pdf.name].join(' '), out = new Set();
@@ -1649,7 +1654,7 @@ const ATTR = [
   [/^(白川鄉|白川乡)$/, t => /合掌村/.test(t.title + t.tourType + (t.pdf ? t.pdf.name : ''))],
 ];
 // 搜國家、地名時不比對航空名稱（「泰國亞洲航空」不算去泰國）
-const PLACE_W = new Set(['泰國', '日本', '韓國', '中國', '大陸', '越南', '新加坡', '馬來西亞', '菲律賓', '印尼', '柬埔寨', '美國', '加拿大', '澳洲', '紐西蘭', '土耳其', '埃及', '亞洲', '歐洲', '香港', '澳門']
+const PLACE_W = new Set(['北歐', '東歐', '中歐', '西歐', '南歐', '美洲', '紐澳', '非洲', '泰國', '日本', '韓國', '中國', '大陸', '越南', '新加坡', '馬來西亞', '菲律賓', '印尼', '柬埔寨', '美國', '加拿大', '澳洲', '紐西蘭', '土耳其', '埃及', '亞洲', '歐洲', '香港', '澳門']
   .concat(...AREA_C.map(([, c]) => c.split(' ')), ...Object.keys(CITY_C), ...Object.values(CITY_C).map(c => c.split(' '))));
 let destSet = null, destOf = null;
 const isPlace = w => { if (PUB && destOf !== PUB) { destSet = new Set(PUB.tours.map(t => t.dest)); destOf = PUB; } return PLACE_W.has(w) || !!(destSet && destSet.has(w)); };
@@ -1669,6 +1674,7 @@ function qHit(t, w) {
   const m1 = w.match(/^(\d{1,2})月$/); if (m1) return +t.date.slice(5, 7) === +m1[1];
   const m2 = w.match(/^(\d{1,2})[\/\-.](\d{1,2})$/) || w.match(/^(\d{2})(\d{2})$/); if (m2) return +t.date.slice(5, 7) === +m2[1] && +t.date.slice(8, 10) === +m2[2];
   const at = ATTR.find(([re]) => re.test(w)); if (at) return at[1](t);
+  if (REGION[w]) return regionHit(t, w);
   if (w.length >= 2 && !/^[a-z0-9]+$/.test(w) && kwOf(t).includes(w)) return true;   // 行程表裡有寫
   return [t.dest, t.title, t.tourType, t.feature, isPlace(w) ? '' : t.airline, t.id, t.category, depTxt(t.depart), themeOf(t).join(' '), (t.promos || []).join(' '), countriesOf(t), t.pdf ? t.pdf.name : ''].join(' ').toLowerCase().includes(w);
 }
