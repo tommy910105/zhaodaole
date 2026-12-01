@@ -542,29 +542,31 @@ body[data-view=area] .panel{padding-top:8px}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}.vhint,.spin{animation:none}}
 /* ================= 預覽：立體＋漸層 ================= */
 :root{
-  --sh1:0 1px 2px light-dark(rgba(120,30,55,.08),rgba(0,0,0,.4)),0 6px 18px -8px light-dark(rgba(150,30,65,.22),rgba(0,0,0,.6));
-  --sh2:0 2px 4px light-dark(rgba(120,30,55,.08),rgba(0,0,0,.4)),0 14px 32px -14px light-dark(rgba(150,30,65,.34),rgba(0,0,0,.7));
+  --sh1:0 1px 2px light-dark(rgba(var(--sc),.08),rgba(0,0,0,.4)),0 6px 18px -8px light-dark(rgba(var(--sc),.22),rgba(0,0,0,.6));
+  --sh2:0 2px 4px light-dark(rgba(var(--sc),.08),rgba(0,0,0,.4)),0 14px 32px -14px light-dark(rgba(var(--sc),.34),rgba(0,0,0,.7));
   --pinkg:linear-gradient(135deg,#ee4f7a 0%,#D12351 55%,#a8173f 100%);
   --lineg:linear-gradient(180deg,#2bd977 0%,#06c755 55%,#05ad4a 100%);
   --bg:light-dark(#fbf4f6,#17121a);
+  --sc:150,30,65;--ac:209,35,81;--top:#ffe9ef;--h1b:#7b1534;--chipbg:#ffe4eb;--pb1:#fff0f4;--pb2:#fff8f2;
+  --g1:rgba(238,79,122,.20);--g2:rgba(255,196,170,.30);--tile:rgba(90,10,35,.72);--stub:#fff7f9;
 }
-body{background:linear-gradient(180deg,light-dark(#ffe9ef,#22141b) 0,var(--bg) 560px) no-repeat,var(--bg)}
+body{background:linear-gradient(180deg,light-dark(var(--top),#22141b) 0,var(--bg) 560px) no-repeat,var(--bg)}
 header{background:transparent}
 
 /* 上方：淡粉漸層＋柔光 */
 header::before{content:'';position:absolute;inset:-40px 0 auto;height:420px;pointer-events:none;z-index:0;
-  background:radial-gradient(60% 70% at 92% 8%,light-dark(rgba(238,79,122,.20),rgba(238,79,122,.16)),transparent 70%),
-             radial-gradient(50% 60% at 0% 30%,light-dark(rgba(255,196,170,.30),rgba(255,140,110,.08)),transparent 70%)}
+  background:radial-gradient(60% 70% at 92% 8%,var(--g1),transparent 70%),
+             radial-gradient(50% 60% at 0% 30%,var(--g2),transparent 70%)}
 .bar,.hero{position:relative;z-index:1}
 .logo{border:0;box-shadow:var(--sh1)}
 .cbtn{border:0;background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.08));box-shadow:var(--sh1);font-weight:700}
-h1{background:linear-gradient(90deg,light-dark(#23262d,#fff) 0%,light-dark(#7b1534,#ffb3c6) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{background:linear-gradient(90deg,light-dark(#23262d,#fff) 0%,light-dark(var(--h1b),#ffb3c6) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .notip{box-shadow:inset 0 0 0 1px light-dark(rgba(17,117,61,.12),rgba(127,224,166,.15))}
 
 /* 業務小卡、人數、評價、推薦：浮起來 */
 .mes,.pax,.rv,.comm{border-color:transparent;box-shadow:var(--sh1);background:var(--card)}
 .meln,.lbtn,.btn.g,#pbLine{background:var(--lineg);border-color:transparent;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 6px 14px -6px rgba(6,160,70,.55)}
-.mepic{box-shadow:0 0 0 2px #fff,0 4px 10px -2px rgba(150,30,65,.35)}
+.mepic{box-shadow:0 0 0 2px #fff,0 4px 10px -2px rgba(var(--sc),.35)}
 
 /* 搜尋列：白色浮起 */
 .search,.fbtn{background:var(--card);border-color:transparent;box-shadow:var(--sh2)}
@@ -573,19 +575,19 @@ h1{background:linear-gradient(90deg,light-dark(#23262d,#fff) 0%,light-dark(#7b15
 
 /* 快速按鈕、篩選：小膠囊有厚度，選中變粉色漸層 */
 .qk,.chip,.qbar button,.seg,.pkb{border-color:transparent;box-shadow:var(--sh1);background:var(--card)}
-.qk[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true],.qbar button.on{background:var(--pinkg);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 14px -6px rgba(209,35,81,.6)}
-.act button{background:light-dark(#ffe4eb,#3a1a22)}
+.qk[aria-pressed=true],.chip[aria-pressed=true],.seg button[aria-pressed=true],.qbar button.on{background:var(--pinkg);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 6px 14px -6px rgba(var(--ac),.6)}
+.act button{background:light-dark(var(--chipbg),#3a1a22)}
 
 /* 熱門地區大圖：圓一點、陰影深一點、底部粉紅漸層 */
 .hgrid.dgrid{gap:12px}
 .hgrid.dgrid button{border-radius:18px;box-shadow:var(--sh2);transition:transform .15s ease}
 .hgrid.dgrid button:active{transform:scale(.97)}
-.hgrid.dgrid button::after{background:linear-gradient(to top,rgba(90,10,35,.78),rgba(209,35,81,.18) 55%,rgba(0,0,0,0) 75%)}
+.hgrid.dgrid button::after{background:linear-gradient(to top,var(--tile),rgba(0,0,0,0) 70%)}
 .hmore{border-color:transparent;box-shadow:var(--sh1);background:var(--card)}
 
 /* 推薦卡 */
 .rc{border-color:transparent;box-shadow:var(--sh2);border-radius:18px}
-.rc .bg{background:var(--pinkg);color:#fff;box-shadow:0 3px 8px -2px rgba(209,35,81,.5)}
+.rc .bg{background:var(--pinkg);color:#fff;box-shadow:0 3px 8px -2px rgba(var(--ac),.5)}
 .rc .pp{background:var(--pinkg);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
 
 /* 行程卡：浮在淡粉底上 */
@@ -598,32 +600,56 @@ h1{background:linear-gradient(90deg,light-dark(#23262d,#fff) 0%,light-dark(#7b15
 .dm{border:0;box-shadow:var(--sh1)}
 
 /* 出發日票根：實線、微浮起、按下會壓下去 */
-.d{border:0;background:light-dark(linear-gradient(180deg,#fff,#fff7f9),linear-gradient(180deg,#2a2025,#231a1e));box-shadow:0 0 0 1px light-dark(#f2e3e8,#3a2c31),0 4px 10px -6px light-dark(rgba(150,30,65,.30),rgba(0,0,0,.6));transition:transform .12s ease,box-shadow .12s ease}
-.d:hover{box-shadow:0 0 0 1.5px var(--sea),0 8px 16px -8px rgba(209,35,81,.45)}
+.d{border:0;background:light-dark(linear-gradient(180deg,#fff,var(--stub)),linear-gradient(180deg,#2a2025,#231a1e));box-shadow:0 0 0 1px light-dark(#f2e3e8,#3a2c31),0 4px 10px -6px light-dark(rgba(var(--sc),.30),rgba(0,0,0,.6));transition:transform .12s ease,box-shadow .12s ease}
+.d:hover{box-shadow:0 0 0 1.5px rgb(var(--ac)),0 8px 16px -8px rgba(var(--ac),.45)}
 .d:active{transform:translateY(1px) scale(.985)}
 .st.go .sl{background:linear-gradient(135deg,#1fa35a,#0f7a3e)}
 .bd{background:var(--pinkg)}
 .favb{border-color:transparent;box-shadow:var(--sh1);background:var(--card)}
 
 /* 底部選單：毛玻璃 */
-.tabs{background:light-dark(rgba(255,255,255,.78),rgba(33,26,29,.78));-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-top-color:light-dark(rgba(209,35,81,.10),rgba(255,255,255,.06));box-shadow:0 -6px 20px -10px light-dark(rgba(150,30,65,.25),rgba(0,0,0,.6))}
+.tabs{background:light-dark(rgba(255,255,255,.78),rgba(33,26,29,.78));-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px);border-top-color:light-dark(rgba(209,35,81,.10),rgba(255,255,255,.06));box-shadow:0 -6px 20px -10px light-dark(rgba(var(--sc),.25),rgba(0,0,0,.6))}
 
 /* 行程頁 */
-.pbox{background:linear-gradient(135deg,light-dark(#fff0f4,#3a1a22),light-dark(#fff8f2,#2b1d1a));box-shadow:inset 0 0 0 1px light-dark(rgba(209,35,81,.10),rgba(255,255,255,.05))}
+.pbox{background:linear-gradient(135deg,light-dark(var(--pb1),#3a1a22),light-dark(var(--pb2),#2b1d1a));box-shadow:inset 0 0 0 1px light-dark(rgba(209,35,81,.10),rgba(255,255,255,.05))}
 .pbox b{background:var(--pinkg);-webkit-background-clip:text;background-clip:text;color:transparent}
-.vbar{background:light-dark(rgba(255,255,255,.86),rgba(33,26,29,.86));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -6px 20px -10px rgba(150,30,65,.3)}
+.vbar{background:light-dark(rgba(255,255,255,.86),rgba(33,26,29,.86));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 -6px 20px -10px rgba(var(--sc),.3)}
 .sib button{border-color:transparent;box-shadow:var(--sh1)}
 .sib button.on{background:var(--pinkg);color:#fff}.sib button.on small{color:#fff}
 
-footer{background:linear-gradient(180deg,var(--bg),light-dark(#fbe9ee,#22141b))}
+footer{background:linear-gradient(180deg,var(--bg),light-dark(var(--top),#22141b))}
 
-/* 預覽標記 */
-.pvtag{position:fixed;bottom:calc(76px + env(safe-area-inset-bottom));left:12px;z-index:60;background:var(--pinkg);color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;box-shadow:0 6px 14px -6px rgba(209,35,81,.6);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.hgrid.dgrid button,.d{transition:none}}
+
+/* ---------- B 酒紅質感：上方深酒紅漸層色帶 ---------- */
+[data-pv=b]{--bg:light-dark(#f7f2f0,#17121a);--sc:90,20,40;--ac:166,24,64;--top:#f7f2f0;--h1b:#fff;--chipbg:#f6e3e8;--pb1:#f9ecef;--pb2:#fbf4ea;
+  --pinkg:linear-gradient(135deg,#c2254f 0%,#8f1638 60%,#5e0f27 100%);--g1:rgba(255,190,120,.28);--g2:rgba(255,120,160,.22);--tile:rgba(50,8,22,.75);--stub:#faf2f3;--link:light-dark(#8f1638,#ff8aa8);--coral:light-dark(#a8173f,#ff8aa8)}
+[data-pv=b] header{background:linear-gradient(160deg,#a8173f 0%,#7b1534 55%,#4f0d24 100%);color:#fff;border-radius:0 0 28px 28px;box-shadow:0 18px 36px -22px rgba(79,13,36,.8);padding-bottom:14px;overflow:hidden}
+[data-pv=b] h1{background:linear-gradient(90deg,#fff 0%,#ffd7a8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+[data-pv=b] .brand,[data-pv=b] .hero .tag{color:#fff}[data-pv=b] .who{color:#f3c9d5}[data-pv=b] .hero .tag{opacity:.85}
+[data-pv=b] .cbtn{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+[data-pv=b] .notip{background:rgba(255,255,255,.12);color:#d9ffe8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+[data-pv=b] .from b,[data-pv=b] .rc .pp,[data-pv=b] .pbox b{background:linear-gradient(135deg,#d12351,#8f1638);-webkit-background-clip:text;background-clip:text}
+/* ---------- C 海島藍：藍綠漸層，粉色只留價格 ---------- */
+[data-pv=c]{--bg:light-dark(#f2f8fa,#10161a);--sc:20,70,100;--ac:14,140,170;--top:#dff3fb;--h1b:#0b6b8a;--chipbg:#dcf1f7;--pb1:#eaf7fb;--pb2:#fff3f6;
+  --pinkg:linear-gradient(135deg,#22c3d6 0%,#0e93b8 55%,#0b6b8a 100%);--g1:rgba(34,195,214,.28);--g2:rgba(255,170,190,.25);--tile:rgba(5,45,65,.72);--stub:#f1f9fc;--link:light-dark(#0b7fa8,#6fd3ea)}
+[data-pv=c] .from b,[data-pv=c] .rc .pp,[data-pv=c] .pbox b{background:linear-gradient(135deg,#ee4f7a,#c2254f);-webkit-background-clip:text;background-clip:text}
+[data-pv=c] .hh button,[data-pv=c] .memore{color:#0b7fa8}
+/* ---------- D 夕陽橘粉：暖色漸層 ---------- */
+[data-pv=d]{--bg:light-dark(#fdf4ee,#1a1210);--sc:170,70,40;--ac:240,90,80;--top:#ffd9c2;--h1b:#e0482f;--chipbg:#ffe6dc;--pb1:#fff1e8;--pb2:#ffeef3;--stub:#fff5ee;--link:light-dark(#e04a3c,#ffab8a);--coral:light-dark(#e8484f,#ffab8a);
+  --pinkg:linear-gradient(135deg,#ffa15c 0%,#f5605a 50%,#e0306a 100%);--g1:rgba(255,150,70,.42);--g2:rgba(255,120,90,.28);--tile:rgba(90,25,20,.70)}
+/* ---------- 切換顏色 ---------- */
+.pvsw{position:fixed;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 16px);bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;display:flex;gap:4px;align-items:center;background:rgba(30,20,25,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-radius:999px;padding:5px;box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
+.pvsw span{color:#fff;font-size:12px;padding:0 4px 0 8px;opacity:.8;white-space:nowrap}
+.pvsw button{border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:700;color:#fff;padding:6px 9px;min-height:32px;cursor:pointer;background:transparent;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.pvsw button i{width:14px;height:14px;border-radius:50%;display:inline-block}
+.pvsw button[aria-pressed=true]{background:rgba(255,255,255,.2)}
+@media(min-width:700px){.pvsw{bottom:96px}}
 </style>
 </head>
 <body>
-<div class="pvtag">預覽版・立體漸層</div>
+<div class="pvsw" role="group" aria-label="切換配色"><span>預覽配色</span><button type="button" data-k="a"><i style="background:linear-gradient(135deg,#ee4f7a,#a8173f)"></i>粉漾</button><button type="button" data-k="b"><i style="background:linear-gradient(135deg,#a8173f,#4f0d24)"></i>酒紅</button><button type="button" data-k="c"><i style="background:linear-gradient(135deg,#22c3d6,#0b6b8a)"></i>海島</button><button type="button" data-k="d"><i style="background:linear-gradient(135deg,#ffa15c,#e0306a)"></i>夕陽</button></div>
+<script>(()=>{const r=document.documentElement,bs=document.querySelectorAll('.pvsw button');let v=new URLSearchParams(location.search).get('c');try{v=v||localStorage.getItem('zdl-pv')}catch(e){}const set=x=>{if(!/^[abcd]$/.test(x))x='a';r.dataset.pv=x;try{localStorage.setItem('zdl-pv',x)}catch(e){}bs.forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===x))};bs.forEach(b=>b.onclick=()=>set(b.dataset.k));set(v||'a')})();</script>
 <div class="demo" id="demo" hidden></div>
 <header>
   <div class="wrap bar">
