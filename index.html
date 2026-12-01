@@ -653,12 +653,6 @@ header h1{background:linear-gradient(90deg,#fff 0%,#ffd7a8 100%);-webkit-backgro
 .pbox .bk b,.pbox .payp b{background:none;-webkit-background-clip:border-box;background-clip:border-box}
 .bk .bkn{font-size:13px;color:var(--mute)}
 .favsh{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px}
-/* 每天去哪裡（預覽） */
-.vdays{display:grid;gap:6px;padding:12px 14px;border-radius:14px;background:var(--card);box-shadow:var(--sh1)}.vdays[hidden]{display:none!important}
-.vdays>b{font-size:17px;color:var(--ink)}
-.vdays p{margin:0;font-size:15px;line-height:1.6;display:grid;grid-template-columns:auto 1fr;gap:10px;color:var(--ink)}.vdays p span{font-weight:700;color:var(--link);white-space:nowrap}
-.vdays small{color:var(--mute);font-size:13px}
-@media(max-width:899px){#vwInfo>.vdays{order:2;margin:0 16px 12px}}
 /* 電腦版：快速按鈕、主題一排放不下就換行；其他橫排可以按住拖曳 */
 @media(min-width:700px){.hgrid.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}   /* 熱門地區 4 張一排，不會剩一張在第二排 */
 @media(hover:hover) and (pointer:fine) and (min-width:700px){.quick,.themes2 .chips{flex-wrap:wrap;overflow:visible}}
@@ -1639,7 +1633,8 @@ const esun = t => { if (!/長程/.test(t.category || '')) return false; const s 
   return (/瑞士/.test(s) && !/德國|德瑞/.test(s)) || /芬蘭/.test(s) || (/巴爾幹/.test(s) && (t.days === 17 || t.days === 18)); };
 // 訂金（吳頡霖 12/1）：亞洲 1 萬、過年 2 萬、動態特別寫的照寫；長程 10 萬以內 3 萬、超過 10 萬 6 萬
 const depositOf = t => t.deposit || (/長程/.test(t.category || '') ? (t.price > 100000 ? 60000 : 30000) : (inHol(t, 'cny') ? 20000 : 10000));
-const CANCEL = [['出發前 41 天以前', '5%'], ['出發前 31～40 天', '10%'], ['出發前 21～30 天', '20%'], ['出發前 2～20 天', '30%'], ['出發前 1 天', '50%']];
+const CANCEL = [['出發前 41 天以前', '5%'], ['出發前 31～40 天', '10%'], ['出發前 21～30 天', '20%'], ['出發前 2～20 天', '30%'], ['出發前 1 天', '50%'], ['出發當天（或沒到）', '100%']];
+const GIFTS = '網卡（每天 1GB）、行李束帶、護照套、轉接頭';   // 每位客人都送（吳頡霖 12/1）
 const BK_FORM = '\n\n報名資料（可以先填好）：\n▪️姓名：\n▪️聯絡電話：\n▪️收件地址：\n▪️餐食需求：（不吃牛／吃素請提早告知）';
 const ESUN_RULE = '刷玉山 Unicard 付款每人現折 NT$1,000。不能和促銷團、VIP 或其他優惠一起用；刷卡人要是參團本人，每人每張卡一團折一次。報名時跟頡霖說要用這個優惠。';
 // 熱門地區大圖：Unsplash 免費授權照片（公司 Sheet 的 photos 有填就優先用那張）
@@ -2158,18 +2153,19 @@ function openViewer(id, keepPdf) {
   const vsum = `<div class="vsum"><span class="vst">${esc(t.dest)}・${t.days ? t.days + ' 天' : '天數待確認'}・${esc(depTxt(t.depart))}出發</span><b class="vtt">${esc(t.title)}</b>
     ${saveOf(t) ? `<span class="ol">${esc(offerLabel(t))}</span>` : ''}<div class="vpr"><b>${money(t.price)}<small>／人</small></b><span>${d.m}/${d.d}（週${d.w}）出發</span></div>${saveOf(t) ? `<span class="oo">${offerLine(t)}</span>` : ''}${(() => { const tp = tipOf(t); return `<span class="ntl">✓ 免小費${tp && tp.total ? `・這團約省 NT$${kNum(tp.total)}` : ''}</span>`; })()}
     <div class="vsl"><span class="${statusOf(t)[0]}">${esc(statusOf(t)[1])}</span>${t.bookable && !t.waitlist ? `<span>還有 ${t.seats} 位</span>` : ''}${sib.length > 1 ? `<button type="button" class="vjump" data-jump="vwSib">其他 ${sib.length - 1} 個出發日 ↓</button>` : ''}</div></div>`;
-  $('#vwInfo').innerHTML = vsum + '<div class="vdays" id="vwDays" hidden></div>' + `<div class="tags">${t.promos && t.promos.length ? t.promos.map(p => `<span class="hot">${esc(p)}</span>`).join('') : ''}<span>${esc(t.dest)}</span>${t.days ? `<span>${t.days} 天</span>` : ''}<span>${esc(t.airline)}</span>${t.feature ? `<span>${esc(t.feature)}</span>` : ''}${shiftTxt(t) ? `<span>${shiftTxt(t)}</span>` : ''}</div>
+  $('#vwInfo').innerHTML = vsum + `<div class="tags">${t.promos && t.promos.length ? t.promos.map(p => `<span class="hot">${esc(p)}</span>`).join('') : ''}<span>${esc(t.dest)}</span>${t.days ? `<span>${t.days} 天</span>` : ''}<span>${esc(t.airline)}</span>${t.feature ? `<span>${esc(t.feature)}</span>` : ''}${shiftTxt(t) ? `<span>${shiftTxt(t)}</span>` : ''}</div>
     <h3 id="vwT">${esc(t.title)}</h3>${t.pdf && t.pdf.url ? `<a class="pdfalt" href="${esc(t.pdf.url)}" target="_blank" rel="noopener">行程表沒顯示？點這裡在新視窗打開</a>` : ''}
     <div class="pbox" id="vwPbox">${saveOf(t) ? `<span class="ol">${esc(offerLabel(t))}</span>` : ''}<small>團費（${d.m}/${d.d} 出發）</small><div><span class="cur">TWD</span><b>${money(t.price).replace('NT$', '')}</b><small>／人</small></div>
       ${saveOf(t) ? `<span class="oo">${offerLine(t)}</span>` : ''}
       ${(() => { const tp = tipOf(t); return `<div class="tipfree"><b>✓ 免小費，團費以外不用再付小費</b>${tp && tp.total ? `<span>一般旅行社${tp.area}的領隊、導遊、司機小費，常見每人每天約 ${tp.txt}。這團 ${t.days} 天，等於幫你省下約 <b>NT$${kNum(tp.total)}</b>／人（${tp.txt} × ${t.days} 天${tp.cur !== 'TWD' ? `，匯率約 ${TIP_RATE[tp.cur]}` : ''}）。</span>` : ''}</div>`; })()}
       <div class="incl"><b>團費已包含</b><div>${INCL.map(x => `<span>✓ ${x}</span>`).join('')}${noShop(t) ? '<span>✓ 全程無購物站</span>' : ''}</div></div>
+      <div class="payp gift"><b>🎁 每位都送</b><span>${GIFTS}</span></div>
       <div class="payp"><b>💳 刷卡分期 0 利率</b><span>${PAY_TXT}</span></div>
       ${esun(t) ? `<div class="payp esun"><b>💳 玉山 Unicard 每人現折 NT$1,000</b><span>${ESUN_RULE}</span></div>` : ''}
       <details class="bk"><summary><b>📝 報名須知</b><span>訂金每人 ${money(depositOf(t))}・付款・取消規定</span></summary><div>
         <p><b>訂金</b>每人 ${money(depositOf(t))}，尾款在出發前 7～10 天付清。</p>
         <p><b>報名流程</b>① 用 LINE 傳護照照片給頡霖建檔　② 付訂金（刷卡或匯款到公司帳戶）　③ 簽旅遊契約，保障你的權益</p>
-        <p><b>出發前</b>行前資料出來後，頡霖會提供網卡和行李束帶，到時再付尾款就可以了。</p>
+        <p><b>出發前</b>行前資料出來後，頡霖會送你${GIFTS}，到時再付尾款就可以了。</p>
         <p><b>取消規定</b>依通知取消的日期，收取團費的：</p>
         <div class="cxl">${CANCEL.map(([a, b]) => `<span>${a}</span><b>${b}</b>`).join('')}</div>
         <p class="bkn">如果已經訂房、開票，實際產生的費用會另外收。詳細以簽約的旅遊契約為準。</p>
@@ -2193,7 +2189,6 @@ function openViewer(id, keepPdf) {
     <div class="agent vm"><img class="mepic" src="${ME_PIC}" alt="吳頡霖" width="72" height="72"><small>您的服務專員</small><b>吳頡霖</b><a href="tel:${esc(CONFIG.PHONE)}">${esc(CONFIG.PHONE)}</a></div>`;
   setTimeout(paxUI, 0);
   $('#vwBar').innerHTML = `<div><b>${money(t.price)}</b><small>${d.m}/${d.d} 出發・${statusOf(t)[1]}</small></div><a class="btn g lnk" data-form="1" data-msg="${esc(msg)}" href="${esc(lineMsg(msg + paxTxt() + BK_FORM))}" target="_blank" rel="noopener">${t.waitlist ? 'LINE 排候補' : t.bookable ? 'LINE 報名' : 'LINE 候補'}</a><a class="btn callb" href="tel:${esc(CONFIG.PHONE)}" aria-label="打電話">電話</a>`;
-  showDays(t);
   favUI();
   if (!$('#vw').classList.contains('open')) { $('#vw').classList.add('open'); $('#vw').setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; $('#vwX').focus(); try { history.pushState({ vw: 1 }, '', '#t=' + encodeURIComponent(id)); } catch (e) {} }
   else { try { history.replaceState({ vw: 1 }, '', '#t=' + encodeURIComponent(id)); } catch (e) {} }
@@ -2205,18 +2200,6 @@ function closeViewer(fromPop) {
 }
 // 每團自己的網址：網址後面加 #t=團號，點開直接看那一團
 const tourUrl = t => location.origin + location.pathname + '#t=' + encodeURIComponent(t.id);
-// 每天去哪裡：Apps Script 從行程表抓的「第 N 天」標題（預覽中，只有 preview.html 會顯示；吳頡霖 12/1）
-const DAYS_ON = /preview/.test(location.pathname);
-let DAYS = null, daysP = null;
-function showDays(t) {
-  const box = $('#vwDays'); if (!box || !DAYS_ON || !t.pdf || !t.pdf.fileId || !CONFIG.API_URL) return;
-  const draw = () => { const L = DAYS && DAYS[t.pdf.fileId]; if (!L || !L.length || vwId !== t.id) return;
-    box.innerHTML = '<b>📅 每天去哪裡</b>' + L.map(s => { const m = String(s).match(/^第(\d+)天｜(.*)$/); return `<p><span>第 ${m ? m[1] : ''} 天</span>${esc((m ? m[2] : s).replace(/\uFFFD+/g, ' '))}</p>`; }).join('') + '<small>從行程表整理的重點，詳細內容以下面的行程表為準</small>';
-    box.hidden = false; };
-  if (DAYS) return draw();
-  const c = store.get('zdl-days-c'); if (c && c.d && Date.now() - c.at < 6 * 3600e3) { DAYS = c.d; return draw(); }
-  (daysP = daysP || fetch(CONFIG.API_URL + '?days=1').then(r => r.json()).then(j => { DAYS = j.days || {}; store.set('zdl-days-c', { at: Date.now(), d: DAYS }); })).then(draw).catch(() => {});
-}
 // 收藏清單傳給家人：每個行程一段，最近可報名的日期＋最低團費＋連結（吳頡霖 12/1）
 function favText() {
   const gs = new Map(); filtered().forEach(t => { const k = groupKey(t); if (!gs.has(k)) gs.set(k, []); gs.get(k).push(t); });
