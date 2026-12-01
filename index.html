@@ -630,6 +630,7 @@ header h1{background:linear-gradient(90deg,#fff 0%,#ffd7a8 100%);-webkit-backgro
 .notip{background:rgba(255,255,255,.12);color:#d9ffe8;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .from b,.rc .pp,.pbox b{background:linear-gradient(135deg,#d12351,#8f1638);-webkit-background-clip:text;background-clip:text}
 /* 電腦版：快速按鈕、主題一排放不下就換行；其他橫排可以按住拖曳 */
+@media(min-width:700px){.hgrid.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}   /* 熱門地區 4 張一排，不會剩一張在第二排 */
 @media(hover:hover) and (pointer:fine){
   .quick,.themes2 .chips{flex-wrap:wrap;overflow:visible}
   .mbar .chips,.rvs,.recs,.cmp,.hgrid.rack{cursor:grab}
