@@ -11,7 +11,7 @@
 <meta property="og:title" content="找到了旅遊｜找到你想去的那一團">
 <meta property="og:description" content="團費、出發日、剩餘名額一目了然，點出發日看行程表，LINE 直接報名。">
 <meta property="og:type" content="website"><meta property="og:url" content="https://zhaodaole.com.tw/"><meta property="og:site_name" content="找到了旅遊"><meta name="theme-color" content="#D4224F">
-<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" type="image/png" href="/icon-192.png">
+<script>/* 業務模式的人加到主畫面時，App 也帶著業務模式（?me=1） */(function(){var m='';try{var s=location.search,h=location.hash;if(/[?&]me=1/.test(s)||h==='#me')localStorage.setItem('zdl-me','1');if(h==='#me-off')localStorage.setItem('zdl-me','0');if(localStorage.getItem('zdl-me')==='1')m='-me'}catch(e){}document.write('<link rel="manifest" href="/manifest'+m+'.webmanifest">')})();</script><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" type="image/png" href="/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="找到了旅遊"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://drive.google.com"><link rel="dns-prefetch" href="https://drive.google.com">
@@ -1464,6 +1464,7 @@ const ME_PIC = (document.getElementById('mePic') || {}).src || '';
 const lineMsg = t => isMobile ? 'https://line.me/R/oaMessage/' + encodeURIComponent(CONFIG.LINE_ID) + '/?' + encodeURIComponent(t) : CONFIG.LINE_URL;
 // 業務模式：只有吳頡霖自己的手機打開過 zhaodaole.com.tw/#me 才看得到「多選傳給客人」，客人看不到；#me-off 關掉
 if (location.hash === '#me' || location.hash === '#me-off') { store.set('zdl-me', location.hash === '#me' ? 1 : 0); history.replaceState(null, '', location.pathname + location.search); }
+if (/[?&]me=1/.test(location.search)) store.set('zdl-me', 1);   // 從業務模式加到主畫面的 App 打開
 let IS_ME = !!store.get('zdl-me');
 if (IS_ME) document.documentElement.classList.add('me');
 const todayStr = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
@@ -2206,8 +2207,8 @@ let qT = null, qE = null, qComposing = false;
 // 注音／拼音還在選字時不要搜尋，不然 iPhone 的選字列會被打斷（打不出中文）
 $('#q').addEventListener('compositionstart', () => { qComposing = true; clearTimeout(qT); });
 // 業務模式也能在「加到主畫面」的 App 裡開：在搜尋框輸入 #me（關掉輸入 #me-off）。主畫面 App 跟瀏覽器的記憶是分開的
-function meCode() { const v = $('#q').value.trim().toLowerCase(); if (v !== '#me' && v !== '#me-off') return false;
-  const on = v === '#me'; store.set('zdl-me', on ? 1 : 0); IS_ME = on; document.documentElement.classList.toggle('me', on); if (!on && picking) setPicking(false);
+function meCode() { const v = $('#q').value.normalize('NFKC').replace(/\s+/g, '').toLowerCase(); if (v !== '#me' && v !== '#me-off') return false;   // 中文鍵盤打出的全形＃也算
+  const on = v === '#me'; store.set('zdl-me', on ? 1 : 0); IS_ME = on; document.documentElement.classList.toggle('me', on); if (!on && picking) setPicking(false); const mf = document.querySelector('link[rel=manifest]'); if (mf) mf.href = '/manifest' + (on ? '-me' : '') + '.webmanifest';
   $('#q').value = ''; $('#q').blur(); qxUI(); setup(); showToast(on ? '已開啟業務模式（多選傳給客人）' : '已關閉業務模式'); return true; }
 $('#q').addEventListener('compositionend', () => { qComposing = false; clearTimeout(qT); qT = setTimeout(setup, 200); });
 $('#q').addEventListener('focus', ensureKw);
