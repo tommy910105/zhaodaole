@@ -2401,7 +2401,9 @@ const A2 = (() => {
   let prompt = null, shown = false, view = 'home';
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if ($('#a2').classList.contains('on')) fill(); });
   addEventListener('appinstalled', () => { store.set('zdl-a2', 'installed'); hide(); });
-  const extUrl = () => { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); return u.href; };
+  const extUrl = () => { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); u.searchParams.set('a2', '1'); return u.href; };
+  // 在臉書／IG 看步驟時，先在網址加上 a2=1：客人點「在外部瀏覽器開啟」後，Safari 打開就直接跳出加到主畫面的步驟（不用再自己找）
+  const markA2 = () => { try { const u = new URL(location.href); u.searchParams.set('a2', '1'); history.replaceState(history.state, '', u.href); } catch (e) {} };
   // 手機上真的長這樣的圖示
   const I = {
     share: '<svg width="26" height="30" viewBox="0 0 26 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2v17M7 8l6-6 6 6"/><path d="M8 13H4v15h18V13h-4"/></svg>',
@@ -2423,7 +2425,7 @@ const A2 = (() => {
     } else {
       let steps;
       if (inLine) steps = `<p class="sub">在 LINE 裡面沒辦法放到桌面，要先換用手機的瀏覽器打開。</p><div class="op"><a class="btn r" style="background:var(--sea);border-color:var(--sea);color:#fff" href="${esc(extUrl())}" target="_blank" rel="noopener">用瀏覽器打開</a></div><p class="sub" style="margin-top:10px">打開後，網頁最下面點「下次怎麼再打開這個網站？」，會再教一次。</p>`;
-      else if (inFb) steps = '<ol>' + step(1, I.dots, '點右上角這個', 'a') + step(2, '', '點 <b>在外部瀏覽器開啟</b>') + step(3, '', '打開後，網頁最下面點「下次怎麼再打開這個網站？」') + '</ol>';
+      else if (inFb) steps = '<ol>' + step(1, I.dots, '點右上角這個', 'a') + step(2, '', '點 <b>在外部瀏覽器開啟</b><br><small style="color:var(--mute)">有的寫「用 Safari 開啟」</small>') + step(3, '', '跳到 Safari 後，會<b>自動</b>出現放到桌面的步驟，照著按就好') + '</ol>';
       else if (ios26) steps = '<ol>' + step(1, I.page, '點畫面<b>最下面</b>、網址<b>左邊</b>這個圖示<br><small style="color:var(--mute)">有的 iPhone 是右下角的 ⋯</small>', 'a') + step(2, I.share, '點 <b>分享</b>', 'a') + step(3, I.add, '往下滑，點 <b>加入主畫面</b>', 'a') + step(4, '', '點右上角 <b>加入</b>，就完成了') + '</ol><div class="down">↓ 圖示在畫面最下面、網址的左邊 ↓</div>';
       else if (ios) steps = '<ol>' + step(1, I.share, iosOther ? '點右上角這個圖示' : '點畫面<b>下面</b>這個圖示<br><small style="color:var(--mute)">沒看到就先點 ⋯</small>') + step(2, I.add, '往下滑，點 <b>加入主畫面</b>', 'a') + step(3, '', '點右上角 <b>新增</b>（或 <b>加入</b>），就完成了') + '</ol>' + (iosOther ? '' : '<div class="down">↓ 分享圖示在畫面下面 ↓</div>');
       else steps = '<ol>' + step(1, I.more, '點右上角這個', 'a') + step(2, '', '點 <b>加到主畫面</b><br>（有些手機叫「安裝應用程式」）') + step(3, '', '點 <b>新增</b>，就完成了') + '</ol>';
@@ -2440,7 +2442,7 @@ const A2 = (() => {
   function hide() { $('#a2').classList.remove('on'); document.body.classList.remove('a2on'); }
   $('#a2x').addEventListener('click', hide);
   $('#a2').addEventListener('click', async e => {
-    if (e.target.closest('#a2how')) { view = 'how'; fill(); $('#a2').scrollTop = 0; }
+    if (e.target.closest('#a2how')) { if (inApp) markA2(); view = 'how'; fill(); $('#a2').scrollTop = 0; }
     else if (e.target.closest('#a2back')) { view = 'home'; fill(); }
     else if (e.target.closest('#a2line')) setTimeout(hide, 300);
     else if (e.target.closest('#a2go') && prompt) { const p = prompt; prompt = null; p.prompt(); try { const r = await p.userChoice; if (r.outcome === 'accepted') store.set('zdl-a2', 'installed'); } catch (_) {} hide(); }
@@ -2452,6 +2454,11 @@ const A2 = (() => {
   $('#a2link').addEventListener('click', e => { e.preventDefault(); show(true); });
   // 時機：看完一團回到列表時，或逛了 40 秒以上，才提示（不一進來就跳）
   setTimeout(function t() { if ($('#vw').classList.contains('open')) return setTimeout(t, 5000); show(); }, 40000);
+  // 從臉書／IG／LINE 換到 Safari 打開（網址有 a2=1）→ 直接顯示加到主畫面的步驟
+  if (new URLSearchParams(location.search).get('a2') === '1') {
+    try { const u = new URL(location.href); u.searchParams.delete('a2'); u.searchParams.delete('openExternalBrowser'); history.replaceState(history.state, '', u.href); } catch (e) {}
+    if (!inApp && !standalone && mobile) setTimeout(() => { show(true); view = 'how'; fill(); }, 900);
+  }
   return { standalone, can, onViewerClosed: () => setTimeout(show, 600) };
 })();
 /* ---------- 客人都在看什麼：匿名紀錄送到你自己的 Google 試算表（不收姓名電話，只記點了什麼） ---------- */
