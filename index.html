@@ -2428,12 +2428,18 @@ const A2 = (() => {
   function fill() {
     let h = '';
     if (view === 'home') {
-      h = `<h3>下次還想看這些行程？</h3><p class="sub">選一個方法，下次就找得到</p><div class="op">
-        <a class="btn g" href="${esc(CONFIG.LINE_URL)}" target="_blank" rel="noopener" id="a2line">加 LINE 好友（${ios ? 'iPhone 最簡單' : '最簡單'}）<small>以後打開 LINE 就找得到我</small></a>
-        ${inApp ? '<button class="btn w" type="button" id="a2how">放到手機桌面<small>要先換成手機的瀏覽器打開</small></button>'
-                 : prompt ? '<button class="btn w" type="button" id="a2go">放到手機桌面<small>按一下就加好</small></button>'
-                 : '<button class="btn w" type="button" id="a2how">放到手機桌面<small>像 App 一樣，點一下就打開</small></button>'}
-      </div>`;
+      const lineBtn = (main) => `<a class="btn ${main ? 'g' : 'w'}" href="${esc(CONFIG.LINE_URL)}" target="_blank" rel="noopener" id="a2line">${main ? '加 LINE 好友' : '或加 LINE 好友'}<small>${main ? '按一下就好，以後打開 LINE 就找得到我' : '以後打開 LINE 就找得到我'}</small></a>`;
+      // 12/2 吳頡霖：Safari／Chrome 主推放到桌面；臉書／IG／LINE 裡面放桌面要先換瀏覽器，改主推加 LINE（按一下就好）
+      h = inApp
+        ? `<h3>下次還想看這些行程？</h3><p class="sub">加 LINE 好友最快，下次直接在 LINE 找我</p><div class="op">
+            ${lineBtn(true)}
+            <button class="btn w" type="button" id="a2how">放到手機桌面<small>要先換成手機的瀏覽器打開</small></button>
+          </div>`
+        : `<h3>把這個網站放到手機桌面</h3><p class="sub">像 App 一樣，下次點一下就打開，團費、名額隨時看</p><div class="op">
+            ${prompt ? '<button class="btn g" type="button" id="a2go">放到手機桌面<small>按一下就加好</small></button>'
+                     : '<button class="btn g" type="button" id="a2how">放到手機桌面<small>照著步驟按就好</small></button>'}
+            ${lineBtn(false)}
+          </div>`;
     } else {
       let steps;
       if (inLine) steps = `<p class="sub">在 LINE 裡面沒辦法放到桌面，要先換用手機的瀏覽器打開。</p><div class="op"><a class="btn r" style="background:var(--sea);border-color:var(--sea);color:#fff" href="${esc(extUrl())}" target="_blank" rel="noopener">用瀏覽器打開</a></div><p class="sub" style="margin-top:10px">打開後，網頁最下面點「下次怎麼再打開這個網站？」，會再教一次。</p>`;
@@ -2464,14 +2470,14 @@ const A2 = (() => {
   $('#a2head').hidden = !can; $('#a2head').addEventListener('click', () => show(true));
   document.addEventListener('click', e => { if (e.target.closest('[data-a2]')) show(true); });
   $('#a2link').addEventListener('click', e => { e.preventDefault(); show(true); });
-  // 時機：看完一團回到列表時，或逛了 40 秒以上，才提示（不一進來就跳）
-  setTimeout(function t() { if ($('#vw').classList.contains('open')) return setTimeout(t, 5000); show(); }, 40000);
+  // 時機：看過兩個行程、回到列表時才提示（12/2 吳頡霖），只自動跳一次
+  let closed = 0;
   // 從臉書／IG／LINE 換到 Safari 打開（網址有 a2=1）→ 直接顯示加到主畫面的步驟
   if (new URLSearchParams(location.search).get('a2') === '1') {
     try { const u = new URL(location.href); u.searchParams.delete('a2'); u.searchParams.delete('openExternalBrowser'); history.replaceState(history.state, '', u.href); } catch (e) {}
     if (!inApp && !standalone && mobile) setTimeout(() => { show(true); view = 'how'; fill(); }, 900);
   }
-  return { standalone, can, onViewerClosed: () => setTimeout(show, 600) };
+  return { standalone, can, onViewerClosed: () => { if (++closed >= 2) setTimeout(show, 600); } };
 })();
 /* ---------- 客人都在看什麼：匿名紀錄送到你自己的 Google 試算表（不收姓名電話，只記點了什麼） ---------- */
 const VID = (() => { let v = store.get('zdl-vid'); if (!v) { v = Math.random().toString(36).slice(2, 10); store.set('zdl-vid', v); } return v; })();
