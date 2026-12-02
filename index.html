@@ -2395,6 +2395,7 @@ const A2 = (() => {
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const android = /Android/.test(ua), mobile = ios || android;
   const inLine = /\sLine\//i.test(ua), inFb = /FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua);
+  const inApp = inLine || inFb;   // 臉書／IG／LINE 裡面的瀏覽器：沒有「加入主畫面」（12/2 吳頡霖：廣告點進來就是這種）
   const iosOther = /CriOS|FxiOS|EdgiOS/.test(ua);
   const ios26 = ios && !iosOther && (+((ua.match(/Version\/(\d+)/) || [])[1] || 0) >= 26 || /OS 2[6-9]_/.test(ua));   // iOS 26 起 Safari 下面沒有分享鍵，要從網址列左邊的選單進去
   let prompt = null, shown = false, view = 'home';
@@ -2415,7 +2416,8 @@ const A2 = (() => {
     if (view === 'home') {
       h = `<h3>下次還想看這些行程？</h3><p class="sub">選一個方法，下次就找得到</p><div class="op">
         <a class="btn g" href="${esc(CONFIG.LINE_URL)}" target="_blank" rel="noopener" id="a2line">加 LINE 好友（${ios ? 'iPhone 最簡單' : '最簡單'}）<small>以後打開 LINE 就找得到我</small></a>
-        ${prompt ? '<button class="btn w" type="button" id="a2go">放到手機桌面<small>按一下就加好</small></button>'
+        ${inApp ? '<button class="btn w" type="button" id="a2how">放到手機桌面<small>要先換成手機的瀏覽器打開</small></button>'
+                 : prompt ? '<button class="btn w" type="button" id="a2go">放到手機桌面<small>按一下就加好</small></button>'
                  : '<button class="btn w" type="button" id="a2how">放到手機桌面<small>像 App 一樣，點一下就打開</small></button>'}
       </div>`;
     } else {
@@ -2444,7 +2446,7 @@ const A2 = (() => {
     else if (e.target.closest('#a2go') && prompt) { const p = prompt; prompt = null; p.prompt(); try { const r = await p.userChoice; if (r.outcome === 'accepted') store.set('zdl-a2', 'installed'); } catch (_) {} hide(); }
   });
   if (standalone) $('#a2link').hidden = true;
-  const can = mobile && !standalone && store.get('zdl-a2') !== 'installed';
+  const can = mobile && !standalone && !inApp && store.get('zdl-a2') !== 'installed';   // App 裡面不顯示上方「加到桌面」
   $('#a2head').hidden = !can; $('#a2head').addEventListener('click', () => show(true));
   document.addEventListener('click', e => { if (e.target.closest('[data-a2]')) show(true); });
   $('#a2link').addEventListener('click', e => { e.preventDefault(); show(true); });
