@@ -716,13 +716,13 @@ header h1{background:linear-gradient(90deg,#fff 0%,#ffd7a8 100%);-webkit-backgro
 :root{--serif:'Noto Serif TC','Noto Sans TC',serif;--num:'Barlow Condensed','Noto Sans TC',sans-serif}
 header{background:#2a0712 url('https://images.unsplash.com/photo-1692796225783-2923440dff19?w=1800&q=70&auto=format&fit=crop') 30% 58%/cover no-repeat;box-shadow:0 22px 40px -26px rgba(42,7,18,.9)}
 header::before{inset:0;height:auto;background:linear-gradient(180deg,rgba(26,5,12,.62) 0%,rgba(26,5,12,.28) 38%,rgba(70,10,30,.55) 72%,rgba(110,16,46,.92) 100%)}
-body[data-view=home] .hero{padding-top:30px;padding-bottom:22px}
-header .hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(34px,9vw,60px);line-height:1.08;letter-spacing:.01em;background:none;color:#fff;text-shadow:0 2px 18px rgba(20,4,10,.45);margin:0}
+body[data-view=home] .hero{padding-top:48px;padding-bottom:30px}
+header .hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(36px,10vw,64px);line-height:1.08;letter-spacing:.01em;background:none;color:#fff;text-shadow:0 2px 18px rgba(20,4,10,.45);margin:0}
 header .hero .tag{font-size:16px;opacity:.92;margin-top:10px;text-shadow:0 1px 10px rgba(20,4,10,.5)}
 header .hero .mes{margin-top:22px;border:0;box-shadow:0 10px 30px -12px rgba(20,4,10,.6)}
 /* 區塊標題：DM 標題字 */
 .rech b,.hh b,.dh{font-family:var(--serif);font-weight:900;letter-spacing:.01em}
-.rech b,.hh b{font-size:21px}
+.rech b,.hh b{font-size:20px;white-space:nowrap}
 .dh{font-size:24px}
 .ch h2{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:.01em}
 .rc h3{font-family:var(--serif);font-weight:700}
@@ -730,9 +730,9 @@ header .hero .mes{margin-top:22px;border:0;box-shadow:0 10px 30px -12px rgba(20,
 .from b{font-family:var(--num);font-size:32px;font-weight:700;letter-spacing:.01em}
 .rc .pp{font-family:var(--num);font-size:24px;font-weight:700}
 /* 出發日＝票根：左右打洞、日期與價格之間一條撕線 */
-.d{position:relative;border-radius:10px;box-shadow:inset 0 0 0 1px light-dark(#e6d9dd,#3d2d33);
-  -webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
-          mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+.d{position:relative;border-radius:10px;background:light-dark(#fbf4f6,#2a2025);box-shadow:inset 0 0 0 1px light-dark(#ecdfe3,#3d2d33);
+  -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
 .d .dt{font-family:var(--num);font-size:24px;font-weight:700;line-height:1.05;letter-spacing:.01em;padding-bottom:6px;margin-bottom:6px;border-bottom:1.5px dashed light-dark(#e6d9dd,#3d2d33)}
 .d .dt i{font-family:'Noto Sans TC',sans-serif;font-size:13px}
 .d .pr{font-family:var(--num);font-size:21px;font-weight:700;letter-spacing:.01em}
