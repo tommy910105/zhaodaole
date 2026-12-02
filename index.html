@@ -16,7 +16,8 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="找到了旅遊"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://drive.google.com"><link rel="dns-prefetch" href="https://drive.google.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 找到了旅遊 on a phone inside LINE — friendly, prices and seats at a glance
    IDEA: a departure board / brochure price table — each tour a card, each departure a ticket stub you tap
@@ -30,7 +31,8 @@
 --ok:light-dark(#127a4b,#4fd18f);--warn:light-dark(#b93d0a,#ffa16b);--lg:#06c755}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+html{--sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,14px)}
 button,input,select{font:inherit;color:inherit}
 header{background:var(--sea);color:#fff;position:relative;overflow:hidden}
@@ -708,15 +710,15 @@ header h1{background:linear-gradient(90deg,#fff 0%,#ffd7a8 100%);-webkit-backgro
 
 /* ===== 12/2 v2（frontend-design）：出團 DM ＋ 登機證票根
    IDEA    旅行社出團 DM 的標題排法＋機票票根（出發日格子）
-   PICTURE 首屏：機艙窗外的夕陽（Unsplash 授權），酒紅疊色
+   PICTURE 首屏：黃昏雲海上的機翼（Unsplash 授權，12/2 換成比較清晰的這張），底部酒紅疊色
    COLOUR  酒紅 #9e1b3f／深酒紅 #2a0712／白底／墨 #1f1a1c／成團綠 #0f6b37
-   TYPE    標題 Noto Serif TC 900、日期與價格 Barlow Condensed、內文 Noto Sans TC
+   TYPE    標題 Noto Serif TC 700、日期與價格 Barlow Condensed、內文用手機內建字體（12/2 為了速度不再下載 Noto Sans TC）
    LAYOUT  首屏照片滿版，標題放大；其餘版面不動 */
-:root{--serif:'Noto Serif TC','Noto Sans TC',serif;--num:'Barlow Condensed','Noto Sans TC',sans-serif}
-header{background:#2a0712 url('https://images.unsplash.com/photo-1692796225783-2923440dff19?w=2600&q=82&auto=format&fit=crop') 30% 58%/cover no-repeat;box-shadow:0 22px 40px -26px rgba(42,7,18,.9)}
+:root{--serif:'Noto Serif TC',serif;--num:'Barlow Condensed',var(--sans)}
+header{background:#2a0712 url('https://images.unsplash.com/photo-1562321604-44a63bafb358?w=2600&h=1000&q=82&auto=format&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.46') center/cover no-repeat;box-shadow:0 22px 40px -26px rgba(42,7,18,.9)}
 /* 手機：另外裁一張直式、3 倍解析度的照片，畫質才夠 */
-@media(max-width:700px){header{background-image:url('https://images.unsplash.com/photo-1692796225783-2923440dff19?w=1260&h=1560&q=85&auto=format&fit=crop&crop=focalpoint&fp-x=.3&fp-y=.55');background-position:center}}
-header::before{inset:0;height:auto;background:linear-gradient(180deg,rgba(26,5,12,.62) 0%,rgba(26,5,12,.28) 38%,rgba(70,10,30,.55) 72%,rgba(110,16,46,.92) 100%)}
+@media(max-width:700px){header{background-image:url('https://images.unsplash.com/photo-1562321604-44a63bafb358?w=1260&h=1560&q=85&auto=format&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.4');background-position:center}}
+header::before{inset:0;height:auto;background:linear-gradient(180deg,rgba(10,12,26,.5) 0%,rgba(10,12,26,.18) 40%,rgba(60,10,30,.45) 74%,rgba(110,16,46,.9) 100%)}
 body[data-view=home] .hero{padding-top:48px;padding-bottom:30px}
 header .hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(36px,10vw,64px);line-height:1.08;letter-spacing:.01em;background:none;color:#fff;text-shadow:0 2px 18px rgba(20,4,10,.45);margin:0}
 header .hero .tag{font-size:16px;opacity:.92;margin-top:10px;text-shadow:0 1px 10px rgba(20,4,10,.5)}
@@ -736,11 +738,26 @@ header .hero .mes{margin-top:22px;border:0;box-shadow:0 10px 30px -12px rgba(20,
   -webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
           mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
 .d .dt{font-family:var(--num);font-size:24px;font-weight:700;line-height:1.05;letter-spacing:.01em;padding-bottom:6px;margin-bottom:6px;border-bottom:1.5px dashed light-dark(#e6d9dd,#3d2d33)}
-.d .dt i{font-family:'Noto Sans TC',sans-serif;font-size:13px}
+.d .dt i{font-family:var(--sans);font-size:13px}
 .d .pr{font-family:var(--num);font-size:21px;font-weight:700;letter-spacing:.01em}
-.d .pr .tg{font-family:'Noto Sans TC',sans-serif}
+.d .pr .tg{font-family:var(--sans)}
 @media(hover:hover) and (pointer:fine){.d:hover{box-shadow:inset 0 0 0 1.5px rgb(var(--ac))}}
 .picking .d.pk{box-shadow:inset 0 0 0 2px var(--sea)}
+/* ===== 12/2 第三輪：卡片價格區精簡、地區大圖字體 ===== */
+/* 「部分日期促銷優惠」改成價格旁的小標籤；亮點改小灰字 */
+.from:not(.offer) .ol{flex-basis:auto;font-size:13px;line-height:1.5;font-weight:700;background:var(--acbg);color:var(--acfg);border-radius:6px;padding:1px 7px;align-self:center}
+@media(max-width:560px){.ch .from:not(.offer) .ol{order:4}.ch .from .favb{order:5}.ch .from{margin-top:2px;flex-wrap:nowrap}.ch .from:not(.offer)>small:first-of-type{display:none}}
+/* 價格旁的促銷價標籤：字型還沒載入時也不會被切掉 */
+.d .pr{display:flex;flex-wrap:wrap;align-items:center;column-gap:6px;white-space:normal}.d .pr .tg{margin-left:0}
+@media(min-width:561px){.from:not(.offer) .ol{margin-bottom:4px}}
+.feat{color:var(--mute);font-weight:500;font-size:14px!important;margin:-6px 15px 10px}
+.hgrid.dgrid .dn{font-family:var(--serif);font-weight:900;font-size:22px;letter-spacing:.02em}
+.hgrid.dgrid .dn small{font-family:var(--sans);font-weight:500;letter-spacing:0}
+@media(hover:hover) and (pointer:fine){.hgrid.dgrid img{transition:transform 600ms var(--ease)}.hgrid.dgrid button:hover img{transform:scale(1.03)}}
+/* 電腦大螢幕：行程兩欄（標題、國家分隔、載入更多等占滿整排） */
+@media(min-width:1100px){#list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;column-gap:16px}#list>:not(.card){grid-column:1/-1}}
+/* 深色模式：大價格改亮粉紅，暗底才看得清楚 */
+.from b,.rc .pp,.pbox b{background-image:linear-gradient(135deg,light-dark(#d12351,#ff9db6),light-dark(#8f1638,#ff6f93))}
 </style>
 </head>
 <body>
@@ -1982,7 +1999,7 @@ function setup() {
   $('#hotMore').hidden = hs.length <= 4 || !!hot; $('#hotMore').textContent = hotOpen ? '收起' : `看更多地區（還有 ${hs.length - 4} 個）`;
   // 快速按鈕：沒有團的按鈕不顯示
   const fut = T.filter(t => t.bookable);
-  $('#quick').innerHTML = QUICK.filter(([k, , f]) => qOn(k) || fut.some(f || (t => themeOf(t).includes(k.slice(2))))).map(([k, l]) => `<button type="button" class="qk" data-q="${esc(k)}" aria-pressed="${qOn(k)}">${esc(l)}</button>`).join('') + '<button type="button" class="qk qmore" id="qMore">更多條件 ›</button>';
+  $('#quick').innerHTML = QUICK.filter(([k, , f]) => qOn(k) || fut.some(f || (t => themeOf(t).includes(k.slice(2))))).map(([k, l]) => `<button type="button" class="qk" data-q="${esc(k)}" aria-pressed="${qOn(k)}">${esc(l.replace(/^[\p{Extended_Pictographic}\u2713\uFE0F\u200D\s]+/u, ''))}</button>`).join('') + '<button type="button" class="qk qmore" id="qMore">更多條件 ›</button>';
   // 目前套用的條件（點一下拿掉）
   const act = [];
   const qNow = $('#q').value.trim(); if (qNow) act.push(['q', `搜尋「${qNow}」`]);   // 客人看得到現在搜了什麼，一鍵取消
@@ -2125,7 +2142,7 @@ function render(keep) {
     const qw = $('#q').value.trim().split(/\s+/).filter(Boolean).map(w => Q_SYN[w] || w), via = qw.filter(w => countriesOf(f).includes(w) && !(f.title + f.dest).includes(w));
     html += `<article class="card">${cov}<div class="ch">${dm}<div class="cht"><h2>${esc(f.title)}</h2><div class="tags">${byPrice && !listMode ? `<span class="dtag">${esc(f.dest)}</span>` : ''}${f.days ? `<span>${f.days} 天</span>` : '<span>天數待確認</span>'}<span>${esc(f.airline)}</span>${f.feature ? `<span>${esc(f.feature)}</span>` : ''}${shiftTxt(f) ? `<span>${shiftTxt(f)}</span>` : ''}${f.depart ? `<span>${esc(depTxt(f.depart))}出發</span>` : ''}${promos.map(p => `<span>${esc(p)}</span>`).join('')}${noShop(f) ? '<span class="tns">✓ 無購物</span>' : ''}${g.some(x => x.departed && x.bookable) ? '<span class="tgo">✓ 有已成團日期</span>' : ''}${themeOf(f).includes('直飛') ? '<span class="tdir">✈ 直飛</span>' : ''}${esun(f) ? '<span class="tesun">💳 玉山卡每人折 1,000</span>' : ''}</div></div>
       ${ok === 'all' ? `<div class="from offer"><div><span class="ol">${esc(offerLabel(g[0]))}</span><b>${money(minP(g))}<small>起／人</small></b><span class="oo">${offerLine(g.find(x => x.price === minP(g)))}</span></div>`
-        : `<div class="from">${ok === 'some' ? `<span class="ol">部分日期${/早鳥/.test(offerLabel(g.find(saveOf))) ? '早鳥' : '促銷'}優惠</span>` : ''}<small>團費</small><b>${money(minP(g))}</b><small>起</small>`}<button type="button" class="favb" data-fav="${esc(f.id)}" aria-pressed="false" aria-label="收藏這個行程">♡</button></div></div>
+        : `<div class="from">${ok === 'some' ? `<span class="ol">部分日期${/早鳥/.test(offerLabel(g.find(saveOf))) ? '早鳥' : '促銷'}</span>` : ''}<small>團費</small><b>${money(minP(g))}</b><small>起</small>`}<button type="button" class="favb" data-fav="${esc(f.id)}" aria-pressed="false" aria-label="收藏這個行程">♡</button></div></div>
       ${via.length ? `<p class="via">📍 這個行程有到${via.map(esc).join('、')}</p>` : ''}${(() => { const hay = [f.title, f.dest, f.tourType, f.feature, countriesOf(f)].join(' '); const inPdf = qw.filter(w => w.length >= 2 && !hay.includes(w) && kwOf(f).includes(w)); return inPdf.length ? `<p class="via">📄 行程表裡有寫到「${inPdf.map(esc).join('、')}」</p>` : ''; })()}
       ${df ? `<p class="diff"><b>這團的不同：</b>${df.map(esc).join('・')}</p>` : ft.length ? `<p class="feat">✦ ${ft.map(esc).join('・')}</p>` : ''}
       <div class="dates">${g.slice(0, lim).map(x => stub(x, f, ok)).join('')}</div>
