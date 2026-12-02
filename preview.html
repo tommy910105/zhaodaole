@@ -17,7 +17,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="找到了旅遊"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://drive.google.com"><link rel="dns-prefetch" href="https://drive.google.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 找到了旅遊 on a phone inside LINE — friendly, prices and seats at a glance
    IDEA: a departure board / brochure price table — each tour a card, each departure a ticket stub you tap
@@ -706,6 +706,39 @@ header h1{background:linear-gradient(90deg,#fff 0%,#ffd7a8 100%);-webkit-backgro
 }
 @keyframes zin{from{opacity:0;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){.d,.chip,.qk,.sbtn,.cbtn,.lbtn,.rc,.rc .im,.cimg,.hgrid.dgrid button{transition:none!important}}
+
+/* ===== 12/2 v2（frontend-design）：出團 DM ＋ 登機證票根
+   IDEA    旅行社出團 DM 的標題排法＋機票票根（出發日格子）
+   PICTURE 首屏：機艙窗外的夕陽（Unsplash 授權），酒紅疊色
+   COLOUR  酒紅 #9e1b3f／深酒紅 #2a0712／白底／墨 #1f1a1c／成團綠 #0f6b37
+   TYPE    標題 Noto Serif TC 900、日期與價格 Barlow Condensed、內文 Noto Sans TC
+   LAYOUT  首屏照片滿版，標題放大；其餘版面不動 */
+:root{--serif:'Noto Serif TC','Noto Sans TC',serif;--num:'Barlow Condensed','Noto Sans TC',sans-serif}
+header{background:#2a0712 url('https://images.unsplash.com/photo-1692796225783-2923440dff19?w=1800&q=70&auto=format&fit=crop') 30% 58%/cover no-repeat;box-shadow:0 22px 40px -26px rgba(42,7,18,.9)}
+header::before{inset:0;height:auto;background:linear-gradient(180deg,rgba(26,5,12,.62) 0%,rgba(26,5,12,.28) 38%,rgba(70,10,30,.55) 72%,rgba(110,16,46,.92) 100%)}
+body[data-view=home] .hero{padding-top:30px;padding-bottom:22px}
+header .hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(34px,9vw,60px);line-height:1.08;letter-spacing:.01em;background:none;color:#fff;text-shadow:0 2px 18px rgba(20,4,10,.45);margin:0}
+header .hero .tag{font-size:16px;opacity:.92;margin-top:10px;text-shadow:0 1px 10px rgba(20,4,10,.5)}
+header .hero .mes{margin-top:22px;border:0;box-shadow:0 10px 30px -12px rgba(20,4,10,.6)}
+/* 區塊標題：DM 標題字 */
+.rech b,.hh b,.dh{font-family:var(--serif);font-weight:900;letter-spacing:.01em}
+.rech b,.hh b{font-size:21px}
+.dh{font-size:24px}
+.ch h2{font-family:var(--serif);font-weight:700;font-size:20px;letter-spacing:.01em}
+.rc h3{font-family:var(--serif);font-weight:700}
+/* 價格：票面數字 */
+.from b{font-family:var(--num);font-size:32px;font-weight:700;letter-spacing:.01em}
+.rc .pp{font-family:var(--num);font-size:24px;font-weight:700}
+/* 出發日＝票根：左右打洞、日期與價格之間一條撕線 */
+.d{position:relative;border-radius:10px;box-shadow:inset 0 0 0 1px light-dark(#e6d9dd,#3d2d33);
+  -webkit-mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;
+          mask:radial-gradient(circle 6px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 6px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat}
+.d .dt{font-family:var(--num);font-size:24px;font-weight:700;line-height:1.05;letter-spacing:.01em;padding-bottom:6px;margin-bottom:6px;border-bottom:1.5px dashed light-dark(#e6d9dd,#3d2d33)}
+.d .dt i{font-family:'Noto Sans TC',sans-serif;font-size:13px}
+.d .pr{font-family:var(--num);font-size:21px;font-weight:700;letter-spacing:.01em}
+.d .pr .tg{font-family:'Noto Sans TC',sans-serif}
+@media(hover:hover) and (pointer:fine){.d:hover{box-shadow:inset 0 0 0 1.5px rgb(var(--ac))}}
+.picking .d.pk{box-shadow:inset 0 0 0 2px var(--sea)}
 </style>
 </head>
 <body>
