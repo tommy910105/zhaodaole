@@ -1707,6 +1707,10 @@ if (location.hash === '#me' || location.hash === '#me-off') { store.set('zdl-me'
 if (/[?&]me=1/.test(location.search)) store.set('zdl-me', 1);   // 從業務模式加到主畫面的 App 打開
 let IS_ME = !!store.get('zdl-me');
 if (IS_ME) document.documentElement.classList.add('me');
+// Meta 像素（12/2 吳頡霖同意安裝）：衡量 FB／IG 廣告成效、對來過網站的人再投廣告；業務模式（自己）不送。不傳姓名電話
+const PIXEL_ID = '4749109985402829';
+if (!IS_ME) { !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js'); fbq('init', PIXEL_ID); fbq('track', 'PageView'); }
+const px = (name, data) => { try { if (!IS_ME && window.fbq) fbq('track', name, data || {}); } catch (e) {} };
 const todayStr = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
 
 document.querySelectorAll('.lineUrl').forEach(a => a.href = CONFIG.LINE_URL);
@@ -2485,6 +2489,9 @@ const DEV = /Line\//i.test(navigator.userAgent) ? 'LINE' : /iPhone|Android/i.tes
 let evQ = [];
 function ev(type, t, extra) {
   if (!CONFIG.API_URL || IS_ME) return;   // 自己點的不算進客人統計
+  if (type === 'tour' && t) px('ViewContent', { content_ids: [t.id], content_name: t.title, content_category: t.dest, content_type: 'product', value: t.price || 0, currency: 'TWD' });
+  else if (type === 'line' || type === 'phone') px('Contact', { content_name: t ? t.title : (extra || '') });
+  else if (type === 'search') px('Search', { search_string: String(extra || '').slice(0, 60) });
   evQ.push({ ts: Date.now(), type, id: t ? t.id : '', title: t ? t.title : '', dest: t ? t.dest : '', x: String(extra || '').slice(0, 60) });
   if (evQ.length >= 15) flushEv();
 }
