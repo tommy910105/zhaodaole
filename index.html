@@ -710,19 +710,28 @@ header h1{background:linear-gradient(90deg,#fff 0%,#ffd7a8 100%);-webkit-backgro
 
 /* ===== 12/2 v2（frontend-design）：出團 DM ＋ 登機證票根
    IDEA    旅行社出團 DM 的標題排法＋機票票根（出發日格子）
-   PICTURE 首屏：黃昏雲海上的機翼（Unsplash 授權，12/2 換成比較清晰的這張），底部酒紅疊色
+   PICTURE 首屏：粉色雲海上的機翼（Unsplash 授權，12/2 吳頡霖選 B：不要藍色），淡酒紅疊色
    COLOUR  酒紅 #9e1b3f／深酒紅 #2a0712／白底／墨 #1f1a1c／成團綠 #0f6b37
    TYPE    標題 Noto Serif TC 700、日期與價格 Barlow Condensed、內文用手機內建字體（12/2 為了速度不再下載 Noto Sans TC）
    LAYOUT  首屏照片滿版，標題放大；其餘版面不動 */
 :root{--serif:'Noto Serif TC',serif;--num:'Barlow Condensed',var(--sans)}
-header{background:#2a0712 url('https://images.unsplash.com/photo-1562321604-44a63bafb358?w=2600&h=1000&q=82&auto=format&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.46') center/cover no-repeat;box-shadow:0 22px 40px -26px rgba(42,7,18,.9)}
+header{background:#2a0712 url('https://images.unsplash.com/photo-1529947327457-8f5cb53bc1b6?w=2600&h=1000&q=82&auto=format&fit=crop') center/cover no-repeat;box-shadow:0 22px 40px -26px rgba(42,7,18,.9)}
 /* 手機：另外裁一張直式、3 倍解析度的照片，畫質才夠 */
-@media(max-width:700px){header{background-image:url('https://images.unsplash.com/photo-1562321604-44a63bafb358?w=1260&h=1560&q=85&auto=format&fit=crop&crop=focalpoint&fp-x=.5&fp-y=.4');background-position:center}}
-header::before{inset:0;height:auto;background:linear-gradient(180deg,rgba(10,12,26,.5) 0%,rgba(10,12,26,.18) 40%,rgba(60,10,30,.45) 74%,rgba(110,16,46,.9) 100%)}
+@media(max-width:700px){header{background-image:url('https://images.unsplash.com/photo-1529947327457-8f5cb53bc1b6?w=1260&h=900&q=85&auto=format&fit=crop');background-position:center}}
+header::before{inset:0;height:auto;background:linear-gradient(180deg,rgba(20,4,10,.45) 0%,rgba(20,4,10,.12) 45%,rgba(90,12,38,.55) 100%)}
 body[data-view=home] .hero{padding-top:48px;padding-bottom:30px}
 header .hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(36px,10vw,64px);line-height:1.08;letter-spacing:.01em;background:none;color:#fff;text-shadow:0 2px 18px rgba(20,4,10,.45);margin:0}
 header .hero .tag{font-size:16px;opacity:.92;margin-top:10px;text-shadow:0 1px 10px rgba(20,4,10,.5)}
 header .hero .mes{margin-top:22px;border:0;box-shadow:0 10px 30px -12px rgba(20,4,10,.6)}
+/* 手機：首屏縮短，搜尋框更早出現（12/2 吳頡霖：上面佔太多版面） */
+@media(max-width:560px){
+  .bar{padding-top:10px;padding-bottom:2px}
+  body[data-view=home] .hero{padding-top:12px;padding-bottom:16px}
+  header .hero h1{font-size:clamp(26px,7.8vw,34px);line-height:1.15;white-space:nowrap}
+  header .hero .tag{font-size:14px;margin-top:4px}
+  header .hero .mes{margin-top:12px}
+  header{padding-bottom:4px}
+}
 /* 區塊標題：DM 標題字 */
 .rech b,.hh b,.dh{font-family:var(--serif);font-weight:900;letter-spacing:.01em}
 .rech b,.hh b{font-size:20px;white-space:nowrap}
