@@ -2405,7 +2405,7 @@ const A2 = (() => {
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const android = /Android/.test(ua), mobile = ios || android;
-  const inLine = /\sLine\//i.test(ua), inFb = /FBAN|FBAV|FB_IAB|Instagram|Messenger/i.test(ua);
+  const inLine = /\sLine\//i.test(ua), inFb = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Barcelona/i.test(ua);   // Barcelona＝Threads 的內建瀏覽器（12/2 吳頡霖有發 Threads）
   const inApp = inLine || inFb;   // 臉書／IG／LINE 裡面的瀏覽器：沒有「加入主畫面」（12/2 吳頡霖：廣告點進來就是這種）
   const iosOther = /CriOS|FxiOS|EdgiOS/.test(ua);
   const ios26 = ios && !iosOther && (+((ua.match(/Version\/(\d+)/) || [])[1] || 0) >= 26 || /OS 2[6-9]_/.test(ua));   // iOS 26 起 Safari 下面沒有分享鍵，要從網址列左邊的選單進去
