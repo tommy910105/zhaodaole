@@ -10,7 +10,7 @@
 <meta name="description" content="找到了旅遊（找到了旅行社）：日本、韓國、東南亞、歐洲團費與出發日一次看，剩餘名額即時更新，點出發日看行程表，LINE 直接報名，電話 0965018909。">
 <meta property="og:title" content="找到了旅遊｜找到你想去的那一團">
 <meta property="og:description" content="團費、出發日、剩餘名額一目了然，點出發日看行程表，LINE 直接報名。">
-<meta property="og:type" content="website"><meta property="og:url" content="https://zhaodaole.com.tw/"><meta property="og:site_name" content="找到了旅遊"><meta name="theme-color" content="#a8173f">
+<meta property="og:type" content="website"><meta property="og:url" content="https://zhaodaole.com.tw/"><meta property="og:site_name" content="找到了旅遊"><meta property="og:image" content="https://images.unsplash.com/photo-1695059564034-a6f547b330cd?w=1200&amp;h=630&amp;fit=crop&amp;q=80"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="找到了旅遊｜找到你想去的那一團"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#a8173f">
 <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin><link rel="preconnect" href="https://drive.google.com"><link rel="preconnect" href="https://images.unsplash.com">
 <script>/* 業務模式的人加到主畫面時，App 也帶著業務模式（?me=1） */(function(){var m='';try{var s=location.search,h=location.hash;if(/[?&]me=1/.test(s)||h==='#me')localStorage.setItem('zdl-me','1');if(h==='#me-off')localStorage.setItem('zdl-me','0');if(localStorage.getItem('zdl-me')==='1')m='-me'}catch(e){}document.write('<link rel="manifest" href="/manifest'+m+'.webmanifest">')})();</script><link rel="apple-touch-icon" href="/icon-180.png"><link rel="icon" type="image/png" href="/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="找到了旅遊"><meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -470,6 +470,7 @@ body:has(#vw.open) .pbar,.vopen .pbar{bottom:calc(12px + env(safe-area-inset-bot
 .rvn{margin:4px 0 0;font-size:13px;color:var(--mute)}
 /* 本週推薦：大封面 */
 .rec{margin-top:26px}
+.fromAd .panel .rec{margin:18px 0 22px}   /* 廣告進來：本週推薦移到熱門地區上面 */
 .rc{border:1px solid var(--line);border-radius:14px}
 .rc .im{height:auto;aspect-ratio:4/3;background-color:var(--soft)!important;background-position:center top!important;background-size:cover!important}
 .rc .bg{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -1711,6 +1712,9 @@ if (IS_ME) document.documentElement.classList.add('me');
 const PIXEL_ID = '4749109985402829';
 if (!IS_ME) { !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js'); fbq('init', PIXEL_ID); fbq('track', 'PageView'); }
 const px = (name, data) => { try { if (!IS_ME && window.fbq) fbq('track', name, data || {}); } catch (e) {} };
+// 從 FB／IG／Threads 點進來（或網址有 ad=1 可預覽）→ 手機首頁先秀「本週推薦」的團和團費（12/2 吳頡霖：FB 來的人 76% 什麼都沒點就走）
+const FROM_AD = /FBAN|FBAV|FB_IAB|Instagram|Barcelona/i.test(navigator.userAgent) || /facebook\.|instagram\.|threads\./i.test(document.referrer) || /[?&](fbclid|ad=1)/.test(location.search);
+if (FROM_AD) { document.body.classList.add('fromAd'); const hw = $('#hotWrap'); hw.parentNode.insertBefore($('#rec'), hw); }
 const todayStr = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
 
 document.querySelectorAll('.lineUrl').forEach(a => a.href = CONFIG.LINE_URL);
