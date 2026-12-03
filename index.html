@@ -2377,9 +2377,7 @@ function favText() {
   const gs = new Map(); filtered().forEach(t => { const k = groupKey(t); if (!gs.has(k)) gs.set(k, []); gs.get(k).push(t); });
   const L = ['【找到了旅遊】我收藏的行程，一起看看：'];
   [...gs.values()].forEach((g, i) => { const ok = g.filter(t => t.bookable).sort((a, b) => a.date < b.date ? -1 : 1), f = ok[0] || g[0], d = ymd(f.date), lo = Math.min(...(ok.length ? ok : g).map(t => t.price));
-    L.push('', `${i + 1}. ${f.title}`, `　${d.m}/${d.d} 出發${ok.length > 1 ? `（還有 ${ok.length - 1} 個日期）` : ''}・${money(lo)} 起`); });
-  const fs = [...gs.values()].map(g => g[0]);
-  if (fs.length) L.push('', `👉 行程表、即時名額都在這裡：`, fs.length === 1 ? tourUrl(fs[0]) : pickUrl(fs));
+    L.push('', `${i + 1}. ${f.title}`, `　${d.m}/${d.d} 出發${ok.length > 1 ? `（還有 ${ok.length - 1} 個日期）` : ''}・${money(lo)} 起`, `　${tourUrl(f)}`); });
   L.push('', `有問題 LINE 找吳頡霖：${CONFIG.LINE_ID}`);
   return L.join('\n');
 }
@@ -2405,12 +2403,13 @@ function pickText() {
     const ps = [...pm.entries()].sort((a, b) => a[0] - b[0]), days = [...new Set(g.map(t => t.days).filter(Boolean))].join('／');
     const off = t => saveOf(t) ? `（${offerLabel(t)}，原價 ${num(t.listPrice)}）` : '';
     const L = [`✈ ${f.title}${f.depart ? `｜${depTxt(f.depart)}出發` : ''}`];
-    if (ps.length === 1) L.push(`【團費：${num(ps[0][0])}】${off(ps[0][1][0])}`, `航空公司：${f.airline}`, `出發日：${ps[0][1].map(md).join('、')}`, `天數：${days || '?'}天`);
-    else { ps.forEach(([p, a]) => L.push(`【團費：${num(p)}】${off(a[0])}`, `出發日：${a.map(md).join('、')}`)); L.push(`航空公司：${f.airline}`, `天數：${days || '?'}天`); }
-    if (esun(f)) L.push('玉山 Unicard 刷卡每人現折 1,000（不能和促銷、VIP 優惠一起用）');   // 團費已含、刷卡分期不放，太長（吳頡霖 12/1）
-    if (gm.size === 1) { L.push('', '行程表與即時名額如下列連結：'); if (f.pdf && f.pdf.name) L.push(f.pdf.name.replace(/\.pdf$/i, '') + '.pdf'); L.push(tourUrl(f)); }
+    // 12/3 吳頡霖：改回每團各自一條連結、介紹精簡（航空＋天數併一行、不放 PDF 檔名）
+    ps.forEach(([p, a]) => L.push(`【團費：${num(p)}】${off(a[0])}`, `出發日：${a.map(md).join('、')}`));
+    L.push(`${f.airline}｜${days || '?'}天`);
+    if (esun(f)) L.push('玉山 Unicard 刷卡現折 1,000（不和促銷、VIP 優惠併用）');
+    L.push('行程表、即時名額：', tourUrl(f));
     return L.join('\n');
-  }).join('\n\n－－－－－－－－\n\n') + (gm.size > 1 ? `\n\n👉 以上 ${gm.size} 個行程的行程表、即時名額，點這裡一次看：\n${pickUrl([...gm.values()].map(g => g[0]))}` : '');
+  }).join('\n\n－－－－－－－－\n\n');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return;
   if (b.dataset.pick === 'here') { if (!picking) { setPicking(true); ev('pick', null, '行程頁'); } if (vwId) { pick.add(vwId); pickUI(); } const el = $('#vwSib'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
