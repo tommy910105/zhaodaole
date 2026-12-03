@@ -774,6 +774,15 @@ header .hero .mes{margin-top:22px;border:0;box-shadow:0 10px 30px -12px rgba(20,
 @media(min-width:1100px){#list{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;column-gap:16px}#list>:not(.card){grid-column:1/-1}}
 /* 深色模式：大價格改亮粉紅，暗底才看得清楚 */
 .from b,.rc .pp,.pbox b{background-image:linear-gradient(135deg,light-dark(#d12351,#ff9db6),light-dark(#8f1638,#ff6f93))}
+/* ===== 12/4 吳頡霖：背景改白、拿掉粉色底（粉色看起來像盜版網站）；上方酒紅色帶、按鈕主色不動，深色模式不動 ===== */
+:root{--bg:light-dark(#f6f6f7,#17121a);--soft:light-dark(#f2f2f4,#3a1a22);--line:light-dark(#e6e6ea,#43292f);
+  --sc:20,20,35;--top:#f6f6f7;--chipbg:#f0f0f3;--pb1:#f7f7f9;--pb2:#f7f7f9;--stub:#fff;
+  --g1:rgba(255,255,255,0);--g2:rgba(255,255,255,0);--acbg:light-dark(#f3f3f5,#3a2229);--acfg:light-dark(#8f1638,#ffb3c6)}
+body{background:var(--bg)}
+footer{background:var(--bg)}
+.d{box-shadow:0 0 0 1px light-dark(#e4e4e8,#3a2c31)}
+.meco,.bk{background:light-dark(#f6f6f8,#2a1d21)}
+.pbox{background:light-dark(#f7f7f9,#3a1a22);box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.05),rgba(255,255,255,.05))}
 </style>
 </head>
 <body>
@@ -1228,12 +1237,15 @@ var TourCore = (function () {
     if (t.closedBlock) return { show: false, bookable: false, why: '結團／整團／迷你區塊' };
     if (t.selfGroups && t.selfGroups.length) return { show: false, bookable: false, why: '自組團' };
     if (/迷你/.test(t.tourType || '')) return { show: false, bookable: false, why: '迷你團（客製包團，不對外賣）' };
+    if ([t.marker, t.variant].some(function (x) { return /^\s*[TＴ]\s*$/.test(x || ''); })) return { show: false, bookable: false, why: '代碼Ｔ：只賣機票，不是團' };   // 12/3 吳頡霖：例 2/5 首爾 18900 是只賣機票
     if (!t.date) return { show: false, bookable: false, why: '日期待確認' };
     if (today && t.date < today) return { show: false, bookable: false, why: '已出發' };
     if (t.price == null) return { show: false, bookable: false, why: '價格待確認' };
     for (var i = 0; i < t.flags.length; i++) if (/^資料衝突/.test(t.flags[i])) return { show: false, bookable: false, why: t.flags[i] };
     // 位子被卡位佔滿（例：40 位、30 人付訂、10 人卡位）：卡位常常不報名，客人還是可以排候補、很有機會（吳頡霖確認）
-    if ((t.seats == null || t.seats <= 0) && t.hold > 0 && !/^\s*R/.test(String(t.seatsRaw || ''))) return { show: true, bookable: true, waitlist: true, why: '名額由卡位佔住，可排候補' };
+    // R 負位（例：43 位、31 人付訂、18 人卡位 → R7）：只要付訂人數比機位少，卡位的人沒付就會空出來 → 也可以排候補（12/3 吳頡霖：3/25 芬蘭玻璃屋明明可以候補）
+    var rNeg = /^\s*R/.test(String(t.seatsRaw || ''));
+    if ((t.seats == null || t.seats <= 0) && t.hold > 0 && (!rNeg || (t.paid != null && t.capacity && t.paid < t.capacity))) return { show: true, bookable: true, waitlist: true, why: rNeg ? '負位，但付訂未滿、可排候補' : '名額由卡位佔住，可排候補' };
     if (t.seats == null || t.seats <= 0) return { show: true, bookable: false, why: t.seatsNote || '無可售位' };
     return { show: true, bookable: true, why: '' };
   }
