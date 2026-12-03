@@ -2695,6 +2695,11 @@ function showToast(msg) { let el = $('#toast'); if (!el) { el = document.createE
   el.textContent = msg; el.classList.add('on'); clearTimeout(showToast.t); showToast.t = setTimeout(() => el.classList.remove('on'), 2200); }
 function favToast(on) { showToast(on ? '♥ 已收藏，按下面「收藏」就看得到' : '已取消收藏'); }
 $('#tabLine').href = lineMsg(HOME_MSG);
+// 手機桌面圖示（App 模式）沒有重新整理鍵，iPhone 又會把頁面留在背景 → 離開超過 10 分鐘再回來，就自動重新載入，才會看到最新版（12/4 吳頡霖：桌面圖示還是舊版）
+(() => { if (!(matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)) return; let hidAt = 0;
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = Date.now(); else if (hidAt && Date.now() - hidAt > 10 * 60 * 1000) location.reload(); });
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+})();
 // 按了 LINE 1.8 秒後還停在網站上（沒跳過去）→ 跳出備用方法：再試一次／複製 LINE ID／打電話（12/3）
 (() => { if (!isMobile) return; let tm = 0, left = false;
   const gone = () => { left = true; clearTimeout(tm); };
