@@ -2414,17 +2414,13 @@ function pickText() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return;
   if (b.dataset.pick === 'here') { if (!picking) { setPicking(true); ev('pick', null, '行程頁'); } if (vwId) { pick.add(vwId); pickUI(); } const el = $('#vwSib'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   if (!picking) ev('pick', null, '列表'); setPicking(!picking); });
-// 分享文字：朋友在 LINE 一看就知道是什麼團、多少錢、哪天出發（連結放最後）
-const shareText = t => { const d = ymd(t.date), st = statusOf(t);
+// 分享文字：精簡版（12/3 吳頡霖：原本太長）→ 團名／日期天數（已成團）／團費＋免小費／連結／LINE
+const shareText = t => { const d = ymd(t.date);
   return [`【找到了旅遊】${t.title}`,
-    `📅 ${d.m}/${d.d}（週${d.w}）出發・${t.days ? t.days + '天・' : ''}${depTxt(t.depart)}出發`,
-    `💰 ${money(t.price)}／人` + (saveOf(t) ? `（${offerLabel(t)}，現省${money(saveOf(t))}）` : ''),
-    (() => { const tp = tipOf(t); return `👍 免小費` + (tp && tp.total ? `（一般${tp.area}這樣 ${t.days} 天，小費約 NT$${kNum(tp.total)}）` : ''); })(),
-    st[0] === 'go' ? `✅ 已成團確定出發${t.seats != null ? `，還有 ${t.seats} 位` : ''}` : st[0] === 'ok' ? `🟢 可報名${t.seats != null ? `，還有 ${t.seats} 位` : ''}` : `ℹ️ ${st[1]}`,
-    `✓ 團費含${INCL_TXT}${noShop(t) ? '、無購物' : ''}`,
-    ...(esun(t) ? ['💳 玉山 Unicard 刷卡每人現折 1,000（不能和促銷、VIP 優惠一起用）'] : []),
-    `👉 行程表和其他日期：${tourUrl(t)}`,
-    `想報名或問問題，LINE 找吳頡霖：${CONFIG.LINE_ID}`].join('\n'); };
+    `📅 ${d.m}/${d.d}（週${d.w}）出發${t.days ? '・' + t.days + '天' : ''}${t.departed ? '・已成團' : ''}`,
+    `💰 ${money(t.price)}` + (saveOf(t) ? `（現省${money(saveOf(t))}）` : '') + '・免小費',
+    `👉 ${tourUrl(t)}`,
+    `想報名 LINE 找吳頡霖：${CONFIG.LINE_ID}`].join('\n'); };
 const shareLine = t => 'https://line.me/R/share?text=' + encodeURIComponent(shareText(t));
 /* ---------- 加到手機桌面：客人關掉網頁後還找得到（長輩版：先推加 LINE，桌面用真的圖示教） ---------- */
 const A2 = (() => {
