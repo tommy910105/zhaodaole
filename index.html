@@ -516,6 +516,9 @@ body[data-view=area] .panel{padding-top:8px}
 .vbrand{margin-left:auto}@media(max-width:899px){.vbrand{display:none}}
 .gone{border:1px dashed var(--line);border-radius:16px;padding:14px 16px;margin-top:16px;display:grid;gap:8px;color:var(--ink)}
 .gone p{margin:0;display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:15px}.gone p button{border:1px solid var(--line);background:none;border-radius:999px;padding:4px 12px;min-height:36px;color:var(--mute);cursor:pointer;font:inherit}
+.lnfb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+.lnbox{background:var(--bg);color:var(--ink);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
+.lnbox b{font-size:19px}.lnbox p{margin:0}.lnbox .lnh{font-size:14px;color:var(--mute)}.lnx{background:none;border:0;font-size:16px;padding:10px;color:var(--mute);cursor:pointer}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* ================= 字放大（長輩也看得清楚）：內文 16px 起，小字最小 14px，灰字加深 ================= */
@@ -1702,7 +1705,14 @@ function paxUI() {
 document.addEventListener('click', e => { const b = e.target.closest('[data-px]'); if (!b) return; const k = b.dataset.px[0], up = b.dataset.px[1] === '+';
   PAX[k] = Math.max(k === 'a' ? 1 : 0, Math.min(20, PAX[k] + (up ? 1 : -1))); store.set('zdl-pax', PAX); paxUI(); });
 const ME_PIC = (document.getElementById('mePic') || {}).src || '';
-const lineMsg = t => isMobile ? 'https://line.me/R/oaMessage/' + encodeURIComponent(CONFIG.LINE_ID) + '/?' + encodeURIComponent(t) : CONFIG.LINE_URL;
+// 12/3：一週網站按 LINE 81 次、LINE 好友只多 13 個 → FB／IG 內建瀏覽器跳不到 LINE。改成：
+// Android 內建瀏覽器用 intent 指定 LINE App 開；iPhone 內建瀏覽器用 line:// 開；其他用 line.me。全部直接開聊天、訊息先打好（沒加好友也能傳）
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Barcelona/i.test(navigator.userAgent), IS_AND = /Android/i.test(navigator.userAgent);
+const lineMsg = t => { if (!isMobile) return CONFIG.LINE_URL;
+  const p = 'oaMessage/' + encodeURIComponent(CONFIG.LINE_ID) + '/?' + encodeURIComponent(t), u = 'https://line.me/R/' + p;
+  if (!IN_APP) return u;
+  return IS_AND ? 'intent://line.me/R/' + p + '#Intent;scheme=https;package=jp.naver.line.android;S.browser_fallback_url=' + encodeURIComponent(u) + ';end' : 'line://' + p; };
+const HOME_MSG = '您好，我想詢問行程';
 // 業務模式：只有吳頡霖自己的手機打開過 zhaodaole.com.tw/#me 才看得到「多選傳給客人」，客人看不到；#me-off 關掉
 if (location.hash === '#me' || location.hash === '#me-off') { store.set('zdl-me', location.hash === '#me' ? 1 : 0); history.replaceState(null, '', location.pathname + location.search); }
 if (/[?&]me=1/.test(location.search)) store.set('zdl-me', 1);   // 從業務模式加到主畫面的 App 打開
@@ -1717,7 +1727,7 @@ const FROM_AD = /FBAN|FBAV|FB_IAB|Instagram|Barcelona/i.test(navigator.userAgent
 if (FROM_AD) { document.body.classList.add('fromAd'); const hw = $('#hotWrap'); hw.parentNode.insertBefore($('#rec'), hw); }
 const todayStr = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; })();
 
-document.querySelectorAll('.lineUrl').forEach(a => a.href = CONFIG.LINE_URL);
+document.querySelectorAll('.lineUrl,.meln,.mebtn .btn.g,#lineId').forEach(a => a.href = lineMsg(HOME_MSG));
 $('#lineId').textContent = CONFIG.LINE_ID;
 $('#telA').href = 'tel:' + CONFIG.PHONE; $('#telA').textContent = CONFIG.PHONE;
 $('#whoTel').href = 'tel:' + CONFIG.PHONE;
@@ -2618,7 +2628,7 @@ dMins();
 $('#qbar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; openFs(); const el = document.getElementById(b.dataset.go) || $('.' + b.dataset.go); if (el) setTimeout(() => el.scrollIntoView({ block: 'center' }), 50); });
 $('#recMore').addEventListener('click', () => renderRec(true));
 document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || '', t = vwId ? PUB.tours.find(x => x.id === vwId) : null;
-  if (/line\.me\/R\/share/.test(h)) ev('share', t); else if (/line\.me|lin\.ee/.test(h)) { ev('line', t, a.closest('#vw') ? '團頁' : '首頁'); flushEv(); } else if (/^tel:/.test(h)) { ev('phone', t); flushEv(); } }, true);
+  if (/line\.me\/R\/share/.test(h)) ev('share', t); else if (/line\.me|lin\.ee|^line:/.test(h)) { ev('line', t, a.closest('#vw') ? '團頁' : '首頁'); flushEv(); } else if (/^tel:/.test(h)) { ev('phone', t); flushEv(); } }, true);
 $('#recs').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) { ev('rec', PUB.tours.find(x => x.id === b.dataset.id)); openViewer(b.dataset.id); } });
 $('#fSort').addEventListener('change', render);
 $('#count').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; $('#fSort').value = b.dataset.sort; ev('sort', null, b.textContent); render(); });
@@ -2657,7 +2667,29 @@ $('#vwFav').addEventListener('click', () => { const t = PUB.tours.find(x => x.id
 function showToast(msg) { let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('on'); clearTimeout(showToast.t); showToast.t = setTimeout(() => el.classList.remove('on'), 2200); }
 function favToast(on) { showToast(on ? '♥ 已收藏，按下面「收藏」就看得到' : '已取消收藏'); }
-$('#tabLine').href = lineMsg('你好，我想詢問行程');
+$('#tabLine').href = lineMsg(HOME_MSG);
+// 按了 LINE 1.8 秒後還停在網站上（沒跳過去）→ 跳出備用方法：再試一次／複製 LINE ID／打電話（12/3）
+(() => { if (!isMobile) return; let tm = 0, left = false;
+  const gone = () => { left = true; clearTimeout(tm); };
+  addEventListener('pagehide', gone); addEventListener('blur', gone); document.addEventListener('visibilitychange', () => { if (document.hidden) gone(); });
+  const show = h => { let el = $('#lnFb'); if (el) el.remove();
+    document.body.insertAdjacentHTML('beforeend', `<div class="lnfb" id="lnFb" role="dialog" aria-modal="true" aria-labelledby="lnFbT"><div class="lnbox">
+      <b id="lnFbT">沒有跳到 LINE 嗎？</b><p>試試下面任何一種方法：</p>
+      <a class="btn g big" href="${esc(h)}">再按一次，打開 LINE</a>
+      <button type="button" class="btn big" id="lnCopy">複製 LINE ID：${esc(CONFIG.LINE_ID)}</button>
+      <p class="lnh">複製後打開 LINE →「加入好友」→「搜尋」→ 貼上（前面要有 @）</p>
+      <a class="btn big" href="tel:${esc(CONFIG.PHONE)}">直接打電話 ${esc(CONFIG.PHONE)}</a>
+      ${IN_APP ? '<p class="lnh">也可以按右上角「⋯」→「用外部瀏覽器開啟」，再按一次 LINE</p>' : ''}
+      <button type="button" class="lnx" id="lnX">關閉</button></div></div>`);
+    el = $('#lnFb');
+    el.addEventListener('click', e => { if (e.target === el || e.target.id === 'lnX') el.remove();
+      else if (e.target.id === 'lnCopy') { const done = () => { e.target.textContent = '已複製 ✓ 打開 LINE 搜尋貼上'; };
+        try { navigator.clipboard.writeText(CONFIG.LINE_ID).then(done, () => prompt('長按複製 LINE ID：', CONFIG.LINE_ID)); } catch (err) { prompt('長按複製 LINE ID：', CONFIG.LINE_ID); } } }); };
+  document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a || a.closest('#lnFb')) return; const h = a.getAttribute('href') || '';
+    if (/line\.me\/R\/share|line\.me\/ti\/g2/.test(h) || !/line\.me|lin\.ee|^line:/.test(h)) return;
+    if (/^(intent|line):/.test(h)) { e.preventDefault(); location.href = h; }   // 不開新分頁，直接叫 LINE App
+    left = false; clearTimeout(tm); tm = setTimeout(() => { if (!left && !document.hidden) show(h); }, 1800); }, true);
+})();
 $('#grpBtn').href = lineMsg('你好，我想詢問包團／自組一團\n人數：\n想去的地方：\n大概日期：');
 // 回到最上面：滑很深才出現（吳頡霖 12/1）
 (() => { const b = $('#toTop'); let on = false;
