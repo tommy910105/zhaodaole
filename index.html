@@ -519,6 +519,7 @@ body[data-view=area] .panel{padding-top:8px}
 .lnfb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
 .lnbox{background:var(--bg);color:var(--ink);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:20px 18px calc(16px + env(safe-area-inset-bottom));display:grid;gap:10px}
 .lnbox b{font-size:19px}.lnbox p{margin:0}.lnbox .lnh{font-size:14px;color:var(--mute)}.lnx{background:none;border:0;font-size:16px;padding:10px;color:var(--mute);cursor:pointer}
+.pkb{margin:14px 0 6px;padding:12px 14px;border-radius:12px;background:var(--card);display:grid;gap:4px}.pkb b{font-size:17px}.pkb span{font-size:14px;color:var(--mute)}.pkb .btn{justify-self:start;min-height:40px;margin-top:4px}
 #toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;white-space:nowrap}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 /* ================= 字放大（長輩也看得清楚）：內文 16px 起，小字最小 14px，灰字加深 ================= */
@@ -1655,6 +1656,7 @@ const CONFIG = {
   STALE_HOURS: 24              // 動態超過幾小時沒更新就提醒「可能不是最新」（一天更新 3～4 次，電腦關機時不更新）
 };
 const DEMO = null;
+let PK = null;   // 業務挑的幾個行程（網址 #p=團號,團號）：一條連結給客人看全部，LINE 只會出一張預覽卡（12/3 客人反應一堆一樣的預覽卡很醜）
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2137,6 +2139,7 @@ function setupDests() { setup(); }
 let pvDone = false;
 const _setup = setup; setup = function () { _setup(); openDeep(); if (!pvDone && PUB) { pvDone = true; ev('open', null, (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true ? '桌面圖示 ' : '') + (location.hash.startsWith('#t=') ? '分享連結' : '') + (document.referrer ? ' 從 ' + document.referrer.replace(/^https?:\/\//, '').split('/')[0] : '')); } };
 function filtered() {
+  if (PK) return PUB.tours.filter(t => t.date >= todayStr && PK.has(groupKey(t)));
   if (page === 'fav' || page === 'recent') { const L = listOf(page); return PUB.tours.filter(t => t.date >= todayStr && L.some(it => itMatch(it, t))); }
   return PUB.tours.filter(t => pass(t));
 }
@@ -2365,12 +2368,18 @@ function closeViewer(fromPop) {
 }
 // 每團自己的網址：網址後面加 #t=團號，點開直接看那一團
 const tourUrl = t => location.origin + location.pathname + '#t=' + encodeURIComponent(t.id);
+const pickUrl = ts => location.origin + location.pathname + '#p=' + ts.map(t => encodeURIComponent(t.id)).join(',');
+const clearPK = () => { if (!PK) return; PK = null; const b = $('#pkBan'); if (b) b.remove(); };
+document.addEventListener('click', e => { if (e.target.id === 'pkAll') { clearPK(); setup(); return; } if (PK && e.target.closest('.chip,.qk,.hgrid button,.fbtn,[data-tab]')) clearPK(); }, true);
+$('#q') && $('#q').addEventListener('input', clearPK);
 // 收藏清單傳給家人：每個行程一段，最近可報名的日期＋最低團費＋連結（吳頡霖 12/1）
 function favText() {
   const gs = new Map(); filtered().forEach(t => { const k = groupKey(t); if (!gs.has(k)) gs.set(k, []); gs.get(k).push(t); });
   const L = ['【找到了旅遊】我收藏的行程，一起看看：'];
   [...gs.values()].forEach((g, i) => { const ok = g.filter(t => t.bookable).sort((a, b) => a.date < b.date ? -1 : 1), f = ok[0] || g[0], d = ymd(f.date), lo = Math.min(...(ok.length ? ok : g).map(t => t.price));
-    L.push('', `${i + 1}. ${f.title}`, `　${d.m}/${d.d} 出發${ok.length > 1 ? `（還有 ${ok.length - 1} 個日期）` : ''}・${money(lo)} 起`, `　${tourUrl(f)}`); });
+    L.push('', `${i + 1}. ${f.title}`, `　${d.m}/${d.d} 出發${ok.length > 1 ? `（還有 ${ok.length - 1} 個日期）` : ''}・${money(lo)} 起`); });
+  const fs = [...gs.values()].map(g => g[0]);
+  if (fs.length) L.push('', `👉 行程表、即時名額都在這裡：`, fs.length === 1 ? tourUrl(fs[0]) : pickUrl(fs));
   L.push('', `有問題 LINE 找吳頡霖：${CONFIG.LINE_ID}`);
   return L.join('\n');
 }
@@ -2399,9 +2408,9 @@ function pickText() {
     if (ps.length === 1) L.push(`【團費：${num(ps[0][0])}】${off(ps[0][1][0])}`, `航空公司：${f.airline}`, `出發日：${ps[0][1].map(md).join('、')}`, `天數：${days || '?'}天`);
     else { ps.forEach(([p, a]) => L.push(`【團費：${num(p)}】${off(a[0])}`, `出發日：${a.map(md).join('、')}`)); L.push(`航空公司：${f.airline}`, `天數：${days || '?'}天`); }
     if (esun(f)) L.push('玉山 Unicard 刷卡每人現折 1,000（不能和促銷、VIP 優惠一起用）');   // 團費已含、刷卡分期不放，太長（吳頡霖 12/1）
-    L.push('', '行程表與即時名額如下列連結：'); if (f.pdf && f.pdf.name) L.push(f.pdf.name.replace(/\.pdf$/i, '') + '.pdf'); L.push(tourUrl(f));
+    if (gm.size === 1) { L.push('', '行程表與即時名額如下列連結：'); if (f.pdf && f.pdf.name) L.push(f.pdf.name.replace(/\.pdf$/i, '') + '.pdf'); L.push(tourUrl(f)); }
     return L.join('\n');
-  }).join('\n\n－－－－－－－－\n\n');
+  }).join('\n\n－－－－－－－－\n\n') + (gm.size > 1 ? `\n\n👉 以上 ${gm.size} 個行程的行程表、即時名額，點這裡一次看：\n${pickUrl([...gm.values()].map(g => g[0]))}` : '');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return;
   if (b.dataset.pick === 'here') { if (!picking) { setPicking(true); ev('pick', null, '行程頁'); } if (vwId) { pick.add(vwId); pickUI(); } const el = $('#vwSib'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
@@ -2541,6 +2550,14 @@ function openDeep() {
   dropCN();
   if (loadHash()) { if ($("#q").value.trim()) ensureKw(); deepDone = true; setup(); return; }
   deepDone = true;
+  const mp = location.hash.match(/^#p=([^&]+)/);
+  if (mp) { const ts = decodeURIComponent(mp[1]).split(',').map(id => PUB.tours.find(x => x.id === id)).filter(Boolean);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    if (ts.length) { PK = new Set(ts.map(groupKey)); setup();
+      $('#count').insertAdjacentHTML('beforebegin', `<div class="pkb" id="pkBan"><b>為您挑選的 ${PK.size} 個行程</b><span>點出發日就能看行程表、團費和還剩幾位</span><button type="button" class="btn" id="pkAll">看全部行程</button></div>`);
+      setTimeout(() => { const b = $('#pkBan'); if (b) b.scrollIntoView({ block: 'start' }); }, 300); }
+    else $('#count').insertAdjacentHTML('beforebegin', '<div class="empty" style="margin-top:14px">這幾團已經額滿或出發了，看看下面其他日期，或直接用 LINE 問我們。</div>');
+    return; }
   const m = location.hash.match(/^#t=([^&]+)/); if (!m) return;
   const id = decodeURIComponent(m[1]), t = PUB.tours.find(x => x.id === id);
   if (t) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} openViewer(id); }
