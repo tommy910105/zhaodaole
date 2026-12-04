@@ -1,0 +1,43 @@
+# 每日行程文字版：把網站上在賣的行程表 PDF 拆成每天的行程、航班、費用、自費，照片一起整理（tools/itin_build.py）
+# 每 3 小時跑一次；沒有新的或改版的行程表就幾秒結束。第一次全部讀完需要跑幾輪。
+name: 每日行程文字版
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: '這次最多讀幾份（空白＝不限）'
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: itin
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pymupdf pillow requests
+      - name: 讀行程表
+        env:
+          API_URL: https://script.google.com/macros/s/AKfycbwsW3FBWyJ-yZiw6OrHiQSr2edNOTff7XGFr_6hNVi038vHfvYbj422yn2ewPud1sb2Jw/exec
+          OUT: itin
+          MINUTES: '140'
+          LIMIT: ${{ github.event.inputs.limit }}
+        run: python tools/itin_build.py
+      - name: 存回網站
+        run: |
+          git config user.name "itin-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add itin
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git commit -q -m "每日行程文字版自動更新"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
+          exit 1
