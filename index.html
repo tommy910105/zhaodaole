@@ -1772,7 +1772,8 @@ const INCL = ['來回機票', '行程表上的行程', '托運行李', '250 萬�
 const INCL_TXT = '機票、行程、托運行李、250萬責任險＋20萬醫療險、免小費';
 // 付款優惠（吳頡霖 12/1）：四家銀行信用卡 3、6 期 0 利率；玉山 Unicard 瑞士（德瑞不算）、芬蘭、巴爾幹 17／18 天每人現折 1,000
 const PAY_TXT = '中信、台新、永豐、台北富邦信用卡可分 3 期或 6 期，0 利率';
-const esun = t => { if (!/長程/.test(t.category || '')) return false; const s = (t.dest || '') + (t.title || '');
+const ESUN_ON = false;   // 12/4 吳頡霖：玉山 Unicard 優惠全部拿掉（文字、卡片標籤、行程頁）；要恢復改成 true
+const esun = t => { if (!ESUN_ON || !/長程/.test(t.category || '')) return false; const s = (t.dest || '') + (t.title || '');
   return (/瑞士/.test(s) && !/德國|德瑞/.test(s)) || /芬蘭/.test(s) || (/巴爾幹/.test(s) && (t.days === 17 || t.days === 18)); };
 // 訂金（吳頡霖 12/1）：亞洲 1 萬、過年 2 萬、動態特別寫的照寫；長程 10 萬以內 3 萬、超過 10 萬 6 萬
 const depositOf = t => t.deposit || (/長程/.test(t.category || '') ? (t.price > 100000 ? 60000 : 30000) : (inHol(t, 'cny') ? 20000 : 10000));
