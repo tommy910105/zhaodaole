@@ -2376,7 +2376,7 @@ function poolOf(t, it) {
   POOL = { id: t.id, list: [...cnt.values()].sort((a, b) => b[0] - a[0]).map(x => x[1]) }; return POOL.list;
 }
 const dayImgs = (d, fb, t, it) => { const lib = sightsOf(d, t); if (lib.length) return lib; const ok = (d.img || []).filter(g => PHOK_V[g.u] === 1); if (ok.length) return ok;
-  if (fb) return [{ u: fb, src: 'dest' }]; const pl = it ? poolOf(t, it) : []; return pl.length ? [pl[(d.n - 1) % pl.length]] : []; };
+  if (fb) return [{ u: fb, src: 'dest' }]; const pl = it ? poolOf(t, it) : []; return pl.length ? [Object.assign({}, pl[(d.n - 1) % pl.length], { pool: 1 })] : []; };
 const itinOk = async t => { const f = t.pdf && t.pdf.fileId; if (!f) return null; const [ix] = await Promise.all([loadItIdx(), loadPhOk(), loadSig()]); const e = ix[f];
   if (!e || !e.ok || (t.pdf.version && e.version && String(t.pdf.version) !== String(e.version))) return null;
   if (!ITC[f]) ITC[f] = fetch('itin/' + encodeURIComponent(f) + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
@@ -2407,7 +2407,7 @@ function itinHtml(t, it, tab) {
   if (tab === 'day') {
     body = `<div class="idj">${it.days.map(d => `<button type="button" data-itd="${d.n}">第 ${d.n} 天</button>`).join('')}</div>` + it.days.map(d => {
       const im = dayImgs(d, fb, t, it);
-      const gal = im.length ? `<button type="button" class="igal ${im.length === 1 ? 'one' : im.length === 2 ? 'two' : ''}" data-itg="${d.n}" aria-label="看第 ${d.n} 天的照片">${im.slice(0, 3).map((g, i) => `<span><img src="${esc(g.u)}" alt="${esc(g.name || '')}" loading="lazy" decoding="async"><em>${g.name ? esc(g.name) + '・' : ''}示意圖</em>${i === 2 && im.length > 3 ? `<b>+${im.length - 3}</b>` : ''}</span>`).join('')}</button>` : '';
+      const gal = im.length ? `<button type="button" class="igal ${im.length === 1 ? 'one' : im.length === 2 ? 'two' : ''}" data-itg="${d.n}" aria-label="看第 ${d.n} 天的照片">${im.slice(0, 3).map((g, i) => `<span><img src="${esc(g.u)}" alt="${esc(g.name || '')}" loading="lazy" decoding="async"><em>${g.pool ? '本團亮點・' : ''}${g.name ? esc(g.name) + '・' : ''}示意圖</em>${i === 2 && im.length > 3 ? `<b>+${im.length - 3}</b>` : ''}</span>`).join('')}</button>` : '';
       const wk = im.filter(g => g.src === 'wiki');
       const cred = wk.length ? `<div class="icred">照片：${wk.map(g => `<a href="${esc(g.page)}" target="_blank" rel="noopener">${esc(g.by || '維基共享資源')}</a>${g.lic ? `（${esc(g.lic)}）` : ''}`).join('、')}・維基共享資源</div>` : '';
       return `<article class="iday" id="itd${d.n}"><div class="idh"><div class="ibadge"><div><small>DAY</small><b>${d.n}</b></div></div><div class="iroute">${itStops(d.route).map(x => `<span>${esc(x)}</span>`).join('<i aria-hidden="true">›</i>') || '（路線見行程表）'}</div></div>
