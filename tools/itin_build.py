@@ -6,7 +6,7 @@ import hashlib, sys, os, re, io, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from itin_core import pymupdf, clean, rows_of, parse_days, DAY, DAY_PRE, cnum
 
-V = 7   # 改了解析規則就加 1，全部重讀
+V = 8   # 改了解析規則就加 1，全部重讀
 
 def norm_digits(s):
     return re.sub('[０-９]', lambda c: chr(ord(c.group()) - 0xFEE0), s)
@@ -303,14 +303,31 @@ def candidates(day):
     return out[:8]
 
 REJECT = {}
-def fill_wiki(days, photos, wiki, countries, want=2, hint=''):
+def save_wiki_img(wiki, url, dn, outdir, rel):
+    """維基共享資源的照片下載下來自己放（附作者與授權），檔名用內容雜湊，人工確認名單才對得上"""
+    from PIL import Image
+    try:
+        r = wiki.rq.get(url, timeout=30)
+        if r.status_code != 200: return None
+        im = Image.open(io.BytesIO(r.content)).convert('RGB')
+    except Exception: return None
+    if im.width < 300 or im.height < 180: return None
+    im.thumbnail((960, 960))
+    fn = f'w{dn}-' + hashlib.sha1(im.tobytes()).hexdigest()[:10] + '.webp'
+    loc = f'{rel}/{fn}'
+    if REJECT.get(loc) == 0: return None   # 人工看過、判定放錯的圖不再用
+    os.makedirs(outdir, exist_ok=True); im.save(os.path.join(outdir, fn), 'WEBP', quality=68, method=4)
+    return loc
+
+def fill_wiki(days, photos, wiki, countries, want=2, hint='', outdir='', rel=''):
     for d in days:
         if photos.get(d['n']): continue
         got = []
         for n in candidates(d):
             r = wiki.photo(n, countries, hint)
-            if r and REJECT.get(r['u']) == 0: continue   # 人工看過、判定放錯的圖不再用
-            if r and r['u'] not in [g['u'] for g in got]: got.append(dict(r, name=n))
+            if not r or r['u'] in [g['orig'] for g in got]: continue
+            loc = save_wiki_img(wiki, r['u'], d['n'], outdir, rel)
+            if loc: got.append(dict(r, u=loc, orig=r['u'], name=n))
             if len(got) >= want: break
         if got: photos[d['n']] = got
 
@@ -340,7 +357,7 @@ def build_one(pdf_path, file_id, meta, out_root, wiki=None):
         if os.path.isdir(outdir):
             for f in os.listdir(outdir): os.remove(os.path.join(outdir, f))
         photos = pdf_photos(doc, rows, outdir, rel)
-        if wiki is not None: fill_wiki(days, photos, wiki, allowed_countries(meta.get('category', ''), text), hint=re.sub(r'[（(].*$', '', meta.get('dest', '') or '').strip())
+        if wiki is not None: fill_wiki(days, photos, wiki, allowed_countries(meta.get('category', ''), text), hint=re.sub(r'[（(].*$', '', meta.get('dest', '') or '').strip(), outdir=outdir, rel=rel)
     for d in days: d['img'] = photos.get(d['n'], [])
     return {'v': V, 'file': file_id, 'name': meta.get('name', ''), 'version': meta.get('version', ''), 'ok': ok, 'probs': probs[:6],
             'days': days if ok else [], 'flights': flights, 'incl': inc, 'excl': exc, 'single': single, 'optional': opt}
