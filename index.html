@@ -2356,6 +2356,10 @@ const loadPhOk = () => PHOK || (PHOK = fetch('itin/photo_ok.json', { cache: 'no-
 let SIG = null, SIG_V = [], SIG_CAT = {}, SIG_DP = {};
 const loadSig = () => SIG || (SIG = fetch('itin/sights.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { SIG_CAT = (j && j.cat) || {}; SIG_DP = (j && j.dp) || {}; return (SIG_V = (j && j.items) || []); }));
 const unsp = (id, w) => `https://images.unsplash.com/${id}?w=${w}&q=80&auto=format&fit=crop`;
+// 圖庫照片：Unsplash（免標示）或維基共享資源（要標作者與授權）
+const cmn = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
+const libImg = e => e.c ? { u: cmn(e.c, 960), big: cmn(e.c, 1920), src: 'lib', name: e.n || '', by: e.by || '', lic: e.lic || '', page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(e.c) }
+  : { u: unsp(e.p, 900), big: unsp(e.p, 1800), src: 'lib', name: e.n || '' };
 // 只配同一區（日本／韓國／東南亞／長程）的景點；說明文字裡要是標題寫法（◎、【】、→…）才算，避免「釜山的馬丘比丘」這種比喻配錯圖
 const SIG_MK = ['◎', '★', '【', '《', '『', '「', '~', '～', '→'], SIG_MK2 = ['】', '》', '』'];
 function sightsOf(d, t) {
@@ -2366,7 +2370,7 @@ function sightsOf(d, t) {
       for (const m of SIG_MK) { const j = D.indexOf(m + a); if (j >= 0) at = Math.min(at, 100000 + j); }
       for (const m of SIG_MK2) { const j = D.indexOf(a + m); if (j >= 0) at = Math.min(at, 100000 + j); } }
     if (at < Infinity) hit.push([at, e]); }
-  return hit.sort((x, y) => x[0] - y[0]).slice(0, 4).map(([, e]) => ({ u: unsp(e.p, 900), big: unsp(e.p, 1800), src: 'lib', name: e.n || '' }));
+  return hit.sort((x, y) => x[0] - y[0]).slice(0, 4).map(([, e]) => libImg(e));
 }
 // 每天的照片一次排好（12/4 吳頡霖：每天都要不一樣）：
 // 有寫到景點的天數放那些景點（沒用過的排前面）；沒景點的天數（出發、轉機、自由活動…）從這團、同目的地其他團去的景點挑「還沒出現過」的照片，標「本團亮點」
@@ -2374,11 +2378,11 @@ let PLAN = { id: null, m: null };
 function planOf(t, it) {
   if (PLAN.id === t.id && PLAN.m) return PLAN.m;
   const m = new Map(), used = new Set(), days = it.days || [], H = days.map(d => sightsOf(d, t));
-  const byK = new Map(SIG_V.map(e => [e.k, e])), mk = e => ({ u: unsp(e.p, 900), big: unsp(e.p, 1800), src: 'lib', name: e.n || '' });
+  const byK = new Map(SIG_V.map(e => [e.k, e])), mk = libImg;
   const cnt = new Map(); H.flat().forEach(g => cnt.set(g.u, [(cnt.get(g.u) || [0])[0] + 1, g]));
   const pack = [...cnt.values()].sort((a, b) => b[0] - a[0]).map(x => x[1]);
   pack.forEach(g => g.tag = '本團亮點');
-  (SIG_DP[t.dest] || []).forEach(k => { const e = byK.get(k); if (e && !pack.some(g => g.u === unsp(e.p, 900))) pack.push(Object.assign(mk(e), { tag: (t.dest || '') + '風景' })); });
+  (SIG_DP[t.dest] || []).forEach(k => { const e = byK.get(k); if (e && !pack.some(g => g.u === libImg(e).u)) pack.push(Object.assign(mk(e), { tag: (t.dest || '') + '風景' })); });
   days.forEach((d, i) => { const h = H[i]; if (!h.length) return;
     const fresh = h.filter(g => !used.has(g.u)), old = h.filter(g => used.has(g.u));
     let list = fresh.concat(old);
@@ -2422,7 +2426,7 @@ function itinHtml(t, it, tab) {
     body = `<div class="idj">${it.days.map(d => `<button type="button" data-itd="${d.n}">第 ${d.n} 天</button>`).join('')}</div>` + it.days.map(d => {
       const im = dayImgs(d, fb, t, it);
       const gal = im.length ? `<button type="button" class="igal ${im.length === 1 ? 'one' : im.length === 2 ? 'two' : ''}" data-itg="${d.n}" aria-label="看第 ${d.n} 天的照片">${im.slice(0, 3).map((g, i) => `<span><img src="${esc(g.u)}" alt="${esc(g.name || '')}" loading="lazy" decoding="async"><em>${g.pool ? esc(g.tag || '本團亮點') + '・' : ''}${g.name ? esc(g.name) + '・' : ''}示意圖</em>${i === 2 && im.length > 3 ? `<b>+${im.length - 3}</b>` : ''}</span>`).join('')}</button>` : '';
-      const wk = im.filter(g => g.src === 'wiki');
+      const wk = im.filter(g => g.src === 'wiki' || (g.src === 'lib' && g.by));
       const cred = wk.length ? `<div class="icred">照片：${wk.map(g => `<a href="${esc(g.page)}" target="_blank" rel="noopener">${esc(g.by || '維基共享資源')}</a>${g.lic ? `（${esc(g.lic)}）` : ''}`).join('、')}・維基共享資源</div>` : '';
       return `<article class="iday" id="itd${d.n}"><div class="idh"><div class="ibadge"><div><small>DAY</small><b>${d.n}</b></div></div><div class="iroute">${itStops(d.route).map(x => `<span>${esc(x)}</span>`).join('<i aria-hidden="true">›</i>') || '（路線見行程表）'}</div></div>
         ${gal}${cred}<div class="idesc">${d.desc.map((p, i) => `<p class="c${i ? ' rest' : ''}"${i ? ' hidden' : ''}>${esc(p)}</p>`).join('')}${d.desc.length ? '<button class="imore" type="button">全文 ▾</button>' : ''}</div>
@@ -2460,7 +2464,7 @@ document.addEventListener('click', e => {
   if (mo) { const bx = mo.parentElement, open = mo.dataset.open !== '1'; bx.querySelectorAll('p').forEach(p => { p.classList.toggle('c', !open); if (p.classList.contains('rest')) p.hidden = !open; }); mo.dataset.open = open ? '1' : ''; mo.textContent = open ? '收起 ▴' : '全文 ▾'; return; }
   const g = e.target.closest('[data-itg]');
   if (g && IT_CUR) { const d = IT_CUR.it.days.find(x => x.n === +g.dataset.itg); const fb = photoOf(IT_CUR.t); const im = d ? dayImgs(d, fb, IT_CUR.t, IT_CUR.it) : [];
-    $('#itLbS').innerHTML = im.map(x => `<figure><img src="${esc(x.big || x.u)}" alt="${esc(x.name || '')}"><figcaption>${x.src === 'lib' ? `${x.name ? esc(x.name) + '・' : ''}示意圖（Unsplash）` : x.src === 'wiki' ? `照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by || '維基共享資源')}</a>${x.lic ? `（${esc(x.lic)}）` : ''}` : '示意圖'}</figcaption></figure>`).join('');
+    $('#itLbS').innerHTML = im.map(x => `<figure><img src="${esc(x.big || x.u)}" alt="${esc(x.name || '')}"><figcaption>${x.src === 'lib' ? `${x.name ? esc(x.name) + '・' : ''}示意圖${x.by ? `・照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by)}</a>（${esc(x.lic)}）・維基共享資源` : '（Unsplash）'}` : x.src === 'wiki' ? `照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by || '維基共享資源')}</a>${x.lic ? `（${esc(x.lic)}）` : ''}` : '示意圖'}</figcaption></figure>`).join('');
     $('#itLb').hidden = false; $('#itLbS').scrollLeft = 0; $('#itLbX').focus(); return; }
   if (e.target.id === 'itLbX') $('#itLb').hidden = true;
 });
