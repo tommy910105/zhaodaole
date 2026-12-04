@@ -2353,8 +2353,8 @@ const loadItIdx = () => ITIDX || (ITIDX = fetch('itin/index.json', { cache: 'no-
 let PHOK = null, PHOK_V = {};   // 人工看過、確認沒放錯的照片才顯示；其他天用目的地代表照
 const loadPhOk = () => PHOK || (PHOK = fetch('itin/photo_ok.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (PHOK_V = j || {})));
 // 景點高清圖庫（12/4）：itin/sights.json 每個景點一張人工挑過的 Unsplash 照片；行程文字提到哪個景點就配哪張
-let SIG = null, SIG_V = [], SIG_CAT = {};
-const loadSig = () => SIG || (SIG = fetch('itin/sights.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { SIG_CAT = (j && j.cat) || {}; return (SIG_V = (j && j.items) || []); }));
+let SIG = null, SIG_V = [], SIG_CAT = {}, SIG_DP = {};
+const loadSig = () => SIG || (SIG = fetch('itin/sights.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { SIG_CAT = (j && j.cat) || {}; SIG_DP = (j && j.dp) || {}; return (SIG_V = (j && j.items) || []); }));
 const unsp = (id, w) => `https://images.unsplash.com/${id}?w=${w}&q=80&auto=format&fit=crop`;
 // 只配同一區（日本／韓國／東南亞／長程）的景點；說明文字裡要是標題寫法（◎、【】、→…）才算，避免「釜山的馬丘比丘」這種比喻配錯圖
 const SIG_MK = ['◎', '★', '【', '《', '『', '「', '~', '～', '→'], SIG_MK2 = ['】', '》', '』'];
@@ -2368,15 +2368,28 @@ function sightsOf(d, t) {
     if (at < Infinity) hit.push([at, e]); }
   return hit.sort((x, y) => x[0] - y[0]).slice(0, 4).map(([, e]) => ({ u: unsp(e.p, 900), big: unsp(e.p, 1800), src: 'lib', name: e.n || '' }));
 }
-// 沒有配到景點的那天（出發、轉機、自由活動…）：用這團行程裡最常出現的景點照片當示意圖，輪流放
-let POOL = { id: null, list: [] };
-function poolOf(t, it) {
-  if (POOL.id === t.id) return POOL.list;
-  const cnt = new Map(); (it.days || []).forEach(d => sightsOf(d, t).forEach(g => { const c = cnt.get(g.u); cnt.set(g.u, c ? [c[0] + 1, c[1]] : [1, g]); }));
-  POOL = { id: t.id, list: [...cnt.values()].sort((a, b) => b[0] - a[0]).map(x => x[1]) }; return POOL.list;
+// 每天的照片一次排好（12/4 吳頡霖：每天都要不一樣）：
+// 有寫到景點的天數放那些景點（沒用過的排前面）；沒景點的天數（出發、轉機、自由活動…）從這團、同目的地其他團去的景點挑「還沒出現過」的照片，標「本團亮點」
+let PLAN = { id: null, m: null };
+function planOf(t, it) {
+  if (PLAN.id === t.id && PLAN.m) return PLAN.m;
+  const m = new Map(), used = new Set(), days = it.days || [], H = days.map(d => sightsOf(d, t));
+  const byK = new Map(SIG_V.map(e => [e.k, e])), mk = e => ({ u: unsp(e.p, 900), big: unsp(e.p, 1800), src: 'lib', name: e.n || '' });
+  const cnt = new Map(); H.flat().forEach(g => cnt.set(g.u, [(cnt.get(g.u) || [0])[0] + 1, g]));
+  const pack = [...cnt.values()].sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  (SIG_DP[t.dest] || []).forEach(k => { const e = byK.get(k); if (e && !pack.some(g => g.u === unsp(e.p, 900))) pack.push(mk(e)); });
+  days.forEach((d, i) => { const h = H[i]; if (!h.length) return;
+    const fresh = h.filter(g => !used.has(g.u)), old = h.filter(g => used.has(g.u));
+    let list = fresh.concat(old);
+    if (!fresh.length) { const ex = pack.find(g => !used.has(g.u)); if (ex) list = list.concat([Object.assign({}, ex, { pool: 1 })]); }
+    list.forEach(g => used.add(g.u)); m.set(d.n, list.slice(0, 4)); });
+  let k = 0;
+  days.forEach((d, i) => { if (H[i].length) return; const ok = (d.img || []).filter(g => PHOK_V[g.u] === 1); if (ok.length) { m.set(d.n, ok); return; }
+    const ex = pack.find(g => !used.has(g.u)) || (pack.length ? pack[k++ % pack.length] : null);
+    if (ex) { used.add(ex.u); m.set(d.n, [Object.assign({}, ex, { pool: 1 })]); } });
+  PLAN = { id: t.id, m }; return m;
 }
-const dayImgs = (d, fb, t, it) => { const lib = sightsOf(d, t); if (lib.length) return lib; const ok = (d.img || []).filter(g => PHOK_V[g.u] === 1); if (ok.length) return ok;
-  if (fb) return [{ u: fb, src: 'dest' }]; const pl = it ? poolOf(t, it) : []; return pl.length ? [Object.assign({}, pl[(d.n - 1) % pl.length], { pool: 1 })] : []; };
+const dayImgs = (d, fb, t, it) => { const m = it ? planOf(t, it) : null, x = m && m.get(d.n); if (x && x.length) return x; return fb ? [{ u: fb, src: 'dest' }] : []; };
 const itinOk = async t => { const f = t.pdf && t.pdf.fileId; if (!f) return null; const [ix] = await Promise.all([loadItIdx(), loadPhOk(), loadSig()]); const e = ix[f];
   if (!e || !e.ok || (t.pdf.version && e.version && String(t.pdf.version) !== String(e.version))) return null;
   if (!ITC[f]) ITC[f] = fetch('itin/' + encodeURIComponent(f) + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
