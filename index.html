@@ -2358,7 +2358,8 @@ const loadSig = () => SIG || (SIG = fetch('itin/sights.json', { cache: 'no-cache
 const unsp = (id, w) => `https://images.unsplash.com/${id}?w=${w}&q=80&auto=format&fit=crop`;
 // 圖庫照片：Unsplash（免標示）或維基共享資源（要標作者與授權）
 const cmn = (f, w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=${w}`;
-const libImg = e => e.c ? { u: cmn(e.c, 960), big: cmn(e.c, 1920), src: 'lib', name: e.n || '', by: e.by || '', lic: e.lic || '', page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(e.c) }
+const pxl = (id, w) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=${w}`;
+const libImg = e => e.x ? { u: pxl(e.x, 900), big: pxl(e.x, 1800), src: 'lib', name: e.n || '' } : e.c ? { u: cmn(e.c, 960), big: cmn(e.c, 1920), src: 'lib', name: e.n || '', by: e.by || '', lic: e.lic || '', page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(e.c) }
   : { u: unsp(e.p, 900), big: unsp(e.p, 1800), src: 'lib', name: e.n || '' };
 // 只配同一區（日本／韓國／東南亞／長程）的景點；說明文字裡要是標題寫法（◎、【】、→…）才算，避免「釜山的馬丘比丘」這種比喻配錯圖
 const SIG_MK = ['◎', '★', '【', '《', '『', '「', '~', '～', '→'], SIG_MK2 = ['】', '》', '』'];
@@ -2464,7 +2465,7 @@ document.addEventListener('click', e => {
   if (mo) { const bx = mo.parentElement, open = mo.dataset.open !== '1'; bx.querySelectorAll('p').forEach(p => { p.classList.toggle('c', !open); if (p.classList.contains('rest')) p.hidden = !open; }); mo.dataset.open = open ? '1' : ''; mo.textContent = open ? '收起 ▴' : '全文 ▾'; return; }
   const g = e.target.closest('[data-itg]');
   if (g && IT_CUR) { const d = IT_CUR.it.days.find(x => x.n === +g.dataset.itg); const fb = photoOf(IT_CUR.t); const im = d ? dayImgs(d, fb, IT_CUR.t, IT_CUR.it) : [];
-    $('#itLbS').innerHTML = im.map(x => `<figure><img src="${esc(x.big || x.u)}" alt="${esc(x.name || '')}"><figcaption>${x.src === 'lib' ? `${x.name ? esc(x.name) + '・' : ''}示意圖${x.by ? `・照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by)}</a>（${esc(x.lic)}）・維基共享資源` : '（Unsplash）'}` : x.src === 'wiki' ? `照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by || '維基共享資源')}</a>${x.lic ? `（${esc(x.lic)}）` : ''}` : '示意圖'}</figcaption></figure>`).join('');
+    $('#itLbS').innerHTML = im.map(x => `<figure><img src="${esc(x.big || x.u)}" alt="${esc(x.name || '')}"><figcaption>${x.src === 'lib' ? `${x.name ? esc(x.name) + '・' : ''}示意圖${x.by ? `・照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by)}</a>（${esc(x.lic)}）・維基共享資源` : ''}` : x.src === 'wiki' ? `照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by || '維基共享資源')}</a>${x.lic ? `（${esc(x.lic)}）` : ''}` : '示意圖'}</figcaption></figure>`).join('');
     $('#itLb').hidden = false; $('#itLbS').scrollLeft = 0; $('#itLbX').focus(); return; }
   if (e.target.id === 'itLbX') $('#itLb').hidden = true;
 });
