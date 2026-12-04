@@ -4,9 +4,9 @@
 # 輸出：itin/<PDF檔案ID>.json、itin/img/<PDF檔案ID>/*.webp、itin/index.json（版本，沒改版就不重讀）
 import sys, os, re, io, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from itin_core import pymupdf, clean, rows_of, parse_days, DAY, cnum
+from itin_core import pymupdf, clean, rows_of, parse_days, DAY, DAY_PRE, cnum
 
-V = 3   # 改了解析規則就加 1，全部重讀
+V = 4   # 改了解析規則就加 1，全部重讀
 
 def norm_digits(s):
     return re.sub('[０-９]', lambda c: chr(ord(c.group()) - 0xFEE0), s)
@@ -15,7 +15,7 @@ def row_text(r):
     return ' '.join(i[3] for i in r['items']).strip()
 
 def is_day_label(i):
-    return i[1] < 62 and (DAY.match(i[3].strip()) or DAY.match(i[3].replace(' ', '')))
+    return i[1] < 62 and (DAY.match(i[3].strip()) or DAY.match(i[3].replace(' ', '')) or DAY_PRE.match(i[3].strip()))
 
 def first_day_index(rows):
     for k, r in enumerate(rows):
@@ -144,7 +144,7 @@ def day_labels(rows):
     for r in rows:
         for i in r['items']:
             if is_day_label(i):
-                m = DAY.match(i[3].strip()) or DAY.match(i[3].replace(' ', ''))
+                m = DAY.match(i[3].strip()) or DAY.match(i[3].replace(' ', '')) or DAY_PRE.match(i[3].strip())
                 labs.append((r['p'], r['y'], cnum(m.group(1))))
     return labs
 
@@ -216,21 +216,57 @@ class Wiki:
                 if r.status_code in (429, 503): time.sleep(5 * (t + 1))
             except Exception: time.sleep(2)
         return None
+    def s2(self, x):
+        try:
+            if not hasattr(self, '_cc'):
+                import opencc; self._cc = opencc.OpenCC('t2s')
+            return self._cc.convert(x)
+        except Exception: return x
+    def qids_ok(self, ids, countries):
+        e = self.get('https://www.wikidata.org/w/api.php', {'action': 'wbgetentities', 'ids': '|'.join(ids), 'props': 'claims', 'format': 'json'})
+        out = []
+        for qid in ids:
+            cl = (((e or {}).get('entities') or {}).get(qid) or {}).get('claims') or {}
+            p18 = [c['mainsnak']['datavalue']['value'] for c in cl.get('P18', []) if c.get('mainsnak', {}).get('datavalue')]
+            p17 = {c['mainsnak']['datavalue']['value'].get('id') for c in cl.get('P17', []) if c.get('mainsnak', {}).get('datavalue')}
+            if p17 & countries: out.append((qid, p18))
+        return out
     def photo(self, name, countries):
-        key = name + '|' + ','.join(sorted(countries))
+        key = 'w2|' + name + '|' + ','.join(sorted(countries))
         if key in self.cache: return self.cache[key]
         res = None
-        d = self.get('https://www.wikidata.org/w/api.php', {'action': 'wbsearchentities', 'search': name, 'language': 'zh', 'uselang': 'zh-tw', 'limit': 5, 'format': 'json', 'type': 'item'})
-        ids = [x['id'] for x in (d or {}).get('search', [])]
+        # ① 維基數據：繁體、簡體名稱都找
+        ids = []
+        for q in dict.fromkeys([name, self.s2(name)]):
+            d = self.get('https://www.wikidata.org/w/api.php', {'action': 'wbsearchentities', 'search': q, 'language': 'zh', 'uselang': 'zh-tw', 'limit': 5, 'format': 'json', 'type': 'item'})
+            ids += [x['id'] for x in (d or {}).get('search', []) if x['id'] not in ids]
         if ids:
-            e = self.get('https://www.wikidata.org/w/api.php', {'action': 'wbgetentities', 'ids': '|'.join(ids), 'props': 'claims', 'format': 'json'})
-            for qid in ids:
-                cl = (((e or {}).get('entities') or {}).get(qid) or {}).get('claims') or {}
-                p18 = [c['mainsnak']['datavalue']['value'] for c in cl.get('P18', []) if c.get('mainsnak', {}).get('datavalue')]
-                p17 = {c['mainsnak']['datavalue']['value'].get('id') for c in cl.get('P17', []) if c.get('mainsnak', {}).get('datavalue')}
-                if not p18 or not (p17 & countries): continue
-                info = self.commons(p18[0])
-                if info: res = dict(info, q=qid); break
+            for qid, p18 in self.qids_ok(ids[:8], countries):
+                if p18:
+                    info = self.commons(p18[0])
+                    if info: res = dict(info, q=qid); break
+        # ② 中文維基百科全文搜尋（會自動處理繁簡），取條目主圖；條目名要跟景點名對得上
+        if not res:
+            d = self.get('https://zh.wikipedia.org/w/api.php', {'action': 'query', 'list': 'search', 'srsearch': name, 'srlimit': 4, 'format': 'json'})
+            titles = [x['title'] for x in ((d or {}).get('query') or {}).get('search', [])]
+            ns = self.s2(name)
+            def near(t):
+                ts = self.s2(re.sub(r'\s*[（(].*$', '', t))
+                if len(ts) < 2: return False
+                if ts in ns or ns in ts: return True
+                common = sum(1 for c in set(ts) if c in ns)
+                return common >= max(2, int(0.7 * min(len(set(ts)), len(set(ns)))))
+            titles = [t for t in titles if near(t)]
+            if titles:
+                p = self.get('https://zh.wikipedia.org/w/api.php', {'action': 'query', 'titles': '|'.join(titles), 'prop': 'pageprops|pageimages', 'piprop': 'name', 'ppprop': 'wikibase_item', 'redirects': 1, 'format': 'json'})
+                pages = list((((p or {}).get('query') or {}).get('pages') or {}).values())
+                pages.sort(key=lambda g: titles.index(g.get('title')) if g.get('title') in titles else 9)
+                cand = [(g.get('pageprops', {}).get('wikibase_item'), g.get('pageimage')) for g in pages if g.get('pageimage') and g.get('pageprops', {}).get('wikibase_item')]
+                okq = {q for q, _ in self.qids_ok([q for q, _ in cand], countries)} if cand else set()
+                for q, img in cand:
+                    if q in okq:
+                        info = self.commons(img)   # 只用維基共享資源上的自由授權照片
+                        if info: res = dict(info, q=q); break
         self.cache[key] = res
         return res
     def commons(self, fname):
@@ -249,7 +285,7 @@ def candidates(day):
         for m in re.finditer(r'【([^】]{2,24})】', p): names.append(m.group(1))
         m = re.match(r'^◎\s*([^\s，。:：]{2,14})', p)
         if m: names.append(m.group(1))
-    names += re.split(r'→|-\s*\d+\s*[kK][mM]\s*-|(?<=】)\s*-\s*|\+{3}|、', day['route'])
+    names += re.split(r'→|-\s*\d+\s*[kK][mM]\s*-|(?<=】)\s*-\s*|\+{3}|-{2,}|、', day['route'])
     out = []
     for n in names:
         n = re.split(r'[~～]', n)[-1]   # 「米蘭的精神地標物~米蘭大教堂」→ 米蘭大教堂

@@ -14,6 +14,7 @@ def cnum(s):
     if len(s)>1 and s[1]=='十': return CN[s[0]]*10+(CN.get(s[2],0) if len(s)>2 else 0)
     return 0
 DAY = re.compile(r'^第\s*([0-9一二三四五六七八九十]{1,3})\s*天$')
+DAY_PRE = re.compile(r'^第\s*([0-9一二三四五六七八九十]{1,3})\s*天\s+(\S.{3,})$')
 def rows_of(doc):
     out = []
     for pno, pg in enumerate(doc):
@@ -34,7 +35,7 @@ def rows_of(doc):
         out += rows
     return out
 def parse_days(doc, rows):
-    LABX = 62
+    LABX = 56
     # 標籤
     for r in rows:
         r['lab'] = None; r['right'] = [i for i in r['items'] if i[1] >= LABX]; r['left'] = [i for i in r['items'] if i[1] < LABX]
@@ -42,6 +43,12 @@ def parse_days(doc, rows):
             t = i[3].replace(' ', '')
             m = DAY.match(i[3].strip()) or DAY.match(t)
             if m: r['lab'] = ('day', cnum(m.group(1)), i); r['left'].remove(i); break
+            m = DAY_PRE.match(i[3].strip())   # 「第1 天 台北---峇里島…」標籤和路線在同一段
+            if m:
+                lab = [i[0], i[1], i[2], '第' + m.group(1) + '天']; rest = [i[0], LABX + 1, i[2], m.group(2)]
+                r['items'][r['items'].index(i)] = lab; r['items'].append(rest); r['items'].sort(key=lambda q: q[1])
+                r['left'].remove(i); r['right'].append(rest); r['right'].sort(key=lambda q: q[1])
+                r['lab'] = ('day', cnum(m.group(1)), lab); break
             if t in ('食', '餐', '餐食'): r['lab'] = ('meal', 0, i); r['left'].remove(i); break
             if t in ('宿', '住宿', '住'): r['lab'] = ('stay', 0, i); r['left'].remove(i); break
     # 右欄連續的一串＝一格
