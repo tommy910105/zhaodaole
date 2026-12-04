@@ -2347,7 +2347,9 @@ function compareHtml(t) {
 // ===== 每日行程文字版（12/4）：itin/<PDF檔案ID>.json 由 GitHub 每天從行程表 PDF 拆出來；拆不好的團照舊顯示 PDF =====
 let ITIDX = null, ITIDX_V = null; const ITC = {};
 const loadItIdx = () => ITIDX || (ITIDX = fetch('itin/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (ITIDX_V = j)));
-const itinOk = async t => { const f = t.pdf && t.pdf.fileId; if (!f) return null; const ix = await loadItIdx(); const e = ix[f];
+let PHOK = null, PHOK_V = {};   // 人工看過、確認沒放錯的照片才顯示；其他天用目的地代表照
+const loadPhOk = () => PHOK || (PHOK = fetch('itin/photo_ok.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (PHOK_V = j || {})));
+const itinOk = async t => { const f = t.pdf && t.pdf.fileId; if (!f) return null; const [ix] = await Promise.all([loadItIdx(), loadPhOk()]); const e = ix[f];
   if (!e || !e.ok || (t.pdf.version && e.version && String(t.pdf.version) !== String(e.version))) return null;
   if (!ITC[f]) ITC[f] = fetch('itin/' + encodeURIComponent(f) + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
   const d = await ITC[f]; return d && d.ok && d.days && d.days.length ? d : null; };
@@ -2359,7 +2361,7 @@ function itinHtml(t, it, tab) {
   let body = '';
   if (tab === 'day') {
     body = `<div class="idj">${it.days.map(d => `<button type="button" data-itd="${d.n}">第 ${d.n} 天</button>`).join('')}</div>` + it.days.map(d => {
-      const im = (d.img && d.img.length ? d.img : fb ? [{ u: fb, src: 'dest' }] : []);
+      const ok = (d.img || []).filter(g => PHOK_V[g.u] === 1), im = ok.length ? ok : fb ? [{ u: fb, src: 'dest' }] : [];
       const gal = im.length ? `<button type="button" class="igal ${im.length === 1 ? 'one' : im.length === 2 ? 'two' : ''}" data-itg="${d.n}" aria-label="看第 ${d.n} 天的照片">${im.slice(0, 3).map((g, i) => `<span><img src="${esc(g.u)}" alt="" loading="lazy" decoding="async"><em>示意圖</em>${i === 2 && im.length > 3 ? `<b>+${im.length - 3}</b>` : ''}</span>`).join('')}</button>` : '';
       const wk = im.filter(g => g.src === 'wiki');
       const cred = wk.length ? `<div class="icred">照片：${wk.map(g => `<a href="${esc(g.page)}" target="_blank" rel="noopener">${esc(g.by || '維基共享資源')}</a>${g.lic ? `（${esc(g.lic)}）` : ''}`).join('、')}・維基共享資源</div>` : '';
@@ -2397,7 +2399,7 @@ document.addEventListener('click', e => {
   const mo = e.target.closest('.imore');
   if (mo) { const bx = mo.parentElement, open = mo.dataset.open !== '1'; bx.querySelectorAll('p').forEach(p => { p.classList.toggle('c', !open); if (p.classList.contains('rest')) p.hidden = !open; }); mo.dataset.open = open ? '1' : ''; mo.textContent = open ? '收起 ▴' : '全文 ▾'; return; }
   const g = e.target.closest('[data-itg]');
-  if (g && IT_CUR) { const d = IT_CUR.it.days.find(x => x.n === +g.dataset.itg); const fb = photoOf(IT_CUR.t); const im = d && d.img && d.img.length ? d.img : fb ? [{ u: fb }] : [];
+  if (g && IT_CUR) { const d = IT_CUR.it.days.find(x => x.n === +g.dataset.itg); const fb = photoOf(IT_CUR.t); const ok = d ? (d.img || []).filter(x => PHOK_V[x.u] === 1) : [], im = ok.length ? ok : fb ? [{ u: fb }] : [];
     $('#itLbS').innerHTML = im.map(x => `<figure><img src="${esc(x.u)}" alt=""><figcaption>${x.src === 'wiki' ? `照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by || '維基共享資源')}</a>${x.lic ? `（${esc(x.lic)}）` : ''}` : '示意圖'}</figcaption></figure>`).join('');
     $('#itLb').hidden = false; $('#itLbS').scrollLeft = 0; $('#itLbX').focus(); return; }
   if (e.target.id === 'itLbX') $('#itLb').hidden = true;
