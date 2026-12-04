@@ -2377,7 +2377,8 @@ function planOf(t, it) {
   const byK = new Map(SIG_V.map(e => [e.k, e])), mk = e => ({ u: unsp(e.p, 900), big: unsp(e.p, 1800), src: 'lib', name: e.n || '' });
   const cnt = new Map(); H.flat().forEach(g => cnt.set(g.u, [(cnt.get(g.u) || [0])[0] + 1, g]));
   const pack = [...cnt.values()].sort((a, b) => b[0] - a[0]).map(x => x[1]);
-  (SIG_DP[t.dest] || []).forEach(k => { const e = byK.get(k); if (e && !pack.some(g => g.u === unsp(e.p, 900))) pack.push(mk(e)); });
+  pack.forEach(g => g.tag = '本團亮點');
+  (SIG_DP[t.dest] || []).forEach(k => { const e = byK.get(k); if (e && !pack.some(g => g.u === unsp(e.p, 900))) pack.push(Object.assign(mk(e), { tag: (t.dest || '') + '風景' })); });
   days.forEach((d, i) => { const h = H[i]; if (!h.length) return;
     const fresh = h.filter(g => !used.has(g.u)), old = h.filter(g => used.has(g.u));
     let list = fresh.concat(old);
@@ -2420,7 +2421,7 @@ function itinHtml(t, it, tab) {
   if (tab === 'day') {
     body = `<div class="idj">${it.days.map(d => `<button type="button" data-itd="${d.n}">第 ${d.n} 天</button>`).join('')}</div>` + it.days.map(d => {
       const im = dayImgs(d, fb, t, it);
-      const gal = im.length ? `<button type="button" class="igal ${im.length === 1 ? 'one' : im.length === 2 ? 'two' : ''}" data-itg="${d.n}" aria-label="看第 ${d.n} 天的照片">${im.slice(0, 3).map((g, i) => `<span><img src="${esc(g.u)}" alt="${esc(g.name || '')}" loading="lazy" decoding="async"><em>${g.pool ? '本團亮點・' : ''}${g.name ? esc(g.name) + '・' : ''}示意圖</em>${i === 2 && im.length > 3 ? `<b>+${im.length - 3}</b>` : ''}</span>`).join('')}</button>` : '';
+      const gal = im.length ? `<button type="button" class="igal ${im.length === 1 ? 'one' : im.length === 2 ? 'two' : ''}" data-itg="${d.n}" aria-label="看第 ${d.n} 天的照片">${im.slice(0, 3).map((g, i) => `<span><img src="${esc(g.u)}" alt="${esc(g.name || '')}" loading="lazy" decoding="async"><em>${g.pool ? esc(g.tag || '本團亮點') + '・' : ''}${g.name ? esc(g.name) + '・' : ''}示意圖</em>${i === 2 && im.length > 3 ? `<b>+${im.length - 3}</b>` : ''}</span>`).join('')}</button>` : '';
       const wk = im.filter(g => g.src === 'wiki');
       const cred = wk.length ? `<div class="icred">照片：${wk.map(g => `<a href="${esc(g.page)}" target="_blank" rel="noopener">${esc(g.by || '維基共享資源')}</a>${g.lic ? `（${esc(g.lic)}）` : ''}`).join('、')}・維基共享資源</div>` : '';
       return `<article class="iday" id="itd${d.n}"><div class="idh"><div class="ibadge"><div><small>DAY</small><b>${d.n}</b></div></div><div class="iroute">${itStops(d.route).map(x => `<span>${esc(x)}</span>`).join('<i aria-hidden="true">›</i>') || '（路線見行程表）'}</div></div>
