@@ -816,6 +816,9 @@ footer{background:var(--bg)}
 @media(max-width:520px){.imeal{grid-template-columns:1fr}.imeal div{border-left:0;border-top:1px solid var(--line);display:flex;gap:10px;align-items:baseline}.imeal div:first-child{border-top:0}.imeal small{flex:none;width:2.6em}}
 .ibox{background:var(--card);border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:14px 16px;margin:12px 0}
 .ibox h4{margin:0 0 8px;font-size:17px}.ibox ul{margin:0;padding-left:1.2em}.ibox li{margin:4px 0;line-height:1.65;font-size:15px}
+.ifl{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0}.ifh{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:14px;color:var(--mute)}.ifh b{color:var(--ink,#222);font-size:15px}.ifh .al{margin-left:auto}
+.ift{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin-top:8px}.ift>div:not(.mid){text-align:center}.ift b{display:block;font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.ift sup{font-size:12px;margin-left:2px;color:var(--mute)}.ift small{display:block;font-size:13px;color:var(--mute)}
+.ift .mid{text-align:center}.ift .mid i{display:block;height:2px;background:var(--line);position:relative;margin:0 4px 4px}.ift .mid i::after{content:'✈';position:absolute;left:50%;top:-10px;transform:translateX(-50%);font-size:14px;font-style:normal;background:var(--card,#fff);padding:0 4px;color:var(--mute)}
 .iflt{width:100%;border-collapse:collapse;font-size:14px}.iflt th,.iflt td{white-space:nowrap;text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}.iflt th{color:var(--mute);font-weight:600;font-size:13px}
 .iopt{border-top:1px solid var(--line);padding:10px 0}.iopt:first-of-type{border-top:0}.iopt b{font-size:16px}.iopt .ip{color:var(--coral);font-weight:900;margin-left:8px}.iopt .it{color:var(--mute);font-size:13px;margin-left:6px}.iopt p{margin:4px 0 0;font-size:14.5px;line-height:1.65;color:var(--ink)}
 .inote{font-size:13px;color:var(--mute);line-height:1.7;margin:14px 2px 0}
@@ -2349,20 +2352,54 @@ let ITIDX = null, ITIDX_V = null; const ITC = {};
 const loadItIdx = () => ITIDX || (ITIDX = fetch('itin/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (ITIDX_V = j)));
 let PHOK = null, PHOK_V = {};   // 人工看過、確認沒放錯的照片才顯示；其他天用目的地代表照
 const loadPhOk = () => PHOK || (PHOK = fetch('itin/photo_ok.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => (PHOK_V = j || {})));
-const itinOk = async t => { const f = t.pdf && t.pdf.fileId; if (!f) return null; const [ix] = await Promise.all([loadItIdx(), loadPhOk()]); const e = ix[f];
+// 景點高清圖庫（12/4）：itin/sights.json 每個景點一張人工挑過的 Unsplash 照片；行程文字提到哪個景點就配哪張
+let SIG = null, SIG_V = [], SIG_CAT = {};
+const loadSig = () => SIG || (SIG = fetch('itin/sights.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(j => { SIG_CAT = (j && j.cat) || {}; return (SIG_V = (j && j.items) || []); }));
+const unsp = (id, w) => `https://images.unsplash.com/${id}?w=${w}&q=80&auto=format&fit=crop`;
+// 只配同一區（日本／韓國／東南亞／長程）的景點；說明文字裡要是標題寫法（◎、【】、→…）才算，避免「釜山的馬丘比丘」這種比喻配錯圖
+const SIG_MK = ['◎', '★', '【', '《', '『', '「', '~', '～', '→'], SIG_MK2 = ['】', '》', '』'];
+function sightsOf(d, t) {
+  const r = SIG && SIG_CAT[t && t.category]; if (!r) return [];
+  const R = d.route || '', D = (d.desc || []).join(' '), hit = [];
+  for (const e of SIG_V) { if (e.r !== r) continue; let at = Infinity;
+    for (const a of e.a) { const i = R.indexOf(a); if (i >= 0) { at = Math.min(at, i); continue; }
+      for (const m of SIG_MK) { const j = D.indexOf(m + a); if (j >= 0) at = Math.min(at, 100000 + j); }
+      for (const m of SIG_MK2) { const j = D.indexOf(a + m); if (j >= 0) at = Math.min(at, 100000 + j); } }
+    if (at < Infinity) hit.push([at, e]); }
+  return hit.sort((x, y) => x[0] - y[0]).slice(0, 4).map(([, e]) => ({ u: unsp(e.p, 900), big: unsp(e.p, 1800), src: 'lib', name: e.n || '' }));
+}
+const dayImgs = (d, fb, t) => { const lib = sightsOf(d, t); if (lib.length) return lib; const ok = (d.img || []).filter(g => PHOK_V[g.u] === 1); return ok.length ? ok : fb ? [{ u: fb, src: 'dest' }] : []; };
+const itinOk = async t => { const f = t.pdf && t.pdf.fileId; if (!f) return null; const [ix] = await Promise.all([loadItIdx(), loadPhOk(), loadSig()]); const e = ix[f];
   if (!e || !e.ok || (t.pdf.version && e.version && String(t.pdf.version) !== String(e.version))) return null;
   if (!ITC[f]) ITC[f] = fetch('itin/' + encodeURIComponent(f) + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
   const d = await ITC[f]; return d && d.ok && d.days && d.days.length ? d : null; };
 const itStops = r => String(r || '').split(/\s*(?:→|-\s*\d+\s*km\s*-|(?<=】)\s*-\s*|\+{3}|-{2,})\s*/i).map(x => x.replace(/^[-\s]+|[-\s]+$/g, '')).filter(Boolean);
 const itMeal = v => { const x = (v || '').trim(); return !x || /^X+$/i.test(x) ? '<span class="none">—</span>' : `<span>${esc(x)}</span>`; };
+const CNUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+function fltParse(cells) {   // 各家行程表的航班表格式都不一樣：整列接起來，再分別抓去回程、時間、城市、班機號碼
+  let s = cells.join(' ').replace(/\s+/g, ' ');
+  const dir = (s.match(/去程|回程/) || [''])[0];
+  const dm = s.match(/DAY\s*(\d+)|第\s*(\d+)\s*天|第([一二三四五六七八九十]+)天/i), day = dm ? +(dm[1] || dm[2]) || CNUM[dm[3]] || '' : '';
+  const no = s.match(/\b((?:[A-Z]{2}|[A-Z]\d|\d[A-Z]))[\s-]?(\d{2,4})\b/); if (no) s = s.replace(no[0], ' ');
+  const wk = (s.match(/\bW([\d.]+)/) || [])[1] || '', al = (s.replace(/去程|回程|航班/g, ' ').match(/[\u4e00-\u9fff]{1,6}航空|酷航/) || [''])[0];
+  const dur = (s.match(/(\d+)\s*時\s*(\d+)\s*分/) || [''])[0].replace(/\s+/g, '');
+  const hm = (h, m) => String(+h).padStart(2, '0') + ':' + m;
+  let t0, t1, plus = '', m = s.match(/(\d{1,2}):?(\d{2})\s*[~～\-－]\s*(\d{1,2}):?(\d{2})(?:\s*(\+\d))?/);
+  if (m) { t0 = hm(m[1], m[2]); t1 = hm(m[3], m[4]); plus = m[5] || ''; }
+  else { const tt = [...s.matchAll(/\b(\d{1,2}):(\d{2})\b/g)]; if (tt.length >= 2) { t0 = hm(tt[0][1], tt[0][2]); t1 = hm(tt[1][1], tt[1][2]); } }
+  let a, b; const r = s.match(/([\u4e00-\u9fff]{2,8})\s*[\/\-－]\s*([\u4e00-\u9fff]{2,8})/);
+  if (r) { a = r[1]; b = r[2]; } else { const c = [...s.matchAll(/\b[A-Z]{3}\s*([\u4e00-\u9fff]{2,6})/g)]; if (c.length >= 2) { a = c[0][1]; b = c[1][1]; } }
+  if (!t0 || !a) return null;
+  return { dir, day, wk, no: no ? no[1] + no[2] : '', al, dur, t0, t1, plus, a, b };
+}
 let IT_CUR = null;
 function itinHtml(t, it, tab) {
   const fb = photoOf(t), tabs = [['day', '每日行程'], it.flights && it.flights.rows.length ? ['flt', '航班'] : null, (it.incl.length || it.excl.length || it.single) ? ['fee', '費用說明'] : null, it.optional && it.optional.items.length ? ['opt', '自費項目'] : null, t.pdf && t.pdf.url ? ['pdf', '行程表 PDF'] : null].filter(Boolean);
   let body = '';
   if (tab === 'day') {
     body = `<div class="idj">${it.days.map(d => `<button type="button" data-itd="${d.n}">第 ${d.n} 天</button>`).join('')}</div>` + it.days.map(d => {
-      const ok = (d.img || []).filter(g => PHOK_V[g.u] === 1), im = ok.length ? ok : fb ? [{ u: fb, src: 'dest' }] : [];
-      const gal = im.length ? `<button type="button" class="igal ${im.length === 1 ? 'one' : im.length === 2 ? 'two' : ''}" data-itg="${d.n}" aria-label="看第 ${d.n} 天的照片">${im.slice(0, 3).map((g, i) => `<span><img src="${esc(g.u)}" alt="" loading="lazy" decoding="async"><em>示意圖</em>${i === 2 && im.length > 3 ? `<b>+${im.length - 3}</b>` : ''}</span>`).join('')}</button>` : '';
+      const im = dayImgs(d, fb, t);
+      const gal = im.length ? `<button type="button" class="igal ${im.length === 1 ? 'one' : im.length === 2 ? 'two' : ''}" data-itg="${d.n}" aria-label="看第 ${d.n} 天的照片">${im.slice(0, 3).map((g, i) => `<span><img src="${esc(g.u)}" alt="${esc(g.name || '')}" loading="lazy" decoding="async"><em>${g.name ? esc(g.name) + '・' : ''}示意圖</em>${i === 2 && im.length > 3 ? `<b>+${im.length - 3}</b>` : ''}</span>`).join('')}</button>` : '';
       const wk = im.filter(g => g.src === 'wiki');
       const cred = wk.length ? `<div class="icred">照片：${wk.map(g => `<a href="${esc(g.page)}" target="_blank" rel="noopener">${esc(g.by || '維基共享資源')}</a>${g.lic ? `（${esc(g.lic)}）` : ''}`).join('、')}・維基共享資源</div>` : '';
       return `<article class="iday" id="itd${d.n}"><div class="idh"><div class="ibadge"><div><small>DAY</small><b>${d.n}</b></div></div><div class="iroute">${itStops(d.route).map(x => `<span>${esc(x)}</span>`).join('<i aria-hidden="true">›</i>') || '（路線見行程表）'}</div></div>
@@ -2370,8 +2407,9 @@ function itinHtml(t, it, tab) {
         <div class="imeal"><div><small>早餐</small>${itMeal(d.meals.b)}</div><div><small>午餐</small>${itMeal(d.meals.l)}</div><div><small>晚餐</small>${itMeal(d.meals.d)}</div></div>
         <div class="istay"><small>住宿</small>${esc(d.hotel || '—')}</div></article>`; }).join('');
   } else if (tab === 'flt') {
-    const f = it.flights;
-    body = `<div class="ibox"><h4>✈️ 航班資訊</h4><div style="overflow-x:auto"><table class="iflt"><thead><tr>${f.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${f.notes.map(n => `<p class="inote">${esc(n)}</p>`).join('')}<p class="inote">實際航班與時間以行前說明會資料為準。</p></div>`;
+    const f = it.flights, fl = f.rows.map(fltParse), hn = f.head.join(' ').trim(), hNote = /^[●※*]|保有|為準|變動/.test(hn) ? [hn.replace(/^[●※*]\s*/, '')] : [];
+    if (fl.length && fl.every(Boolean)) body = `<div class="ibox"><h4>✈️ 航班資訊</h4>${fl.map(x => `<div class="ifl"><div class="ifh">${x.dir ? `<b>${esc(x.dir)}</b>` : ''}${x.day ? `<span>第 ${x.day} 天</span>` : ''}${x.wk ? `<span>週 ${esc(x.wk.split('.').filter(Boolean).join('、'))} 出發</span>` : ''}<span class="al">${esc([x.al, x.no].filter(Boolean).join(' '))}</span></div><div class="ift"><div><b>${x.t0}</b><small>${esc(x.a)}</small></div><div class="mid"><i></i>${x.dur ? `<small>飛行 ${esc(x.dur)}</small>` : ''}</div><div><b>${x.t1}${x.plus ? `<sup>${x.plus}</sup>` : ''}</b><small>${esc(x.b)}</small></div></div></div>`).join('')}${[...hNote, ...f.notes].map(n => `<p class="inote">${esc(n)}</p>`).join('')}<p class="inote">實際航班與時間以行前說明會資料為準。</p></div>`;
+    else body = `<div class="ibox"><h4>✈️ 航班資訊</h4><div style="overflow-x:auto"><table class="iflt"><thead><tr>${f.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${f.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${f.notes.map(n => `<p class="inote">${esc(n)}</p>`).join('')}<p class="inote">實際航班與時間以行前說明會資料為準。</p></div>`;
   } else if (tab === 'fee') {
     body = (it.incl.length ? `<div class="ibox"><h4>✓ 團費包含</h4><ul>${it.incl.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '')
       + (it.excl.length ? `<div class="ibox"><h4>✗ 團費不含</h4><ul>${it.excl.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '')
@@ -2399,8 +2437,8 @@ document.addEventListener('click', e => {
   const mo = e.target.closest('.imore');
   if (mo) { const bx = mo.parentElement, open = mo.dataset.open !== '1'; bx.querySelectorAll('p').forEach(p => { p.classList.toggle('c', !open); if (p.classList.contains('rest')) p.hidden = !open; }); mo.dataset.open = open ? '1' : ''; mo.textContent = open ? '收起 ▴' : '全文 ▾'; return; }
   const g = e.target.closest('[data-itg]');
-  if (g && IT_CUR) { const d = IT_CUR.it.days.find(x => x.n === +g.dataset.itg); const fb = photoOf(IT_CUR.t); const ok = d ? (d.img || []).filter(x => PHOK_V[x.u] === 1) : [], im = ok.length ? ok : fb ? [{ u: fb }] : [];
-    $('#itLbS').innerHTML = im.map(x => `<figure><img src="${esc(x.u)}" alt=""><figcaption>${x.src === 'wiki' ? `照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by || '維基共享資源')}</a>${x.lic ? `（${esc(x.lic)}）` : ''}` : '示意圖'}</figcaption></figure>`).join('');
+  if (g && IT_CUR) { const d = IT_CUR.it.days.find(x => x.n === +g.dataset.itg); const fb = photoOf(IT_CUR.t); const im = d ? dayImgs(d, fb, IT_CUR.t) : [];
+    $('#itLbS').innerHTML = im.map(x => `<figure><img src="${esc(x.big || x.u)}" alt="${esc(x.name || '')}"><figcaption>${x.src === 'lib' ? `${x.name ? esc(x.name) + '・' : ''}示意圖（Unsplash）` : x.src === 'wiki' ? `照片：<a href="${esc(x.page)}" target="_blank" rel="noopener">${esc(x.by || '維基共享資源')}</a>${x.lic ? `（${esc(x.lic)}）` : ''}` : '示意圖'}</figcaption></figure>`).join('');
     $('#itLb').hidden = false; $('#itLbS').scrollLeft = 0; $('#itLbX').focus(); return; }
   if (e.target.id === 'itLbX') $('#itLb').hidden = true;
 });
