@@ -6,7 +6,7 @@ import sys, os, re, io, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from itin_core import pymupdf, clean, rows_of, parse_days, DAY, DAY_PRE, cnum
 
-V = 4   # 改了解析規則就加 1，全部重讀
+V = 6   # 改了解析規則就加 1，全部重讀
 
 def norm_digits(s):
     return re.sub('[０-９]', lambda c: chr(ord(c.group()) - 0xFEE0), s)
@@ -192,8 +192,10 @@ def allowed_countries(cat, text):
         if k in (cat or ''): s.update(v)
     if '長程' in (cat or '') or '歐' in (cat or ''): s.update(EUROPE); s.update(['Q30', 'Q16', 'Q408', 'Q664', 'Q79', 'Q878', 'Q1028', 'Q43', 'Q668'])
     if '東南亞' in (cat or ''): s.update(['Q869', 'Q881', 'Q833', 'Q334', 'Q252', 'Q928', 'Q424', 'Q819', 'Q836', 'Q921'])
-    for k, v in COUNTRY.items():   # 行程表裡常提到的國家也算
-        if text.count(k) >= 3: s.update(v)
+    if '長程' in (cat or '') or not s:   # 長程團（多國）才把行程表常提到的國家加進來；台灣、大陸不算（報名須知常寫「台灣」）
+        for k, v in COUNTRY.items():
+            if k not in ('台灣', '中國', '大陸', '香港', '澳門') and text.count(k) >= 3: s.update(v)
+    s.discard('Q865')
     return s
 
 UA = {'User-Agent': 'zhaodaole-itinerary/1.0 (+https://zhaodaole.com.tw/privacy.html)'}
@@ -231,44 +233,46 @@ class Wiki:
             p17 = {c['mainsnak']['datavalue']['value'].get('id') for c in cl.get('P17', []) if c.get('mainsnak', {}).get('datavalue')}
             if p17 & countries: out.append((qid, p18))
         return out
-    def photo(self, name, countries):
-        key = 'w2|' + name + '|' + ','.join(sorted(countries))
+    def photo(self, name, countries, hint=''):
+        key = 'w3|' + (hint or '') + '|' + name + '|' + ','.join(sorted(countries))
         if key in self.cache: return self.cache[key]
         res = None
+        if hint and hint not in name: res = self.wp(hint + ' ' + name, name, countries)   # 先加地名找（例：濟州 東門市場），避免找到別的城市的同名景點
         # ① 維基數據：繁體、簡體名稱都找
         ids = []
-        for q in dict.fromkeys([name, self.s2(name)]):
+        for q in (dict.fromkeys([name, self.s2(name)]) if not res else []):
             d = self.get('https://www.wikidata.org/w/api.php', {'action': 'wbsearchentities', 'search': q, 'language': 'zh', 'uselang': 'zh-tw', 'limit': 5, 'format': 'json', 'type': 'item'})
             ids += [x['id'] for x in (d or {}).get('search', []) if x['id'] not in ids]
-        if ids:
+        if ids and not res:
             for qid, p18 in self.qids_ok(ids[:8], countries):
                 if p18:
                     info = self.commons(p18[0])
                     if info: res = dict(info, q=qid); break
-        # ② 中文維基百科全文搜尋（會自動處理繁簡），取條目主圖；條目名要跟景點名對得上
-        if not res:
-            d = self.get('https://zh.wikipedia.org/w/api.php', {'action': 'query', 'list': 'search', 'srsearch': name, 'srlimit': 4, 'format': 'json'})
-            titles = [x['title'] for x in ((d or {}).get('query') or {}).get('search', [])]
-            ns = self.s2(name)
-            def near(t):
-                ts = self.s2(re.sub(r'\s*[（(].*$', '', t))
-                if len(ts) < 2: return False
-                if ts in ns or ns in ts: return True
-                common = sum(1 for c in set(ts) if c in ns)
-                return common >= max(2, int(0.7 * min(len(set(ts)), len(set(ns)))))
-            titles = [t for t in titles if near(t)]
-            if titles:
-                p = self.get('https://zh.wikipedia.org/w/api.php', {'action': 'query', 'titles': '|'.join(titles), 'prop': 'pageprops|pageimages', 'piprop': 'name', 'ppprop': 'wikibase_item', 'redirects': 1, 'format': 'json'})
-                pages = list((((p or {}).get('query') or {}).get('pages') or {}).values())
-                pages.sort(key=lambda g: titles.index(g.get('title')) if g.get('title') in titles else 9)
-                cand = [(g.get('pageprops', {}).get('wikibase_item'), g.get('pageimage')) for g in pages if g.get('pageimage') and g.get('pageprops', {}).get('wikibase_item')]
-                okq = {q for q, _ in self.qids_ok([q for q, _ in cand], countries)} if cand else set()
-                for q, img in cand:
-                    if q in okq:
-                        info = self.commons(img)   # 只用維基共享資源上的自由授權照片
-                        if info: res = dict(info, q=q); break
+        if not res: res = self.wp(name, name, countries)
         self.cache[key] = res
         return res
+    def wp(self, query, name, countries):
+        d = self.get('https://zh.wikipedia.org/w/api.php', {'action': 'query', 'list': 'search', 'srsearch': query, 'srlimit': 4, 'format': 'json'})
+        titles = [x['title'] for x in ((d or {}).get('query') or {}).get('search', [])]
+        ns = self.s2(name)
+        def near(t):
+            ts = self.s2(re.sub(r'\s*[（(].*$', '', t))
+            if len(ts) < 2: return False
+            if ts in ns or ns in ts: return True
+            common = sum(1 for c in set(ts) if c in ns)
+            return common >= max(2, int(0.7 * min(len(set(ts)), len(set(ns)))))
+        titles = [t for t in titles if near(t)]
+        if not titles: return None
+        p = self.get('https://zh.wikipedia.org/w/api.php', {'action': 'query', 'titles': '|'.join(titles), 'prop': 'pageprops|pageimages', 'piprop': 'name', 'ppprop': 'wikibase_item', 'redirects': 1, 'format': 'json'})
+        pages = list((((p or {}).get('query') or {}).get('pages') or {}).values())
+        pages.sort(key=lambda g: titles.index(g.get('title')) if g.get('title') in titles else 9)
+        cand = [(g.get('pageprops', {}).get('wikibase_item'), g.get('pageimage')) for g in pages if g.get('pageimage') and g.get('pageprops', {}).get('wikibase_item')]
+        okq = {q for q, _ in self.qids_ok([q for q, _ in cand], countries)} if cand else set()
+        for q, img in cand:
+            if q in okq:
+                info = self.commons(img)   # 只用維基共享資源上的自由授權照片
+                if info: return dict(info, q=q)
+        return None
     def commons(self, fname):
         d = self.get('https://commons.wikimedia.org/w/api.php', {'action': 'query', 'titles': 'File:' + fname, 'prop': 'imageinfo', 'iiprop': 'url|extmetadata', 'iiurlwidth': 960, 'format': 'json'})
         try:
@@ -298,12 +302,12 @@ def candidates(day):
         if 2 <= len(n) <= 14 and not SKIP_NAME.search(n) and n not in out: out.append(n)
     return out[:8]
 
-def fill_wiki(days, photos, wiki, countries, want=2):
+def fill_wiki(days, photos, wiki, countries, want=2, hint=''):
     for d in days:
         if photos.get(d['n']): continue
         got = []
         for n in candidates(d):
-            r = wiki.photo(n, countries)
+            r = wiki.photo(n, countries, hint)
             if r and r['u'] not in [g['u'] for g in got]: got.append(dict(r, name=n))
             if len(got) >= want: break
         if got: photos[d['n']] = got
@@ -320,7 +324,7 @@ def build_one(pdf_path, file_id, meta, out_root, wiki=None):
     probs = []
     want = meta.get('days')
     if not days: probs.append('抓不到每天的行程')
-    if want and days and len(days) != want: probs.append(f'天數 {len(days)}≠{want}')
+    if want and days and len(days) != want and not (len(days) == want - 1 and '機上' in days[-1].get('hotel', '')): probs.append(f'天數 {len(days)}≠{want}')   # 夜宿機上、隔天才到 → 行程表少寫一天是正常的
     nums = [d['n'] for d in days]
     if nums and nums != list(range(1, len(nums) + 1)): probs.append('天數不連續')
     for d in days:
@@ -334,7 +338,7 @@ def build_one(pdf_path, file_id, meta, out_root, wiki=None):
         if os.path.isdir(outdir):
             for f in os.listdir(outdir): os.remove(os.path.join(outdir, f))
         photos = pdf_photos(doc, rows, outdir, rel)
-        if wiki is not None: fill_wiki(days, photos, wiki, allowed_countries(meta.get('category', ''), text))
+        if wiki is not None: fill_wiki(days, photos, wiki, allowed_countries(meta.get('category', ''), text), hint=re.sub(r'[（(].*$', '', meta.get('dest', '') or '').strip())
     for d in days: d['img'] = photos.get(d['n'], [])
     return {'v': V, 'file': file_id, 'name': meta.get('name', ''), 'version': meta.get('version', ''), 'ok': ok, 'probs': probs[:6],
             'days': days if ok else [], 'flights': flights, 'incl': inc, 'excl': exc, 'single': single, 'optional': opt}

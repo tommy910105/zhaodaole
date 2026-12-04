@@ -49,8 +49,13 @@ def parse_days(doc, rows):
                 r['items'][r['items'].index(i)] = lab; r['items'].append(rest); r['items'].sort(key=lambda q: q[1])
                 r['left'].remove(i); r['right'].append(rest); r['right'].sort(key=lambda q: q[1])
                 r['lab'] = ('day', cnum(m.group(1)), lab); break
-            if t in ('食', '餐', '餐食'): r['lab'] = ('meal', 0, i); r['left'].remove(i); break
-            if t in ('宿', '住宿', '住'): r['lab'] = ('stay', 0, i); r['left'].remove(i); break
+            m2 = re.match(r'^(食|宿)\s+(\S.*)$', i[3].strip())   # 「宿 升等峴港五星 Alan Sea…」標籤和內容在同一段
+            if m2:
+                lab = [i[0], i[1], i[2], m2.group(1)]; rest = [i[0], LABX + 1, i[2], m2.group(2)]
+                r['items'][r['items'].index(i)] = lab; r['items'].append(rest); r['items'].sort(key=lambda q: q[1])
+                r['left'].remove(i); r['right'].append(rest); r['right'].sort(key=lambda q: q[1]); i = lab; t = m2.group(1)
+            if t in ('食', '餐', '餐食'): r['lab'] = ('meal', 0, i); r['left'].remove(i) if i in r['left'] else None; break
+            if t in ('宿', '住宿', '住'): r['lab'] = ('stay', 0, i); r['left'].remove(i) if i in r['left'] else None; break
     # 右欄連續的一串＝一格
     def cluster_around(k):
         r = rows[k]; ly = (r['lab'][2][0] + r['lab'][2][2]) / 2
