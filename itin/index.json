@@ -1,52 +1,52 @@
 {
 "1owhXaqTMftxN707fBmCNXuuAdS_KmBzZ": {
 "version": "2026-12-02 14:11",
-"v": 3,
+"v": 4,
 "ok": true,
 "why": "",
 "name": "「特惠」濟州五日.pdf",
-"photos": 1,
+"photos": 3,
 "days": 5
 },
 "1FkEVSp6bhCt-p4oD9JxdT-SVWTlCGt5c": {
 "version": "2026-12-02 14:06",
-"v": 3,
-"ok": false,
-"why": "第1天沒有住宿、第2天沒有住宿",
+"v": 4,
+"ok": true,
+"why": "",
 "name": "(高雄)「巨濟島」釜山五日.pdf",
-"photos": 0,
-"days": 0
+"photos": 4,
+"days": 5
 },
 "14VgW9aceRAYmKezsRwiCmrTnYE-ANpy_": {
 "version": "2026-12-02 11:59",
-"v": 3,
-"ok": false,
-"why": "第1天三餐不完整、第1天沒有住宿",
+"v": 4,
+"ok": true,
+"why": "",
 "name": "「巨濟島」釜山五日.pdf",
-"photos": 0,
-"days": 0
+"photos": 9,
+"days": 5
 },
 "14bUYRXibtdhq8Vr10Ue4vnn3-uTqLl4O": {
 "version": "2026-12-02 14:06",
-"v": 3,
+"v": 4,
 "ok": true,
 "why": "",
 "name": "(高雄)釜山「親子」五日.pdf",
-"photos": 4,
+"photos": 8,
 "days": 5
 },
 "1PQUKs6WCKSBV0L9SZgd_Oa_v4YrvBweQ": {
 "version": "2026-12-02 11:59",
-"v": 3,
-"ok": false,
-"why": "第1天沒有住宿、第2天沒有住宿",
+"v": 4,
+"ok": true,
+"why": "",
 "name": "「釜慶邱」釜山五日.pdf",
-"photos": 0,
-"days": 0
+"photos": 8,
+"days": 5
 },
 "1vc4fcTQkLBjllpk_Q80oJKxxn3T_AOeH": {
 "version": "2026-11-12 09:57",
-"v": 3,
+"v": 4,
 "ok": true,
 "why": "",
 "name": "舊-限1219. 1228(7G星悅)九州精彩五日.pdf",
@@ -55,7 +55,7 @@
 },
 "1JIsnb1BRj5EvEw-UqSVUFpZoXmCDjTrd": {
 "version": "2026-10-26 16:37",
-"v": 3,
+"v": 4,
 "ok": true,
 "why": "",
 "name": "2. 夜臥沙壩6日-越捷-台中出發.pdf",
@@ -64,25 +64,25 @@
 },
 "1WZEt18t_522OdGgR-oVwCez96LauU88b": {
 "version": "2026-09-09 15:44",
-"v": 3,
+"v": 4,
 "ok": true,
 "why": "",
 "name": "1. 精彩宿霧五日.pdf",
-"photos": 5,
+"photos": 6,
 "days": 5
 },
 "1EAHARMiFFWzeOoSZvpxou0GJSGfwskzE": {
 "version": "2026-10-27 08:33",
-"v": 3,
-"ok": false,
-"why": "天數 3≠5、天數不連續",
+"v": 4,
+"ok": true,
+"why": "",
 "name": "2. 豪華峇里島五日遊.pdf",
-"photos": 0,
-"days": 0
+"photos": 3,
+"days": 5
 },
 "1Mk4z0JlS90X07mOj-PGj1qK7yG0zx-iF": {
 "version": "2026-06-08 15:36",
-"v": 3,
+"v": 4,
 "ok": false,
 "why": "天數 3≠5、天數不連續",
 "name": "2. 歡樂帛琉五日遊-中華航空.pdf",
@@ -91,7 +91,7 @@
 },
 "1747CU9hC9Fz1_Qh4l2aqGTkbygxCkCDL": {
 "version": "2026-10-06 12:38",
-"v": 3,
+"v": 4,
 "ok": true,
 "why": "",
 "name": "(正航)北海道玩雪熱氣球雙溫泉八日.pdf",
@@ -100,11 +100,128 @@
 },
 "1SuWeM-qONqeQIfajqJh-3JbJnYNsImGm": {
 "version": "2026-12-02 12:02",
-"v": 3,
+"v": 4,
 "ok": true,
 "why": "",
 "name": "(ZE)首爾「滑雪」五日-AQUAFIELD高陽汗蒸幕.pdf",
-"photos": 2,
+"photos": 4,
+"days": 5
+},
+"1gh4_kzbLf0lWmzAoJY7gy_X7MhsK7Sg-": {
+"version": "2026-11-12 10:02",
+"v": 4,
+"ok": true,
+"why": "",
+"name": "(JX星宇熊本)九州精彩五日.pdf",
+"photos": 14,
+"days": 5
+},
+"1I0X0EKhlBXQzWIzbp_A7U9hJ4i5TEBtP": {
+"version": "2026-10-27 00:13",
+"v": 4,
+"ok": false,
+"why": "第3天沒有住宿、第4天沒有住宿",
+"name": "3. 精彩峴港無購物五日遊-星宇航空.pdf",
+"photos": 0,
+"days": 0
+},
+"12pWu3djxH4I5t2YoNe3BlrmeGDtkPUbq": {
+"version": "2026-12-01 17:07",
+"v": 4,
+"ok": false,
+"why": "天數 5≠6",
+"name": "(--) 2.泰精彩NS無購物6D4N.pdf",
+"photos": 0,
+"days": 0
+},
+"1d6RqwCWESQaIopXliNkcstYRaYgpeVJo": {
+"version": "2026-10-26 01:39",
+"v": 4,
+"ok": false,
+"why": "第3天沒有住宿、第4天沒有住宿",
+"name": "3. 精彩峴港無購物五日遊-台灣虎航.pdf",
+"photos": 0,
+"days": 0
+},
+"1pPO-yX9n86ubQP9Pq4QQRzf1Snpp2hni": {
+"version": "2026-11-18 16:09",
+"v": 4,
+"ok": true,
+"why": "",
+"name": "1. (--)精彩北越5日-星宇.pdf",
+"photos": 8,
+"days": 5
+},
+"1FalZFZZFAAeiZDWYYdaCw25Ivf7uu739": {
+"version": "2026-12-02 15:41",
+"v": 4,
+"ok": true,
+"why": "",
+"name": "1.(FD亞航VZ泰越捷)北海道超值六日.pdf",
+"photos": 17,
+"days": 6
+},
+"1VGh8hs9XkkaQo-_6nZDnmKD9nLHuD6Yc": {
+"version": "2026-09-30 14:45",
+"v": 4,
+"ok": true,
+"why": "",
+"name": "(AK亞航台北)京阪合掌村五日.pdf",
+"photos": 15,
+"days": 5
+},
+"1fXta6PmbpEWgd6pl5oBa5EaccI3lm3af": {
+"version": "2026-12-02 14:11",
+"v": 4,
+"ok": true,
+"why": "",
+"name": "「藍鼎」濟州五日.pdf",
+"photos": 3,
+"days": 5
+},
+"1FC0iGL5f4O6SN0sTGhZNoZpbXRoMrBla": {
+"version": "2026-10-26 01:40",
+"v": 4,
+"ok": false,
+"why": "天數 5≠6、第4天沒有住宿",
+"name": "8. 精彩峴港無購物六日遊-台灣虎航.pdf",
+"photos": 0,
+"days": 0
+},
+"1lQHOabG-p-95o5qgHeRf8rQdhIl5xxwM": {
+"version": "2026-10-28 17:25",
+"v": 4,
+"ok": true,
+"why": "",
+"name": "(AK亞航高雄)京阪合掌村五日.pdf",
+"photos": 15,
+"days": 5
+},
+"1TSVI4o5U9ne-95laRxiJ_G1LFYHikPGm": {
+"version": "2026-12-02 15:41",
+"v": 4,
+"ok": true,
+"why": "",
+"name": "3.(FD亞航VZ泰越捷)北海道玩雪六日.pdf",
+"photos": 20,
+"days": 6
+},
+"112dHZyC7vrusJP4rXetHYK7C-wbUlqkM": {
+"version": "2026-12-02 11:59",
+"v": 4,
+"ok": true,
+"why": "",
+"name": "「滑雪」釜山五日.pdf",
+"photos": 6,
+"days": 5
+},
+"1wI6xm1VbFhQnQpQy8PnDvPDt-BvGkxMw": {
+"version": "2026-12-02 13:37",
+"v": 4,
+"ok": true,
+"why": "",
+"name": "「釜慶邱」釜山五日.pdf",
+"photos": 5,
 "days": 5
 }
 }
