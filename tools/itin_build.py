@@ -2,11 +2,11 @@
 # 做什麼：讀公司行程表 PDF 裡的原文（不改寫），拆成每天的路線／景點介紹／三餐／住宿，
 #         另外抓航班、團費包含／不含、單房差、推薦自費；照片先用行程表裡的，沒有的那天用維基共享資源（標作者與授權）。
 # 輸出：itin/<PDF檔案ID>.json、itin/img/<PDF檔案ID>/*.webp、itin/index.json（版本，沒改版就不重讀）
-import sys, os, re, io, json, time
+import hashlib, sys, os, re, io, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from itin_core import pymupdf, clean, rows_of, parse_days, DAY, DAY_PRE, cnum
 
-V = 6   # 改了解析規則就加 1，全部重讀
+V = 7   # 改了解析規則就加 1，全部重讀
 
 def norm_digits(s):
     return re.sub('[０-９]', lambda c: chr(ord(c.group()) - 0xFEE0), s)
@@ -173,7 +173,7 @@ def pdf_photos(doc, rows, outdir, rel, maxper=4):
             if sum(1 for v in px if v > 235) / len(px) > 0.35: continue   # 價目表、字卡
             if sum(1 for v in px if v < 20) / len(px) > 0.6: continue
             im.thumbnail((960, 960)); os.makedirs(outdir, exist_ok=True)
-            fn = f'{dn}-{len(per.get(dn, [])) + 1}.webp'
+            fn = f'{dn}-' + hashlib.sha1(im.tobytes()).hexdigest()[:10] + '.webp'   # 檔名跟著圖片內容走：人工確認過的名單不會因為重跑而對錯圖
             im.save(os.path.join(outdir, fn), 'WEBP', quality=68, method=4)
             per.setdefault(dn, []).append({'u': f'{rel}/{fn}', 'src': 'pdf'})
     return per
@@ -302,12 +302,14 @@ def candidates(day):
         if 2 <= len(n) <= 14 and not SKIP_NAME.search(n) and n not in out: out.append(n)
     return out[:8]
 
+REJECT = {}
 def fill_wiki(days, photos, wiki, countries, want=2, hint=''):
     for d in days:
         if photos.get(d['n']): continue
         got = []
         for n in candidates(d):
             r = wiki.photo(n, countries, hint)
+            if r and REJECT.get(r['u']) == 0: continue   # 人工看過、判定放錯的圖不再用
             if r and r['u'] not in [g['u'] for g in got]: got.append(dict(r, name=n))
             if len(got) >= want: break
         if got: photos[d['n']] = got
@@ -350,6 +352,8 @@ def main():
     budget = time.time() + float(os.environ.get('MINUTES', '300')) * 60
     os.makedirs(out_root, exist_ok=True)
     idx_path = os.path.join(out_root, 'index.json')
+    try: REJECT.update(json.load(open(os.path.join(out_root, 'photo_ok.json'))))
+    except Exception: pass
     try: idx = json.load(open(idx_path))
     except Exception: idx = {}
     pub = requests.get(api, timeout=180).json()
