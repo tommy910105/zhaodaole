@@ -2383,11 +2383,12 @@ function planOf(t, it) {
   const cnt = new Map(); H.flat().forEach(g => cnt.set(g.u, [(cnt.get(g.u) || [0])[0] + 1, g]));
   const pack = [...cnt.values()].sort((a, b) => b[0] - a[0]).map(x => x[1]);
   pack.forEach(g => g.tag = '本團亮點');
-  (SIG_DP[t.dest] || []).forEach(k => { const e = byK.get(k); if (e && !pack.some(g => g.u === libImg(e).u)) pack.push(Object.assign(mk(e), { tag: (t.dest || '') + '風景' })); });
+  (SIG_DP[t.dest] || []).forEach(k => { const e = byK.get(k); if (e && !pack.some(g => g.u === libImg(e).u)) pack.push(Object.assign(mk(e), { tag: '其他行程景點' })); });
   days.forEach((d, i) => { const h = H[i]; if (!h.length) return;
     const fresh = h.filter(g => !used.has(g.u)), old = h.filter(g => used.has(g.u));
+    // 封面（第一張）一定用還沒出現過的：當天景點都出現過了，就拿一張沒用過的補位照當封面，當天景點排在後面
     let list = fresh.concat(old);
-    if (!fresh.length) { const ex = pack.find(g => !used.has(g.u)); if (ex) list = list.concat([Object.assign({}, ex, { pool: 1 })]); }
+    if (!fresh.length) { const ex = pack.find(g => !used.has(g.u)); if (ex) list = [Object.assign({}, ex, { pool: 1 })].concat(old); }
     list.forEach(g => used.add(g.u)); m.set(d.n, list.slice(0, 4)); });
   let k = 0;
   days.forEach((d, i) => { if (H[i].length) return; const ok = (d.img || []).filter(g => PHOK_V[g.u] === 1); if (ok.length) { m.set(d.n, ok); return; }
