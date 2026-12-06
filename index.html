@@ -2366,7 +2366,7 @@ const SIG_MK = ['◎', '★', '【', '《', '『', '「', '~', '～', '→'], SI
 function sightsOf(d, t) {
   const r = SIG && SIG_CAT[t && t.category]; if (!r) return [];
   const R = d.route || '', D = (d.desc || []).join(' '), hit = [];
-  for (const e of SIG_V) { if (e.r !== r) continue; let at = Infinity;
+  for (const e of SIG_V) { if (e.r !== r) continue; if (e.no && e.no.some(n => R.includes(n) || D.includes(n))) continue; let at = Infinity;
     for (const a of e.a) { const i = R.indexOf(a); if (i >= 0) { at = Math.min(at, i); continue; }
       for (const m of SIG_MK) { const j = D.indexOf(m + a); if (j >= 0) at = Math.min(at, 100000 + j); }
       for (const m of SIG_MK2) { const j = D.indexOf(a + m); if (j >= 0) at = Math.min(at, 100000 + j); } }
