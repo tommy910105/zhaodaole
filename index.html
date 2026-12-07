@@ -872,6 +872,12 @@ header :focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tnote b{flex:none;background:var(--red);color:#fff;border-radius:6px;padding:1px 8px;font-size:13px}
 .tnote a{color:light-dark(var(--red),#ff8aa8);font-weight:700}
 .t165{margin-top:8px;font-size:14px;color:var(--mute)}.t165 a{color:inherit}
+/* 12/7 首頁先選大區、地區頁先出小地區照片格子 */
+.regs .hh,.subg{margin-top:4px}
+body.idle #count,body.idle #list{display:none}
+.allbox{text-align:center;margin:18px 0 6px}.allbox .btn{min-width:240px;font-weight:800}
+.subg{margin:6px 0 14px}
+#regGrid button .dn{font-size:24px}
 </style>
 </head>
 <body>
@@ -901,6 +907,7 @@ header :focus-visible{outline:3px solid #fff;outline-offset:2px}
   <section class="panel" aria-label="搜尋">
     <div class="sync" id="sync"><span id="syncTxt">讀取中…</span></div>
     <div class="qbar" id="qbar"></div>
+    <div class="regs" id="regs" hidden><div class="hh"><b>想去哪一區？</b><button type="button" id="regAll">查看所有地區 ›</button></div><div class="hgrid dgrid" id="regGrid"></div></div>
     <div class="hot" id="hotWrap">
       <div class="hh"><b><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9h17M3.5 15h17M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>熱門地區</b><button type="button" id="allBtn">查看所有地區 ›</button></div>
       <div class="hgrid" id="hot"></div>
@@ -908,9 +915,11 @@ header :focus-visible{outline:3px solid #fff;outline-offset:2px}
     </div>
     <div class="act" id="act"></div>
   </section>
+  <div class="hgrid dgrid subg" id="subGrid" hidden></div>
   <div class="mbar" id="mbar" hidden><div class="chips" id="dchips"></div><div class="chips" id="mchips"></div></div>
   <section class="rec" id="rec" hidden aria-label="本週推薦"><div class="rech"><b>本週推薦</b><button class="sbtn" type="button" id="recMore">換一批</button></div><div class="recs" id="recs"></div></section>
   <section class="revs" id="revs" hidden aria-label="客人評價"><div class="rech"><b>客人回來怎麼說</b><a class="gsc" href="https://www.google.com/maps/place/%E6%89%BE%E5%88%B0%E4%BA%86%E6%97%85%E8%A1%8C%E7%A4%BE%E8%82%A1%E4%BB%BD%E6%9C%89%E9%99%90%E5%85%AC%E5%8F%B8/data=!4m2!3m1!1s0x0:0x1079f3841b2ea52f" target="_blank" rel="noopener" data-ev="reviews">Google <b>4.9</b> ★<small>近 2 萬則評論 ›</small></a></div><div class="rvs" id="rvs"></div><p class="rvn">節錄自找到了旅行社 Google 商家頁的評論，姓名已部分遮蔽。</p></section>
+  <div class="allbox" id="allBox" hidden><button type="button" class="btn" id="allGo"></button></div>
   <div class="meta" id="count"></div>
   <div id="list" aria-live="polite"></div>
 </main>
@@ -932,7 +941,7 @@ header :focus-visible{outline:3px solid #fff;outline-offset:2px}
     <div class="tcard"><i>03</i><h3>錢只進公司帳戶</h3>
       <div class="cards" aria-hidden="true"><span>VISA</span><span>Mastercard</span><span>JCB</span><span>銀聯</span></div>
       <p>信用卡（VISA、Mastercard、JCB、銀聯）或 ATM 轉帳</p>
-      <p>中信、台新、永豐、台北富邦信用卡可分 3 期或 6 期，0 利率</p></div>
+      <p>台新、玉山、永豐信用卡可分 3 期或 6 期，0 利率</p></div>
   </div>
   <p class="tnote"><b>提醒</b><span>這個網站不收任何款項，專員確認團位後才會跟您說明怎麼付款。要您匯到「個人帳戶」的，一定是詐騙，請先打給我們查證（<a href="tel:0965018909">0965018909</a>）。<a href="/privacy.html">消費者權益保護與隱私權政策 ›</a></span></p>
   <p class="t165">接到可疑電話，撥 <a href="tel:165">165</a> 反詐騙專線查證</p>
@@ -1867,6 +1876,11 @@ const HOT = [['韓國', t => t.category === '韓國'], ['日本', t => t.categor
   ['泰國', t => /曼谷|清邁|泰國|普吉/.test(t.dest)], ['芬蘭', t => /芬蘭/.test(t.dest)], ['羅浮敦', t => /羅浮敦|羅弗敦/.test(t.dest + t.tourType + t.title)],
   ['巴爾幹', t => /巴爾幹/.test(t.dest + t.title)], ['瑞士', t => /瑞士/.test(t.dest + t.title)], ['奧捷', t => /奧捷|奧地利・捷克|捷克/.test(t.dest + t.title)],
   ['北海道', t => /北海道/.test(t.dest)], ['土耳其', t => /土耳其/.test(t.dest + t.title)], ['希臘', t => /希臘/.test(t.dest)]];   // 順序照吳頡霖指定；12/1 大陸不能打廣告，張家界、哈爾濱換北海道、土耳其
+// 12/7 吳頡霖：首頁先選大區（歐洲、韓國、日本、東南亞），點進去再選東京、北海道這種小地區；照片都從已確認過的景點圖庫挑
+const SUB_PH = {"東京":"photo-1542090518-6c4131442225","九州":"photo-1748877640742-d014ad2719a0","大阪":"photo-1596240748549-6ec0f32d4c95","沖繩":"photo-1611210040662-dcd41b879c8f","名古屋":"photo-1560865612-70efb2c7fd57","山陰山陽":"photo-1504109586057-7a2ae83d1338","四國":"photo-1532188978303-4bfaccc429d2","仙台":"photo-1770251425557-9bcbb105baa2","九州＋釜山":"photo-1748877640742-d014ad2719a0","首爾":"photo-1638964663550-e2123ac8900b","釜山":"photo-1672671187899-a10f547341f1","濟州":"photo-1579282276647-5ba2566d5914","峴港":"photo-1741138327956-dfa75763b50d","河內":"photo-1643029891412-92f9a81a8c16","清邁":"photo-1725107227991-9e3195edf9b1","清邁全覽":"photo-1725107227991-9e3195edf9b1","吉隆坡":"photo-1472017053394-b29fded587cd","曼谷":"photo-1613672803979-a6edfc5a179b","清＋曼":"photo-1613672803979-a6edfc5a179b","富國島":"photo-1732243395944-cb3ff9311091","汶萊":"photo-1705583855040-3c25b4a9eab9","新加坡":"photo-1525625293386-3f8f99389edd","沙巴":"photo-1663168074436-c6fc315bfd61","越南":"photo-1563354860-799d15199ac3","中越秘境":"photo-1563354860-799d15199ac3","宿霧":"photo-1751814202997-02e2992ca152","胡志明":"photo-1586004551686-d9c4fab26471","峇里島":"photo-1553902000-e036b7d05af5","檳城":"photo-1574674826492-cbcd09c5db3c","雪梨":"photo-1624138784614-87fd1b6528f8","克羅埃西亞":"photo-1654690678364-f353444cd302","布魯塞爾":"photo-1548092304-e0205cb0031b","歐洲河輪":"photo-1607247094164-32da5dce4faf","北歐・波羅的海":"photo-1724235425392-fe352694d4c8","西班牙・葡萄牙":"photo-1650964827770-421afa7960ac","紐西蘭":"photo-1672455354276-22f6628b0c78","北歐":"photo-1664825381616-5cb8397fd9b1","埃及":"photo-1600520611035-84157ad4084d","波蘭・波羅的海":"photo-1606992894456-799462dacd65","美加東":"photo-1533094602577-198d3beab8ea","肯亞":"photo-1519659528534-7fd733a832a0","義大利":"photo-1609858170613-7ba6b01a57d8","西歐":"photo-1431274172761-fca41d930114","英國":"photo-1681407979872-0a4cbde28391","祕魯":"photo-1587595431973-160d0d94add1","北義":"photo-1636382667057-0752bc8492a6","美西":"photo-1615551043360-33de8b5f410c","南法":"photo-1643914729809-4aa59fdc4c17","奧地利・義大利":"photo-1597086831879-756db15e81d3","冰島":"photo-1638292596909-5174a9f6ec11","德瑞":"photo-1467269204594-9661b134dd2b","冰島・英國":"photo-1564309288025-c391d89444eb","小東歐":"photo-1564511287568-54483b52a35e"};
+const destPh = d => SUB_PH[d] || DEST_PH[d] || (d === '奧地利・捷克' ? DEST_PH['奧捷'] : '');
+const REGS = [['長程・歐美紐澳', '歐洲・長程', '瑞士'], ['韓國', '韓國', '韓國'], ['日本', '日本', '日本'], ['東南亞', '東南亞', '越南']];   // 第三欄＝DEST_PH 的照片
+let homeAll = false;   // 首頁按了「看全部行程」
 const hotFn = n => (HOT.find(h => h[0] === n) || [])[1];
 // 連假：照行政院人事行政總處公告的 116 年（2027）辦公日曆表；行程有玩到連假 2 天以上就算
 const HOLS = [['cny', '🧧 春節出發', '春節連假', '2027-02-04', '2027-02-10'], ['ny', '元旦連假', '元旦連假', '2027-01-01', '2027-01-03'], ['228', '228 連假', '228 連假', '2027-02-27', '2027-03-01'],
@@ -1881,7 +1895,7 @@ const noShop = t => isEuro(t) || /無購物/.test([t.title, t.tourType, t.featur
 const INCL = ['來回機票', '行程表上的行程', '托運行李', '250 萬旅行業責任險', '20 萬意外醫療險', '免小費'];
 const INCL_TXT = '機票、行程、托運行李、250萬責任險＋20萬醫療險、免小費';
 // 付款優惠（吳頡霖 12/1）：四家銀行信用卡 3、6 期 0 利率；玉山 Unicard 瑞士（德瑞不算）、芬蘭、巴爾幹 17／18 天每人現折 1,000
-const PAY_TXT = '中信、台新、永豐、台北富邦信用卡可分 3 期或 6 期，0 利率';
+const PAY_TXT = '台新、玉山、永豐信用卡可分 3 期或 6 期，0 利率';   // 12/7 吳頡霖更新銀行
 const ESUN_ON = false;   // 12/4 吳頡霖：玉山 Unicard 優惠全部拿掉（文字、卡片標籤、行程頁）；要恢復改成 true
 const esun = t => { if (!ESUN_ON || !/長程/.test(t.category || '')) return false; const s = (t.dest || '') + (t.title || '');
   return (/瑞士/.test(s) && !/德國|德瑞/.test(s)) || /芬蘭/.test(s) || (/巴爾幹/.test(s) && (t.days === 17 || t.days === 18)); };
@@ -2182,6 +2196,13 @@ function setup() {
   $('#hot').className = 'hgrid dgrid';
   $('#hot').innerHTML = hs.slice(0, lim).map(([n, c, g]) => { const u = cover(n); return `<button type="button" data-h="${esc(n)}" aria-pressed="${hot === n}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="dn">${esc(n)}<small>${g} 個行程</small></span></button>`; }).join('');
   $('#hotMore').hidden = hs.length <= 4 || !!hot; $('#hotMore').textContent = hotOpen ? '收起' : `看更多地區（還有 ${hs.length - 4} 個）`;
+  // 大區格子（首頁沒有篩選時才出現）；熱門地區格子改由大區取代
+  const homeIdle = view() === 'home' && !hol && dep === '全部' && mon === '全部' && theme === '全部' && !$('#q').value.trim() && !($('#fPrice').value || $('#fStat').value || $('#dFrom').value || $('#dTo').value) && !PK;
+  const rg = REGS.map(([c, l, ph]) => { const r = T.filter(t => (t.category || '') === c); return [c, l, ph, new Set(r.map(groupKey)).size]; }).filter(x => x[3] > 0);
+  $('#regs').hidden = !homeIdle || !rg.length; if (homeIdle && rg.length) $('#hotWrap').hidden = true;
+  $('#regGrid').innerHTML = rg.map(([c, l, ph, g]) => `<button type="button" data-reg="${esc(c)}"><img src="${esc(phUrl(DEST_PH[ph], 640))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="dn">${esc(l)}<small>${g} 個行程</small></span></button>`).join('');
+  const idleList = homeIdle && !homeAll && !picking; document.body.classList.toggle('idle', idleList);
+  $('#allBox').hidden = !idleList; if (idleList) $('#allGo').textContent = `看全部 ${new Set(T.map(groupKey)).size} 個行程`;
   // 快速按鈕：沒有團的按鈕不顯示
   const fut = T.filter(t => t.bookable);
   $('#quick').innerHTML = QUICK.filter(([k, , f]) => qOn(k) || fut.some(f || (t => themeOf(t).includes(k.slice(2))))).map(([k, l]) => `<button type="button" class="qk" data-q="${esc(k)}" aria-pressed="${qOn(k)}">${esc(l.replace(/^[\p{Extended_Pictographic}\u2713\uFE0F\u200D\s]+/u, ''))}</button>`).join('') + '<button type="button" class="qk qmore" id="qMore">更多條件 ›</button>';
@@ -2226,7 +2247,10 @@ function setup() {
   else if (v === 'recent') ah.innerHTML = `<h1>最近看過</h1><p>最近點開過的行程${listOf('recent').length ? '　<button type="button" class="aclr" id="seenClr">清除紀錄</button>' : ''}</p>${a2can() ? '<button type="button" class="a2card" data-a2="1"><b>📲 把網站放到手機桌面</b><span>下次一點就打開，不用再找網址</span></button>' : ''}`;
   ah.hidden = v === 'home';
   $('#mbar').hidden = v !== 'area';
-  if (v === 'area') { chipList($('#mchips'), 'm', mItems, mon); $('#dchips').hidden = dItems.length < 3; if (dItems.length >= 3) chipList($('#dchips'), 'd', dItems, dest); }
+  const subOn = v === 'area' && dest === '全部' && dItems.length >= 4;   // 選了日本 → 先出東京、北海道…的照片格子
+  $('#subGrid').hidden = !subOn;
+  if (subOn) { const hbD = T.filter(t => pass(t, 'dest')); $('#subGrid').innerHTML = dItems.slice(1).map(([d]) => { const r = hbD.filter(t => t.dest === d), u = destPh(d); return `<button type="button" data-sub="${esc(d)}">${u ? `<img src="${esc(phUrl(u, 480))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="dn">${esc(d)}<small>${new Set(r.map(groupKey)).size} 個行程</small></span></button>`; }).join(''); }
+  if (v === 'area') { chipList($('#mchips'), 'm', mItems, mon); $('#dchips').hidden = subOn || dItems.length < 3; if (!subOn && dItems.length >= 3) chipList($('#dchips'), 'd', dItems, dest); }
   renderRec();
   render();
   favUI();
@@ -2844,6 +2868,10 @@ chipEv('#dchips', 'd', v => { dest = v; if (v !== '全部') ev('filter', null, '
 chipEv('#themes', 't', v => { theme = v; if (v !== '全部') ev('theme', null, v); });
 const clearAll = () => { cat = dest = dep = mon = theme = '全部'; hot = null; hol = ''; $('#q').value = ''; $('#fStat').value = ''; $('#fPrice').value = ''; $('#dFrom').value = ''; $('#dTo').value = ''; setup(); };
 $('#clear').addEventListener('click', clearAll);
+$('#regGrid').addEventListener('click', e => { const b = e.target.closest('[data-reg]'); if (!b) return; ev('region', null, b.dataset.reg); cat = b.dataset.reg; dest = '全部'; hot = null; mon = '全部'; page = 'home'; setup(); });
+$('#regAll').addEventListener('click', () => $('#fBtn').click());
+$('#subGrid').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; ev('filter', null, '目的地:' + b.dataset.sub); dest = b.dataset.sub; setup(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+$('#allGo').addEventListener('click', () => { homeAll = true; setup(); const c = $('#count'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }); });
 $('#hotMore').addEventListener('click', () => { hotOpen = !hotOpen; setup(); });
 $('#quick').addEventListener('click', e => { if (e.target.closest('#qMore')) { $('#fBtn').click(); return; } const b = e.target.closest('[data-q]'); if (!b) return; const k = b.dataset.q, ty = k.slice(0, 1), v = k.slice(2), on = qOn(k);
   if (ty === 's') $('#fStat').value = on ? '' : v; else if (ty === 'p') $('#fPrice').value = on ? '' : v; else if (ty === 'd') dep = on ? '全部' : v; else if (ty === 'h') hol = on ? '' : v; else theme = on ? '全部' : v;
@@ -2877,6 +2905,7 @@ $('#qGo').addEventListener('click', () => { clearTimeout(qT); $('#q').blur(); se
 $('#qx').addEventListener('click', () => { $('#q').value = ''; qxUI(); setup(); $('#q').focus(); });
 // 點左上角 logo／店名：全部清空回首頁（吳頡霖 12/1：客人搜完不知道要刪字，會卡住）
 function resetHome() {
+  homeAll = false;
   if ($('#vw').classList.contains('open')) closeViewer(true);
   cat = dest = dep = mon = theme = '全部'; hot = null; hol = ''; page = 'home';
   $('#q').value = ''; $('#fStat').value = ''; $('#fPrice').value = ''; $('#dFrom').value = ''; $('#dTo').value = ''; $('#fSort').value = 'date'; qxUI();
