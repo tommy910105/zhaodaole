@@ -2693,7 +2693,9 @@ function pickText() {
     const L = [`✈ ${f.title}${f.depart ? `｜${depTxt(f.depart)}出發` : ''}`];
     // 12/3 吳頡霖：改回每團各自一條連結、介紹精簡（航空＋天數併一行、不放 PDF 檔名）
     ps.forEach(([p, a]) => L.push(`【團費：${num(p)}】${off(a[0])}`, `出發日：${a.map(md).join('、')}`));
-    L.push(`${f.airline}｜${days || '?'}天`);
+    // 12/7 吳頡霖：國航、東航這類大陸航空寫出來，LINE 社群會把訊息自動刪掉 → 大陸航空只寫天數
+    const cnAir = /中國|國際航空|東方航空|南方航空|海南航空|廈門航空|四川航空|深圳航空|山東航空|上海航空|吉祥航空|春秋航空|大陸/.test(f.airline || '') || /^(CA|MU|CZ|HU|MF|3U|ZH|SC|FM|HO|9C)$/.test(f.airlineCode || '');
+    L.push(cnAir || !f.airline ? `${days || '?'}天` : `${f.airline}｜${days || '?'}天`);
     if (esun(f)) L.push('玉山 Unicard 刷卡現折 1,000（不和促銷、VIP 優惠併用）');
     L.push('行程表、即時名額：', tourUrl(f));
     return L.join('\n');
