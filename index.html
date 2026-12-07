@@ -2249,7 +2249,8 @@ function setup() {
   $('#mbar').hidden = v !== 'area';
   const subOn = v === 'area' && dest === '全部' && dItems.length >= 4;   // 選了日本 → 先出東京、北海道…的照片格子
   $('#subGrid').hidden = !subOn;
-  if (subOn) { const hbD = T.filter(t => pass(t, 'dest')); $('#subGrid').innerHTML = dItems.slice(1).map(([d]) => { const r = hbD.filter(t => t.dest === d), u = destPh(d); return `<button type="button" data-sub="${esc(d)}">${u ? `<img src="${esc(phUrl(u, 480))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="dn">${esc(d)}<small>${new Set(r.map(groupKey)).size} 個行程</small></span></button>`; }).join(''); }
+  if (subOn) { const hbD = T.filter(t => pass(t, 'dest')); const pri = ['芬蘭', '巴爾幹', '瑞士', '奧地利・捷克', '土耳其', '希臘'], pr = d => { const i = pri.indexOf(d); return i < 0 ? 99 : i; };   // 歐洲主打的排前面（照熱門地區順序）
+    $('#subGrid').innerHTML = dItems.slice(1).sort((x, y) => pr(x[0]) - pr(y[0])).map(([d]) => { const r = hbD.filter(t => t.dest === d), u = destPh(d); return `<button type="button" data-sub="${esc(d)}">${u ? `<img src="${esc(phUrl(u, 480))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="dn">${esc(d)}<small>${new Set(r.map(groupKey)).size} 個行程</small></span></button>`; }).join(''); }
   if (v === 'area') { chipList($('#mchips'), 'm', mItems, mon); $('#dchips').hidden = subOn || dItems.length < 3; if (!subOn && dItems.length >= 3) chipList($('#dchips'), 'd', dItems, dest); }
   renderRec();
   render();
