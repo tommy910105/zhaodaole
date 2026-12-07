@@ -1354,7 +1354,14 @@ var TourCore = (function () {
       var open = g.filter(function (t) { return !t.closedBlock; }), shut = g.filter(function (t) { return t.closedBlock; });
       if (open.length <= 1 && shut.length === 1 && open.length === 1) {
         shut[0].id = k + '#結團';   // 以上方（開放區）那筆為主
-      } else g.forEach(function (t) { t.flags.push('資料衝突：團號重複出現 ' + g.length + ' 次'); });
+      } else {
+        // 12/7 吳頡霖：同一個團號寫在不同行程底下（例：BUD7MU0310A1 同時在「小東歐」和「克斯」）＝兩團都是真的 → 都上架，第二筆起團號後面加「#行程名」
+        var secs = g.map(function (t) { return String(t.tourType || t.dest || '').replace(/\s/g, '') + '｜' + String(t.dest || '').replace(/\s/g, ''); });
+        var lines = g.map(function (t) { return t.line; });
+        var distinct = secs.every(function (x, i) { return x && secs.indexOf(x) === i; }) && lines.every(function (x, i) { return lines.indexOf(x) === i; });   // 要在動態的不同列（同一列讀出兩團 → 還是當衝突）
+        if (distinct) g.slice(1).forEach(function (t, i) { t.id = k + '#' + (String(t.tourType || t.dest || '').replace(/\s/g, '') || (i + 2)); });
+        else g.forEach(function (t) { t.flags.push('資料衝突：團號重複出現 ' + g.length + ' 次'); });
+      }
     });
     if (unparsed.length) warnings.push('有 ' + unparsed.length + ' 列格式無法解析，已列在後台（未上架）');
     return { fileName: file, fileDate: fileDate, receivedAt: opt.receivedAt || null, tours: tours, warnings: warnings, unparsed: unparsed };
