@@ -2072,6 +2072,7 @@ const a2can = () => { try { return A2.can; } catch (e) { return false; } };
 const isCN = t => /中國|大陸/.test(t.category || '');
 function dropCN() { if (!PUB || PUB._noCN) return; PUB.tours = (PUB.tours || []).filter(t => !isCN(t)); PUB.categories = (PUB.categories || []).filter(c => !/中國|大陸/.test(c)); PUB._noCN = 1; }
 function setup() {
+  if (window.__qIme) return;   // 注音還在選字：任何重畫（資料更新、關鍵字載入）都先等，選完字 compositionend 會再搜尋（吳頡霖 12/7：iPhone 打字只剩ㄅㄆㄇ）
   dropCN();
   qxUI();
   const T = PUB.tours;
@@ -2795,16 +2796,17 @@ $('#fsGo').addEventListener('click', () => { closeFs(); $('#count').scrollIntoVi
 $('#list').addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (m) { showAll[m.dataset.more] = true; render(true); return; } const b = e.target.closest('[data-id]'); if (!b) return; if (picking && b.classList.contains('d')) { togglePick(b.dataset.id); return; } openViewer(b.dataset.id); });
 let qT = null, qE = null, qComposing = false;
 // 注音／拼音還在選字時不要搜尋，不然 iPhone 的選字列會被打斷（打不出中文）
-$('#q').addEventListener('compositionstart', () => { qComposing = true; clearTimeout(qT); });
+$('#q').addEventListener('compositionstart', () => { qComposing = true; window.__qIme = true; clearTimeout(qT); });
 // 業務模式也能在「加到主畫面」的 App 裡開：在搜尋框輸入 #me（關掉輸入 #me-off）。主畫面 App 跟瀏覽器的記憶是分開的
 function meCode() { const v = $('#q').value.normalize('NFKC').replace(/\s+/g, '').toLowerCase(); if (v !== '#me' && v !== '#me-off') return false;   // 中文鍵盤打出的全形＃也算
   const on = v === '#me'; store.set('zdl-me', on ? 1 : 0); IS_ME = on; document.documentElement.classList.toggle('me', on); if (!on && picking) setPicking(false); const mf = document.querySelector('link[rel=manifest]'); if (mf) mf.href = '/manifest' + (on ? '-me' : '') + '.webmanifest';
   $('#q').value = ''; $('#q').blur(); qxUI(); setup(); showToast(on ? '已開啟業務模式（多選傳給客人）' : '已關閉業務模式'); return true; }
-$('#q').addEventListener('compositionend', () => { qComposing = false; clearTimeout(qT); qT = setTimeout(setup, 200); });
+$('#q').addEventListener('compositionend', () => { qComposing = false; window.__qIme = false; qxUI(); clearTimeout(qT); qT = setTimeout(setup, 200); });
+$('#q').addEventListener('blur', () => { if (window.__qIme) { qComposing = false; window.__qIme = false; qxUI(); setup(); } });   // 保險：選字中途關鍵盤也要解鎖
 $('#q').addEventListener('focus', ensureKw);
 // 搜尋框有字時顯示「✕ 清除」，客人不用自己一個字一個字刪
 function qxUI() { const b = document.getElementById('qx'); if (b) b.hidden = !$('#q').value; }
-$('#q').addEventListener('input', qxUI);
+$('#q').addEventListener('input', e => { if (e.isComposing || qComposing) return; qxUI(); });   // 選字中不要讓「✕ 清除」跑出來：搜尋框突然變窄，iPhone 會把注音直接打斷
 $('#qx').addEventListener('click', () => { $('#q').value = ''; qxUI(); setup(); $('#q').focus(); });
 // 點左上角 logo／店名：全部清空回首頁（吳頡霖 12/1：客人搜完不知道要刪字，會卡住）
 function resetHome() {
