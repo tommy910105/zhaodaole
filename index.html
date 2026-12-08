@@ -949,7 +949,7 @@ header .hero .meln{padding:7px 14px;font-size:14px}
     <div class="tcard"><i>03</i><h3>錢只進公司帳戶</h3>
       <div class="cards" aria-hidden="true"><span>VISA</span><span>Mastercard</span><span>JCB</span><span>銀聯</span></div>
       <p>信用卡（VISA、Mastercard、JCB、銀聯）或 ATM 轉帳</p>
-      <p>台新、玉山、永豐信用卡可分 3 期或 6 期，0 利率</p></div>
+      <p>台新、玉山、永豐、中信信用卡可分 3 期或 6 期，0 利率</p></div>
   </div>
   <p class="tnote"><b>提醒</b><span>這個網站不收任何款項，專員確認團位後才會跟您說明怎麼付款。要您匯到「個人帳戶」的，一定是詐騙，請先打給我們查證（<a href="tel:0965018909">0965018909</a>）。<a href="/privacy.html">消費者權益保護與隱私權政策 ›</a></span></p>
   <p class="t165">接到可疑電話，撥 <a href="tel:165">165</a> 反詐騙專線查證</p>
@@ -1910,7 +1910,7 @@ const noShop = t => isEuro(t) || /無購物/.test([t.title, t.tourType, t.featur
 const INCL = ['來回機票', '行程表上的行程', '托運行李', '250 萬旅行業責任險', '20 萬意外醫療險', '免小費'];
 const INCL_TXT = '機票、行程、托運行李、250萬責任險＋20萬醫療險、免小費';
 // 付款優惠（吳頡霖 12/1）：四家銀行信用卡 3、6 期 0 利率；玉山 Unicard 瑞士（德瑞不算）、芬蘭、巴爾幹 17／18 天每人現折 1,000
-const PAY_TXT = '台新、玉山、永豐信用卡可分 3 期或 6 期，0 利率';   // 12/7 吳頡霖更新銀行
+const PAY_TXT = '台新、玉山、永豐、中信信用卡可分 3 期或 6 期，0 利率';   // 12/8 吳頡霖：共四家（台新、玉山、永豐、中信）
 const ESUN_ON = false;   // 12/4 吳頡霖：玉山 Unicard 優惠全部拿掉（文字、卡片標籤、行程頁）；要恢復改成 true
 const esun = t => { if (!ESUN_ON || !/長程/.test(t.category || '')) return false; const s = (t.dest || '') + (t.title || '');
   return (/瑞士/.test(s) && !/德國|德瑞/.test(s)) || /芬蘭/.test(s) || (/巴爾幹/.test(s) && (t.days === 17 || t.days === 18)); };
