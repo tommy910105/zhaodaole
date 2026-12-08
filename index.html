@@ -2166,8 +2166,19 @@ const a2can = () => { try { return A2.can; } catch (e) { return false; } };
 // 政府規定不能打大陸旅遊廣告（吳頡霖 12/1）：大陸團整個不顯示，分類也拿掉
 const isCN = t => /中國|大陸/.test(t.category || '');
 function dropCN() { if (!PUB || PUB._noCN) return; PUB.tours = (PUB.tours || []).filter(t => !isCN(t)); PUB.categories = (PUB.categories || []).filter(c => !/中國|大陸/.test(c)); PUB._noCN = 1; }
+// 12/8：搜尋框裡還有注音符號（ㄅㄆㄇ、聲調）＝還在選字。iPhone 主畫面 App 有時不送 composition 事件，所以直接看字
+const imeOn = () => { try { return !!localStorage.getItem('zdl-imedbg'); } catch (e) { return false; } };
+const IMEL = [];
+function imeLog(m) {
+  if (!imeOn()) { const b = document.getElementById('imeDbg'); if (b) b.remove(); return; }
+  const d = new Date(); IMEL.push(String(d.getSeconds()).padStart(2, '0') + '.' + String(d.getMilliseconds()).padStart(3, '0').slice(0, 1) + ' ' + m); while (IMEL.length > 14) IMEL.shift();
+  let b = document.getElementById('imeDbg'); if (!b) { b = document.createElement('pre'); b.id = 'imeDbg'; b.style.cssText = 'position:fixed;left:4px;top:4px;z-index:99999;max-width:70vw;margin:0;padding:6px 8px;font:11px/1.35 monospace;background:rgba(0,0,0,.78);color:#7f7;border-radius:6px;pointer-events:none;white-space:pre-wrap'; document.body.appendChild(b); }
+  b.textContent = IMEL.join('\n');
+}
+const zhuyin = s => /[\u3100-\u312F\u31A0-\u31BF\u02CA\u02C7\u02CB\u02D9]/.test(s || '');
 function setup() {
-  if (window.__qIme) return;   // 注音還在選字：任何重畫（資料更新、關鍵字載入）都先等，選完字 compositionend 會再搜尋（吳頡霖 12/7：iPhone 打字只剩ㄅㄆㄇ）
+  if (window.__qIme || zhuyin(($('#q') || {}).value)) { imeLog('setup 跳過（選字中）'); return; }
+  imeLog('setup');   // 注音還在選字：任何重畫（資料更新、關鍵字載入）都先等，選完字 compositionend 會再搜尋（吳頡霖 12/7：iPhone 打字只剩ㄅㄆㄇ）
   dropCN();
   qxUI();
   const T = PUB.tours;
@@ -2666,7 +2677,7 @@ const tourUrl = t => location.origin + location.pathname + '#t=' + encodeURIComp
 const pickUrl = ts => location.origin + location.pathname + '#p=' + ts.map(t => encodeURIComponent(t.id)).join(',');
 const clearPK = () => { if (!PK) return; PK = null; const b = $('#pkBan'); if (b) b.remove(); };
 document.addEventListener('click', e => { if (e.target.id === 'pkAll') { clearPK(); setup(); return; } if (PK && e.target.closest('.chip,.qk,.hgrid button,.fbtn,[data-tab]')) clearPK(); }, true);
-$('#q') && $('#q').addEventListener('input', clearPK);
+$('#q') && $('#q').addEventListener('input', e => { if (e.isComposing || zhuyin(e.target.value)) return; clearPK(); });
 // 收藏清單傳給家人：每個行程一段，最近可報名的日期＋最低團費＋連結（吳頡霖 12/1）
 function favText() {
   const gs = new Map(); filtered().forEach(t => { const k = groupKey(t); if (!gs.has(k)) gs.set(k, []); gs.get(k).push(t); });
@@ -2909,6 +2920,16 @@ $('#fsGo').addEventListener('click', () => { closeFs(); $('#count').scrollIntoVi
 $('#list').addEventListener('click', e => { const m = e.target.closest('[data-more]'); if (m) { showAll[m.dataset.more] = true; render(true); return; } const b = e.target.closest('[data-id]'); if (!b) return; if (picking && b.classList.contains('d')) { togglePick(b.dataset.id); return; } openViewer(b.dataset.id); });
 let qT = null, qE = null, qComposing = false;
 // 注音／拼音還在選字時不要搜尋，不然 iPhone 的選字列會被打斷（打不出中文）
+// 12/8 除錯：搜尋框打 imedebug 會在左上角顯示輸入法事件（再打一次關掉），給吳頡霖截圖用
+(() => {
+  const q = $('#q'); if (!q) return;
+  q.addEventListener('compositionstart', () => imeLog('組字開始'));
+  q.addEventListener('compositionupdate', e => imeLog('組字中 ' + (e.data || '')));
+  q.addEventListener('compositionend', e => imeLog('組字結束 ' + (e.data || '')));
+  q.addEventListener('input', e => { imeLog('input ' + (e.isComposing ? '(組字)' : '') + ' ' + (e.inputType || '') + ' 「' + q.value + '」'); if (q.value.trim().toLowerCase() === 'imedebug') { try { localStorage.setItem('zdl-imedbg', localStorage.getItem('zdl-imedbg') ? '' : '1'); } catch (x) {} q.value = ''; imeLog('除錯 ' + (imeOn() ? '開' : '關')); } });
+  q.addEventListener('focus', () => imeLog('focus')); q.addEventListener('blur', () => imeLog('blur'));
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => imeLog('畫面高 ' + Math.round(visualViewport.height)));
+})();
 $('#q').addEventListener('compositionstart', () => { qComposing = true; window.__qIme = true; clearTimeout(qT); });
 // 業務模式也能在「加到主畫面」的 App 裡開：在搜尋框輸入 #me（關掉輸入 #me-off）。主畫面 App 跟瀏覽器的記憶是分開的
 function meCode() { const v = $('#q').value.normalize('NFKC').replace(/\s+/g, '').toLowerCase(); if (v !== '#me' && v !== '#me-off') return false;   // 中文鍵盤打出的全形＃也算
@@ -2918,8 +2939,8 @@ $('#q').addEventListener('compositionend', () => { qComposing = false; window.__
 $('#q').addEventListener('blur', () => { if (window.__qIme) { qComposing = false; window.__qIme = false; qxUI(); setup(); } });   // 保險：選字中途關鍵盤也要解鎖
 $('#q').addEventListener('focus', ensureKw);
 // 搜尋框有字時顯示「✕ 清除」，客人不用自己一個字一個字刪
-function qxUI() { const b = document.getElementById('qx'); if (b) b.hidden = !$('#q').value; }
-$('#q').addEventListener('input', e => { if (e.isComposing || qComposing) return; qxUI(); });   // 選字中不要讓「✕ 清除」跑出來：搜尋框突然變窄，iPhone 會把注音直接打斷
+function qxUI() { const b = document.getElementById('qx'); const v = $('#q').value; if (b) b.hidden = !v || zhuyin(v); }
+$('#q').addEventListener('input', e => { if (e.isComposing || qComposing || zhuyin(e.target.value)) return; qxUI(); });   // 選字中不要讓「✕ 清除」跑出來：搜尋框突然變窄，iPhone 會把注音直接打斷
 $('#qGo').addEventListener('click', () => { clearTimeout(qT); $('#q').blur(); setup(); const c = $('#count'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }); });
 $('#qx').addEventListener('click', () => { $('#q').value = ''; qxUI(); setup(); $('#q').focus(); });
 // 點左上角 logo／店名：全部清空回首頁（吳頡霖 12/1：客人搜完不知道要刪字，會卡住）
@@ -2932,7 +2953,7 @@ function resetHome() {
 }
 $('#brandHome').addEventListener('click', e => { if (e.target.closest('a')) return; ev('logoHome'); resetHome(); });
 $('#brandHome').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resetHome(); } });
-$('#q').addEventListener('input', e => { if (e.isComposing || qComposing) return; if (meCode()) return; ensureKw(); clearTimeout(qT); qT = setTimeout(setup, 200); clearTimeout(qE); qE = setTimeout(() => { const v = $('#q').value.trim(); if (v) ev('search', null, v); }, 1500); });
+$('#q').addEventListener('input', e => { if (e.isComposing || qComposing || zhuyin(e.target.value)) return; if (meCode()) return; ensureKw(); clearTimeout(qT); qT = setTimeout(setup, 200); clearTimeout(qE); qE = setTimeout(() => { const v = $('#q').value.trim(); if (v) ev('search', null, v); }, 1500); });
 ['#fStat', '#fPrice'].forEach(s => $(s).addEventListener('change', setup));
 // 出發日區間：像訂房網站，選了最早出發日，第二格就從那天開始選（吳頡霖 12/1）
 const addDays = (v, n) => { const d = new Date(v + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
