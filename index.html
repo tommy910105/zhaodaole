@@ -886,6 +886,8 @@ header .hero .mest small{color:var(--mute);font-size:12.5px;order:-1}
 header .hero .mest b{color:var(--ink);font-size:17px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .metel{font-size:14px;font-weight:700;color:light-dark(var(--red),#ff8aa8);text-decoration:none;pointer-events:auto}
 header .hero .meln{padding:7px 14px;font-size:14px}
+/* 12/9 舊連結：已截止、已出發的團上方提示 */
+.hidnote{background:light-dark(#fff4d6,#3a2e12);color:light-dark(#6b4a00,#ffd98a);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px;line-height:1.55;font-weight:700}
 </style>
 </head>
 <body>
@@ -1767,6 +1769,38 @@ var TourCore = (function () {
   }
 
   /* 給客人網頁的公開資料（不含成本、利潤、旅客姓名） */
+  function pubItem_(t, st, cat) {
+    return { id: t.id, bookable: st.bookable, waitlist: !!st.waitlist, category: cat, feature: t.feature || null, dest: displayDest(t, cat), tourType: t.tourType, title: (t.pdf && t.pdf.status === 'ok' && productName(t.pdf.name)) || (t.dest + (t.tourType && !t.variant ? '｜' + t.tourType : '') + (t.feature ? '・' + t.feature : '')),
+        airline: t.airline, airlineCode: t.airlineCode, depart: t.depart, date: t.date, days: t.days, price: t.price, seats: t.seats,
+        // 成團 = 已報名（● 前、已付訂）人數 ≥ 成團人數；卡位不算（吳頡霖確認）。動態上的「出團」字樣只留在後台
+        paid: t.paid, hold: t.hold, timeTag: t.timeTag, departed: t.paid >= (t.minGroup || 15), minGroup: t.minGroup || 15, promos: t.promos.concat(t.labels.filter(function (l) { return l !== '促銷'; })).filter(function (p) { return !/已開|整團|開票|訂金|機位/.test(p); }),
+        listPrice: t.listPrice && t.price && t.listPrice > t.price ? t.listPrice : null, deposit: t.deposit || null, sale: !!t.sale, vipOff: t.vipOff || null, vipPts: t.vipPts || null,
+        pdf: t.pdf && t.pdf.status === 'ok' ? { name: t.pdf.name, url: t.pdf.url || null, fileId: t.pdf.fileId || null, version: t.pdf.version || null } : null,
+        note: t.flags.filter(function (f) { return /^(天數|團型)待確認/.test(f); }).map(function (f) { return f.split('：')[0]; }).join('；') };
+  }
+  // 12/9 吳頡霖：客人手上的連結要一直看得到（額滿、結團、已出發、大陸團都一樣），但網站清單不列出來
+  //   → toHidden() 另外輸出這些團（hid＝原因），網站只有打開連結時才去抓；大陸團只有業務模式會列出來
+  function addDays_(d, n) { var x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
+  function hidReason_(t, st, cat, today) {
+    if (cat === '國旅' || cat === '郵輪') return null;
+    if (st.show) return cat === '中國大陸' ? 'cn' : null;
+    if (!t.date || addDays_(t.date, (t.days || 10) + 14) < today) return null;   // 回國兩週後就不用再看了
+    if (/^結團/.test(st.why)) return 'closed';
+    if (st.why === '已出發') return 'departed';
+    if (/^公司資料暫缺/.test(st.why)) return 'gone';
+    return null;   // 自組團、迷你、只賣機票、資料衝突、日期／價格待確認 → 一律不給看
+  }
+  function toHidden(state, today) {
+    var list = [];
+    Object.keys(state.tours).forEach(function (id) {
+      var t = state.tours[id], st = publicStatus(t, today);
+      var cat = /郵輪/.test(t.section || '') ? '郵輪' : (t.category || categoryOf(t.sourceFile));
+      var why = hidReason_(t, st, cat, today); if (!why) return;
+      var it = pubItem_(t, st, cat); it.hid = why; if (cat === '中國大陸') it.cn = true; list.push(it);
+    });
+    list.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.price - b.price; });
+    return { builtFor: today, tours: list };
+  }
   function toPublic(state, today) {
     var list = [];
     Object.keys(state.tours).forEach(function (id) {
@@ -1774,13 +1808,7 @@ var TourCore = (function () {
       if (!st.show) return;
       var cat = /郵輪/.test(t.section || '') ? '郵輪' : (t.category || categoryOf(t.sourceFile));
       if (HIDDEN_CATEGORIES.indexOf(cat) >= 0) return;
-      list.push({ id: t.id, bookable: st.bookable, waitlist: !!st.waitlist, category: cat, feature: t.feature || null, dest: displayDest(t, cat), tourType: t.tourType, title: (t.pdf && t.pdf.status === 'ok' && productName(t.pdf.name)) || (t.dest + (t.tourType && !t.variant ? '｜' + t.tourType : '') + (t.feature ? '・' + t.feature : '')),
-        airline: t.airline, airlineCode: t.airlineCode, depart: t.depart, date: t.date, days: t.days, price: t.price, seats: t.seats,
-        // 成團 = 已報名（● 前、已付訂）人數 ≥ 成團人數；卡位不算（吳頡霖確認）。動態上的「出團」字樣只留在後台
-        paid: t.paid, hold: t.hold, timeTag: t.timeTag, departed: t.paid >= (t.minGroup || 15), minGroup: t.minGroup || 15, promos: t.promos.concat(t.labels.filter(function (l) { return l !== '促銷'; })).filter(function (p) { return !/已開|整團|開票|訂金|機位/.test(p); }),
-        listPrice: t.listPrice && t.price && t.listPrice > t.price ? t.listPrice : null, deposit: t.deposit || null, sale: !!t.sale, vipOff: t.vipOff || null, vipPts: t.vipPts || null,
-        pdf: t.pdf && t.pdf.status === 'ok' ? { name: t.pdf.name, url: t.pdf.url || null, fileId: t.pdf.fileId || null, version: t.pdf.version || null } : null,
-        note: t.flags.filter(function (f) { return /^(天數|團型)待確認/.test(f); }).map(function (f) { return f.split('：')[0]; }).join('；') });
+      list.push(pubItem_(t, st, cat));
     });
     list.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : a.price - b.price; });
     var sources = Object.keys(state.sources || {}).map(function (k) { var x = state.sources[k]; return { name: k, receivedAt: x.receivedAt || x.syncedAt, fileDate: x.fileDate }; });
@@ -1790,7 +1818,7 @@ var TourCore = (function () {
 
   return { AIRLINES: AIRLINES, REGION_RULES: REGION_RULES, parseDynamic: parseDynamic, parsePax: parsePax,
     publicStatus: publicStatus, resolvePdf: resolvePdf, merge: merge, failSync: failSync,
-    applyPdfs: applyPdfs, toPublic: toPublic, productName: productName, autoMatchPdf: autoMatchPdf, categoryOf: categoryOf, FEATURE_MARKERS: FEATURE_MARKERS, PRODUCT_KEYWORDS: PRODUCT_KEYWORDS, emptyState: emptyState };
+    applyPdfs: applyPdfs, toPublic: toPublic, toHidden: toHidden, productName: productName, autoMatchPdf: autoMatchPdf, categoryOf: categoryOf, FEATURE_MARKERS: FEATURE_MARKERS, PRODUCT_KEYWORDS: PRODUCT_KEYWORDS, emptyState: emptyState };
 })();
 if (typeof module !== 'undefined') module.exports = TourCore;
 </script>
@@ -1849,7 +1877,7 @@ const PAX = Object.assign({ a: 2, c: 0 }, store.get('zdl-pax') || {});
 const paxTxt = () => `，人數：大人 ${PAX.a} 位${PAX.c ? `、小孩 ${PAX.c} 位` : ''}`;
 function paxUI() {
   ['a', 'c'].forEach(k => { const el = document.getElementById('px' + k); if (el) el.textContent = PAX[k]; });
-  const t = vwId && PUB && PUB.tours.find(x => x.id === vwId), sm = document.getElementById('pxSum');
+  const t = vwId && tById(vwId), sm = document.getElementById('pxSum');
   if (sm && t) sm.textContent = `大人 ${PAX.a} 位團費合計 ${money(t.price * PAX.a)}` + (PAX.c ? '，小孩團費依年齡另外報價' : '');
   document.querySelectorAll('a.lnk[data-msg]').forEach(a => { a.href = lineMsg(a.dataset.msg + paxTxt() + (a.dataset.form ? BK_FORM : '')); });
 }
@@ -1885,6 +1913,13 @@ document.querySelectorAll('.metel').forEach(a => { a.href = 'tel:' + CONFIG.PHON
 
 let hotOpen = false;
 let page = 'home', lastView = 'home';   // home 首頁｜area 地區頁（選了地區自動進入）｜fav 收藏｜recent 看過的
+// 12/9：網站清單不列、但連結要看得到的團（額滿結團、已出發、大陸團）放在 PUB.hid；用團號找團一律走 tById
+const tById = id => PUB && (PUB.tours.find(x => x.id === id) || (PUB.hid || []).find(x => x.id === id));
+const HID_NOTE = { closed: '這團已截止報名。以下是報名時的行程資料，已報名的貴賓可以放心參考。', departed: '這團已經出發了。以下是這團的行程資料。', gone: '公司已更新這團的資料，最新狀況請直接問專員。' };
+async function fetchHid(ids) {
+  if (!CONFIG.API_URL || !ids.length) return [];
+  try { const j = await fetch(CONFIG.API_URL + '?id=' + encodeURIComponent(ids.join(','))).then(r => r.json()); const got = (j.tours || []).filter(t => !tById(t.id)); PUB.hid = (PUB.hid || []).concat(got); return got; } catch (e) { return []; }
+}
 let PUB = null, cat = '全部', dest = '全部', dep = '全部', mon = '全部', theme = '全部', hot = null, hol = '', demoState = null;
 // 熱門地區（照公司 App 的樣子：國家／熱門目的地／主題混在一起，點了就直接篩）
 const HOT = [['韓國', t => t.category === '韓國'], ['日本', t => t.category === '日本'], ['越南', t => /河內|峴港|胡志明|富國|越南|中越|沙壩/.test(t.dest)],
@@ -1953,8 +1988,8 @@ function toggleFav(t) {
 function addSeen(t) { const L = listOf('recent').filter(it => !itMatch(it, t)); store.set('zdl-seen', [itemOf(t)].concat(L).slice(0, 30)); }
 function favUI() {
   const n = listOf('fav').length; $('#favN').hidden = !n; $('#favN').textContent = n > 99 ? '99+' : n;
-  document.querySelectorAll('[data-fav]').forEach(b => { const t = PUB && PUB.tours.find(x => x.id === b.dataset.fav); const on = !!t && isFav(t); b.setAttribute('aria-pressed', on); b.textContent = on ? '♥' : '♡'; b.setAttribute('aria-label', on ? '取消收藏' : '收藏這個行程'); });
-  if (vwId && PUB) { const t = PUB.tours.find(x => x.id === vwId); const on = !!t && isFav(t); $('#vwFav').setAttribute('aria-pressed', on); $('#vwFav').textContent = on ? '♥ 已收藏' : '♡ 收藏'; }
+  document.querySelectorAll('[data-fav]').forEach(b => { const t = tById(b.dataset.fav); const on = !!t && isFav(t); b.setAttribute('aria-pressed', on); b.textContent = on ? '♥' : '♡'; b.setAttribute('aria-label', on ? '取消收藏' : '收藏這個行程'); });
+  if (vwId && PUB) { const t = tById(vwId); const on = !!t && isFav(t); $('#vwFav').setAttribute('aria-pressed', on); $('#vwFav').textContent = on ? '♥ 已收藏' : '♡ 收藏'; }
 }
 const view = () => page !== 'home' ? page : (hot || cat !== '全部' || dest !== '全部') ? 'area' : 'home';
 const themeOf = t => { const s = [t.title, t.tourType, t.feature, (t.promos || []).join(' ')].join(' '); const r = THEMES.filter(([, re]) => re.test(s)).map(([n]) => n); if (isEuro(t) && !r.includes('無購物')) r.push('無購物'); if (saveOf(t)) r.unshift('特價中'); return r; };
@@ -1992,7 +2027,7 @@ async function load(refresh) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json();
     if (!j || !Array.isArray(j.tours) || !j.lastSuccessAt) throw new Error('資料格式不正確');
-    PUB = j; store.set('zdl-last', j); setup(); showSync(false); setTimeout(loadItIdx, 600);
+    PUB = j; store.set('zdl-last', j); setup(); showSync(false); setTimeout(loadItIdx, 600); meCN();
   } catch (e) {
     PUB = PUB || store.get('zdl-last');      // 失敗時保留上次成功資料
     if (PUB) setup(); else $('#list').innerHTML = '<div class="empty">暫時讀不到行程資料，請稍後再試，或直接用 LINE 詢問。</div>';
@@ -2165,6 +2200,20 @@ const countBy = (rows, f) => { const c = {}; rows.forEach(t => [].concat(f(t)).f
 const a2can = () => { try { return A2.can; } catch (e) { return false; } };
 // 政府規定不能打大陸旅遊廣告（吳頡霖 12/1）：大陸團整個不顯示，分類也拿掉
 const isCN = t => /中國|大陸/.test(t.category || '');
+// 12/9 吳頡霖：大陸團只有業務模式（#me）列出來；客人只能從頡霖給的連結看到
+let meCNBusy = false;
+function meCN() {
+  if (!IS_ME || !PUB || PUB._meCN || meCNBusy || !CONFIG.API_URL) return; meCNBusy = true;
+  const P0 = PUB;
+  fetch(CONFIG.API_URL + '?hid=1').then(r => r.json()).then(j => {
+    if (PUB !== P0 || PUB._meCN) return;
+    const cn = (j.tours || []).filter(t => t.cn && t.hid === 'cn' && !PUB.tours.some(x => x.id === t.id)).map(t => Object.assign({}, t, { hid: null }));
+    if (!cn.length) return;
+    PUB.tours = PUB.tours.concat(cn).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.price - b.price);
+    if (!PUB.categories.includes('中國大陸')) PUB.categories = PUB.categories.concat('中國大陸');
+    PUB._meCN = 1; setup();
+  }).catch(() => {}).finally(() => { meCNBusy = false; });
+}
 function dropCN() { if (!PUB || PUB._noCN) return; PUB.tours = (PUB.tours || []).filter(t => !isCN(t)); PUB.categories = (PUB.categories || []).filter(c => !/中國|大陸/.test(c)); PUB._noCN = 1; }
 // 12/8：搜尋框裡還有注音符號（ㄅㄆㄇ、聲調）＝還在選字。iPhone 主畫面 App 有時不送 composition 事件，所以直接看字
 const imeOn = () => { try { return !!localStorage.getItem('zdl-imedbg'); } catch (e) { return false; } };
@@ -2317,7 +2366,7 @@ function setupDests() { setup(); }
 let pvDone = false;
 const _setup = setup; setup = function () { _setup(); openDeep(); if (!pvDone && PUB) { pvDone = true; ev('open', null, (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true ? '桌面圖示 ' : '') + (location.hash.startsWith('#t=') ? '分享連結' : '') + (document.referrer ? ' 從 ' + document.referrer.replace(/^https?:\/\//, '').split('/')[0] : '')); } };
 function filtered() {
-  if (PK) return PUB.tours.filter(t => t.date >= todayStr && PK.has(groupKey(t)));
+  if (PK) return PUB.tours.filter(t => t.date >= todayStr && PK.has(groupKey(t))).concat((PUB.hid || []).filter(t => PKH.has(t.id)));
   if (page === 'fav' || page === 'recent') { const L = listOf(page); return PUB.tours.filter(t => t.date >= todayStr && L.some(it => itMatch(it, t))); }
   return PUB.tours.filter(t => pass(t));
 }
@@ -2590,13 +2639,13 @@ document.addEventListener('click', e => {
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#itLb').hidden) { $('#itLb').hidden = true; e.stopPropagation(); } }, true);
 function openViewer(id, keepPdf) {
-  const t = PUB.tours.find(x => x.id === id); if (!t) return;
+  const t = tById(id); if (!t) return;
   if (vwId !== id) { ev('tour', t); addSeen(t); }
   vwId = id;
   const d = ymd(t.date), s = seatTxt(t);
   const msg = `你好，我想${t.bookable && !t.waitlist ? '報名' : '排候補'}【${t.title}】${d.y}/${d.m}/${d.d}（${d.w}）出發，團號 ${t.id}，團費 ${money(t.price)}`;
   const need = Math.max(0, (t.minGroup || 15) - (t.paid || 0));
-  const sib = PUB.tours.filter(x => groupKey(x) === groupKey(t) && (!$('#fSeat').checked || x.bookable || x.id === t.id)).sort((a, b) => a.date < b.date ? -1 : 1);
+  const sib = PUB.tours.filter(x => groupKey(x) === groupKey(t) && (!$('#fSeat').checked || x.bookable || x.id === t.id)).concat(t.hid && !PUB.tours.includes(t) ? [t] : []).sort((a, b) => a.date < b.date ? -1 : 1);
   // 左邊：PDF
   const src = pdfEmbed(t.pdf);
   if (!keepPdf) {
@@ -2625,7 +2674,7 @@ function openViewer(id, keepPdf) {
   const vsum = `<div class="vsum"><span class="vst">${esc(t.dest)}・${t.days ? t.days + ' 天' : '天數待確認'}・${esc(depTxt(t.depart))}出發</span><b class="vtt">${esc(t.title)}</b>
     ${saveOf(t) ? `<span class="ol">${esc(offerLabel(t))}</span>` : ''}<div class="vpr"><b>${money(t.price)}<small>／人</small></b><span>${d.m}/${d.d}（週${d.w}）出發</span></div>${saveOf(t) ? `<span class="oo">${offerLine(t)}</span>` : ''}${(() => { const tp = tipOf(t); return `<span class="ntl">✓ 免小費${tp && tp.total ? `・這團約省 NT$${kNum(tp.total)}` : ''}</span>`; })()}
     <div class="vsl"><span class="${statusOf(t)[0]}">${esc(statusOf(t)[1])}</span>${t.bookable && !t.waitlist ? `<span>還有 ${t.seats} 位</span>` : ''}${sib.length > 1 ? `<button type="button" class="vjump" data-jump="vwSib">其他 ${sib.length - 1} 個出發日 ↓</button>` : ''}</div></div>`;
-  $('#vwInfo').innerHTML = vsum + `<div class="tags">${t.promos && t.promos.length ? t.promos.map(p => `<span class="hot">${esc(p)}</span>`).join('') : ''}<span>${esc(t.dest)}</span>${t.days ? `<span>${t.days} 天</span>` : ''}<span>${esc(t.airline)}</span>${t.feature ? `<span>${esc(t.feature)}</span>` : ''}${shiftTxt(t) ? `<span>${shiftTxt(t)}</span>` : ''}</div>
+  $('#vwInfo').innerHTML = (HID_NOTE[t.hid] ? `<div class="hidnote">${HID_NOTE[t.hid]}</div>` : '') + vsum + `<div class="tags">${t.promos && t.promos.length ? t.promos.map(p => `<span class="hot">${esc(p)}</span>`).join('') : ''}<span>${esc(t.dest)}</span>${t.days ? `<span>${t.days} 天</span>` : ''}<span>${esc(t.airline)}</span>${t.feature ? `<span>${esc(t.feature)}</span>` : ''}${shiftTxt(t) ? `<span>${shiftTxt(t)}</span>` : ''}</div>
     <h3 id="vwT">${esc(t.title)}</h3>${t.pdf && t.pdf.url ? `<a class="pdfalt" href="${esc(t.pdf.url)}" target="_blank" rel="noopener">行程表沒顯示？點這裡在新視窗打開</a>` : ''}
     <div class="pbox" id="vwPbox">${saveOf(t) ? `<span class="ol">${esc(offerLabel(t))}</span>` : ''}<small>團費（${d.m}/${d.d} 出發）</small><div><span class="cur">TWD</span><b>${money(t.price).replace('NT$', '')}</b><small>／人</small></div>
       ${saveOf(t) ? `<span class="oo">${offerLine(t)}</span>` : ''}
@@ -2675,7 +2724,8 @@ function closeViewer(fromPop) {
 // 每團自己的網址：網址後面加 #t=團號，點開直接看那一團
 const tourUrl = t => location.origin + location.pathname + '#t=' + encodeURIComponent(t.id);
 const pickUrl = ts => location.origin + location.pathname + '#p=' + ts.map(t => encodeURIComponent(t.id)).join(',');
-const clearPK = () => { if (!PK) return; PK = null; const b = $('#pkBan'); if (b) b.remove(); };
+let PKH = new Set();
+const clearPK = () => { if (!PK) return; PK = null; PKH = new Set(); const b = $('#pkBan'); if (b) b.remove(); };
 document.addEventListener('click', e => { if (e.target.id === 'pkAll') { clearPK(); setup(); return; } if (PK && e.target.closest('.chip,.qk,.hgrid button,.fbtn,[data-tab]')) clearPK(); }, true);
 $('#q') && $('#q').addEventListener('input', e => { if (e.isComposing || zhuyin(e.target.value)) return; clearPK(); });
 // 收藏清單傳給家人：每個行程一段，最近可報名的日期＋最低團費＋連結（吳頡霖 12/1）
@@ -2702,7 +2752,7 @@ function pickUI() {
 }
 function pickText() {
   const num = n => Number(n).toLocaleString('en-US'), md = t => t.date.slice(5, 7) + '/' + t.date.slice(8, 10) + (t.departed ? '（已成團）' : '');
-  const ts = [...pick].map(id => PUB.tours.find(x => x.id === id)).filter(Boolean).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+  const ts = [...pick].map(id => tById(id)).filter(Boolean).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   const gm = new Map(); ts.forEach(t => { const k = groupKey(t); if (!gm.has(k)) gm.set(k, []); gm.get(k).push(t); });
   return [...gm.values()].map(g => {
     const f = g[0], pm = new Map(); g.forEach(t => { if (!pm.has(t.price)) pm.set(t.price, []); pm.get(t.price).push(t); });
@@ -2850,12 +2900,14 @@ document.addEventListener('click', async e => { if (e.target.id !== 'shareSearch
   try { if (navigator.share && isMobile) { await navigator.share({ text: txt }); return; } await navigator.clipboard.writeText(txt); e.target.textContent = '已複製 ✓'; } catch (err) { prompt('複製這段文字：', txt); } });
 let deepDone = false;
 function openDeep() {
-  if (deepDone || !PUB) return;
+  if (deepDone || !PUB || openDeep._pending) return;
   dropCN();
   if (loadHash()) { if ($("#q").value.trim()) ensureKw(); deepDone = true; setup(); return; }
   deepDone = true;
   const mp = location.hash.match(/^#p=([^&]+)/);
-  if (mp) { const ts = decodeURIComponent(mp[1]).split(',').map(id => PUB.tours.find(x => x.id === id)).filter(Boolean);
+  if (mp) { const ids = decodeURIComponent(mp[1]).split(','), miss = ids.filter(id => !tById(id));
+    if (miss.length && !openDeep._tried) { openDeep._tried = 1; openDeep._pending = 1; deepDone = false; fetchHid(miss).then(() => { openDeep._pending = 0; openDeep(); }); return; }
+    const ts = ids.map(tById).filter(Boolean); PKH = new Set(ts.filter(t => t.hid).map(t => t.id));
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     if (ts.length) { PK = new Set(ts.map(groupKey)); setup();
       $('#count').insertAdjacentHTML('beforebegin', `<div class="pkb" id="pkBan"><b>為您挑選的 ${PK.size} 個行程</b><span>點出發日就能看行程表、團費和還剩幾位</span><button type="button" class="btn" id="pkAll">看全部行程</button></div>`);
@@ -2863,7 +2915,8 @@ function openDeep() {
     else $('#count').insertAdjacentHTML('beforebegin', '<div class="empty" style="margin-top:14px">這幾團已經額滿或出發了，看看下面其他日期，或直接用 LINE 問我們。</div>');
     return; }
   const m = location.hash.match(/^#t=([^&]+)/); if (!m) return;
-  const id = decodeURIComponent(m[1]), t = PUB.tours.find(x => x.id === id);
+  const id = decodeURIComponent(m[1]); let t = tById(id);
+  if (!t && !openDeep._tried) { openDeep._tried = 1; openDeep._pending = 1; deepDone = false; fetchHid([id]).then(() => { openDeep._pending = 0; openDeep(); }); return; }
   if (t) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} openViewer(id); }
   else $('#count').insertAdjacentHTML('beforebegin', '<div class="empty" style="margin-top:14px">這一團已經額滿或出發了，看看下面其他日期，或直接用 LINE 問我們。</div>');
 }
@@ -2933,7 +2986,7 @@ let qT = null, qE = null, qComposing = false;
 $('#q').addEventListener('compositionstart', () => { qComposing = true; window.__qIme = true; clearTimeout(qT); });
 // 業務模式也能在「加到主畫面」的 App 裡開：在搜尋框輸入 #me（關掉輸入 #me-off）。主畫面 App 跟瀏覽器的記憶是分開的
 function meCode() { const v = $('#q').value.normalize('NFKC').replace(/\s+/g, '').toLowerCase(); if (v !== '#me' && v !== '#me-off') return false;   // 中文鍵盤打出的全形＃也算
-  const on = v === '#me'; store.set('zdl-me', on ? 1 : 0); IS_ME = on; document.documentElement.classList.toggle('me', on); if (!on && picking) setPicking(false); const mf = document.querySelector('link[rel=manifest]'); if (mf) mf.href = '/manifest' + (on ? '-me' : '') + '.webmanifest';
+  const on = v === '#me'; store.set('zdl-me', on ? 1 : 0); IS_ME = on; if (on) setTimeout(meCN, 0); document.documentElement.classList.toggle('me', on); if (!on && picking) setPicking(false); const mf = document.querySelector('link[rel=manifest]'); if (mf) mf.href = '/manifest' + (on ? '-me' : '') + '.webmanifest';
   $('#q').value = ''; $('#q').blur(); qxUI(); setup(); showToast(on ? '已開啟業務模式（多選傳給客人）' : '已關閉業務模式'); return true; }
 $('#q').addEventListener('compositionend', () => { qComposing = false; window.__qIme = false; qxUI(); clearTimeout(qT); qT = setTimeout(setup, 200); });
 $('#q').addEventListener('blur', () => { if (window.__qIme) { qComposing = false; window.__qIme = false; qxUI(); setup(); } });   // 保險：選字中途關鍵盤也要解鎖
@@ -2965,9 +3018,9 @@ $('#dTo').addEventListener('change', () => { mon = '全部'; const f = $('#dFrom
 dMins();
 $('#qbar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; openFs(); const el = document.getElementById(b.dataset.go) || $('.' + b.dataset.go); if (el) setTimeout(() => el.scrollIntoView({ block: 'center' }), 50); });
 $('#recMore').addEventListener('click', () => renderRec(true));
-document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || '', t = vwId ? PUB.tours.find(x => x.id === vwId) : null;
+document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || '', t = vwId ? tById(vwId) : null;
   if (/line\.me\/R\/share/.test(h)) ev('share', t); else if (/line\.me|lin\.ee|^line:/.test(h)) { ev('line', t, a.closest('#vw') ? '團頁' : '首頁'); flushEv(); } else if (/^tel:/.test(h)) { ev('phone', t); flushEv(); } }, true);
-$('#recs').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) { ev('rec', PUB.tours.find(x => x.id === b.dataset.id)); openViewer(b.dataset.id); } });
+$('#recs').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) { ev('rec', tById(b.dataset.id)); openViewer(b.dataset.id); } });
 $('#fSort').addEventListener('change', render);
 $('#count').addEventListener('click', e => { const b = e.target.closest('[data-sort]'); if (!b) return; $('#fSort').value = b.dataset.sort; ev('sort', null, b.textContent); render(); });
 $('#pbX').addEventListener('click', () => setPicking(false));
@@ -2979,13 +3032,13 @@ $('#fSeat').addEventListener('change', setup);
 let loadedAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CONFIG.API_URL && Date.now() - loadedAt > 10 * 60e3) load(false); });
 $('#vwX').addEventListener('click', () => closeViewer());
-$('#vwInfo').addEventListener('click', async e => { if (e.target.id !== 'vwCopy') return; const t = PUB.tours.find(x => x.id === vwId); if (!t) return; const u = tourUrl(t);
+$('#vwInfo').addEventListener('click', async e => { if (e.target.id !== 'vwCopy') return; const t = tById(vwId); if (!t) return; const u = tourUrl(t);
   const txt = shareText(t);   // 連結寫在文字裡（只傳網址的話，LINE 只會收到一行網址）
   try { if (navigator.share && isMobile) { await navigator.share({ text: txt }); return; } await navigator.clipboard.writeText(txt); e.target.textContent = '已複製 ✓'; } catch (err) { prompt('複製這段文字：', txt); } });
 const vjump = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
 $('#vwInfo').addEventListener('click', e => { const j = e.target.closest('[data-jump]'); if (j) vjump(j.dataset.jump); });
 $('#vwTools').addEventListener('click', e => { if (e.target.id === 'vwDown') { $('#vw').classList.remove('full'); const f = $('#vwFull'); if (f) f.textContent = '放大看行程'; return vjump('vwPbox'); } if (e.target.id !== 'vwFull') return; const on = $('#vw').classList.toggle('full'); e.target.textContent = on ? '顯示團費' : '放大看行程'; });
-$('#vwInfo').addEventListener('click', e => { const b = e.target.closest('[data-vid]'); if (!b) return; if (picking && !b.dataset.cmp) { togglePick(b.dataset.vid); return; } const cur = PUB.tours.find(x => x.id === vwId), nx = PUB.tours.find(x => x.id === b.dataset.vid); if (b.dataset.cmp) ev('compare', nx, cur ? cur.title : ''); openViewer(b.dataset.vid, cur && nx && cur.pdf && nx.pdf && cur.pdf.name === nx.pdf.name); if (b.dataset.cmp) $('.vbody').scrollTop = 0; });
+$('#vwInfo').addEventListener('click', e => { const b = e.target.closest('[data-vid]'); if (!b) return; if (picking && !b.dataset.cmp) { togglePick(b.dataset.vid); return; } const cur = tById(vwId), nx = tById(b.dataset.vid); if (b.dataset.cmp) ev('compare', nx, cur ? cur.title : ''); openViewer(b.dataset.vid, cur && nx && cur.pdf && nx.pdf && cur.pdf.name === nx.pdf.name); if (b.dataset.cmp) $('.vbody').scrollTop = 0; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeViewer(); closeFs(); } });
 // 手機「返回」鍵：先關行程頁，再回首頁
 window.addEventListener('popstate', () => { if ($('#vw').classList.contains('open')) return closeViewer(true); if (view() !== 'home') goHome(true); });
@@ -2999,9 +3052,9 @@ document.addEventListener('click', e => {
   if (e.target.closest('[data-home]')) { goHome(); return; }
   if (e.target.id === 'seenClr') { store.set('zdl-seen', []); setup(); return; }
   const u = e.target.closest('[data-unfav]'); if (u) { store.set('zdl-fav', listOf('fav').filter(it => it.k !== u.dataset.unfav)); favUI(); setup(); return; }
-  const f = e.target.closest('[data-fav]'); if (f) { e.stopPropagation(); const t = PUB.tours.find(x => x.id === f.dataset.fav); if (!t) return; const on = toggleFav(t); favToast(on); if (page === 'fav' && !on) setup(); }
+  const f = e.target.closest('[data-fav]'); if (f) { e.stopPropagation(); const t = tById(f.dataset.fav); if (!t) return; const on = toggleFav(t); favToast(on); if (page === 'fav' && !on) setup(); }
 }, true);
-$('#vwFav').addEventListener('click', () => { const t = PUB.tours.find(x => x.id === vwId); if (!t) return; favToast(toggleFav(t)); if (page === 'fav') setup(); });
+$('#vwFav').addEventListener('click', () => { const t = tById(vwId); if (!t) return; favToast(toggleFav(t)); if (page === 'fav') setup(); });
 function showToast(msg) { let el = $('#toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
   el.textContent = msg; el.classList.add('on'); clearTimeout(showToast.t); showToast.t = setTimeout(() => el.classList.remove('on'), 2200); }
 function favToast(on) { showToast(on ? '♥ 已收藏，按下面「收藏」就看得到' : '已取消收藏'); }
