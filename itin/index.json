@@ -1,6 +1,6 @@
 {
 "1FkEVSp6bhCt-p4oD9JxdT-SVWTlCGt5c": {
-"version": "2026-12-02 14:06",
+"version": "2026-12-09 15:08",
 "v": 8,
 "ok": true,
 "why": "",
@@ -9,7 +9,7 @@
 "days": 5
 },
 "14VgW9aceRAYmKezsRwiCmrTnYE-ANpy_": {
-"version": "2026-12-02 11:59",
+"version": "2026-12-09 11:56",
 "v": 8,
 "ok": true,
 "why": "",
@@ -24,15 +24,6 @@
 "why": "",
 "name": "(高雄)釜山「親子」五日.pdf",
 "photos": 7,
-"days": 5
-},
-"1PQUKs6WCKSBV0L9SZgd_Oa_v4YrvBweQ": {
-"version": "2026-12-02 11:59",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "「釜慶邱」釜山五日.pdf",
-"photos": 8,
 "days": 5
 },
 "1vc4fcTQkLBjllpk_Q80oJKxxn3T_AOeH": {
@@ -162,7 +153,7 @@
 "days": 5
 },
 "1wI6xm1VbFhQnQpQy8PnDvPDt-BvGkxMw": {
-"version": "2026-12-02 13:37",
+"version": "2026-12-09 11:44",
 "v": 8,
 "ok": true,
 "why": "",
@@ -297,7 +288,7 @@
 "days": 5
 },
 "1te-gcX7sYKWoCW6PMbLTrLOjbtOjCNTD": {
-"version": "2026-12-02 13:55",
+"version": "2026-12-09 15:03",
 "v": 8,
 "ok": true,
 "why": "",
@@ -927,7 +918,7 @@
 "days": 6
 },
 "1gXTpuKPMOqvN60f1fVQod29rRVHWT1xP": {
-"version": "2026-12-04 14:16",
+"version": "2026-12-09 13:50",
 "v": 8,
 "ok": false,
 "why": "天數 7≠8",
@@ -936,7 +927,7 @@
 "days": 0
 },
 "1klPNssbw6nZOOdUK21y7FVl6B6aUnf9C": {
-"version": "2026-12-04 14:17",
+"version": "2026-12-09 13:50",
 "v": 8,
 "ok": false,
 "why": "天數 7≠8",
@@ -1098,7 +1089,7 @@
 "days": 5
 },
 "1d1BLcgtXnfhVDikrxlOyBfytBIqW1XT0": {
-"version": "2026-12-02 12:00",
+"version": "2026-12-09 14:49",
 "v": 8,
 "ok": false,
 "why": "天數 3≠5",
@@ -1107,7 +1098,7 @@
 "days": 0
 },
 "1kRZam8HIt5_NJRu2PK3ejUbXSLb1pDRJ": {
-"version": "2026-12-02 11:58",
+"version": "2026-12-09 14:46",
 "v": 8,
 "ok": true,
 "why": "",
@@ -1125,12 +1116,12 @@
 "days": 5
 },
 "1RG2Ber6rlkMhPgFYFbrXenlOSxfWV2i1": {
-"version": "2026-12-02 14:06",
+"version": "2026-12-09 15:16",
 "v": 8,
 "ok": true,
 "why": "",
 "name": "0204(高雄)「釜慶邱」釜山五日.pdf",
-"photos": 4,
+"photos": 5,
 "days": 5
 },
 "18GIBxiS2yxLBHMb7a_nULDtKTOCSRiis": {
@@ -1485,7 +1476,7 @@
 "days": 10
 },
 "1ThZtrewr5yo8gQDtfWP3molqI1U35-0P": {
-"version": "2026-12-02 11:58",
+"version": "2026-12-09 14:52",
 "v": 8,
 "ok": false,
 "why": "天數 3≠5",
@@ -1557,7 +1548,7 @@
 "days": 5
 },
 "1jDHvD1lL8polCf4xCxRfTxMQ5jxp6fzN": {
-"version": "2026-12-04 14:17",
+"version": "2026-12-09 13:50",
 "v": 8,
 "ok": false,
 "why": "天數 7≠8",
@@ -1862,15 +1853,6 @@
 "photos": 5,
 "days": 5
 },
-"1Q922plrpYLaR_Lt0ZFq_fGyJrG-I9aAz": {
-"version": "2026-09-07 17:03",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "(星悅-北九州進出)山陰山陽最超值五日.pdf",
-"photos": 19,
-"days": 5
-},
 "1_lGv4KJU028njlPejktZvvgrutpYZXHM": {
 "version": "2026-11-11 10:46",
 "v": 8,
@@ -1998,7 +1980,7 @@
 "days": 4
 },
 "12DfxDceT-bvxoynbX0bOJDjaNfRIDcwD": {
-"version": "2026-12-02 11:59",
+"version": "2026-12-09 11:53",
 "v": 8,
 "ok": true,
 "why": "",
@@ -2762,15 +2744,6 @@
 "photos": 5,
 "days": 6
 },
-"1erugcE0Q-GksqoXUrF2uD5j6c5p3tfBh": {
-"version": "2026-12-08 14:19",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "2. (3)精彩北越全覽8日遊-台北出發.pdf",
-"photos": 8,
-"days": 8
-},
 "1B_G0hjserFBzjfHd3FYUKIDXLvH_LGm8": {
 "version": "2026-12-07 15:01",
 "v": 8,
@@ -2850,6 +2823,105 @@
 "why": "",
 "name": "(ZE)首爾「櫻花」五日.pdf",
 "photos": 6,
+"days": 5
+},
+"1NIX00znpdj3u8fjv-vmz5s_IR5jd4-Fd": {
+"version": "2026-12-09 15:14",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "「釜慶邱」釜山五日.pdf",
+"photos": 8,
+"days": 5
+},
+"11zSNlqHxIYme3ulLOB63egC9VZ6SM3uE": {
+"version": "2026-12-09 17:32",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(星悅-北九州進出)山陰陽x四國x九州豪華溫泉五日.pdf",
+"photos": 18,
+"days": 5
+},
+"1IrZybOBE2Hy4Slbh5SXQVR9Rf2szIYdf": {
+"version": "2026-12-09 17:18",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(JX星宇)四國&小豆島溫泉豪華七日.pdf",
+"photos": 16,
+"days": 7
+},
+"1SHKGOKkr0h-EWA6TUwYpC7Wdt6-5iTaT": {
+"version": "2026-12-09 17:17",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(JX星宇)四國&小豆島溫泉豪華五日.pdf",
+"photos": 12,
+"days": 5
+},
+"1_iR1y4FhZAK-OqI0iSIYmCXANCUlSb_o": {
+"version": "2026-12-09 17:13",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(CX國泰)四國&小豆島溫泉豪華五日.pdf",
+"photos": 12,
+"days": 5
+},
+"1eieFN3UhsqjuVUveLxfU4eFM-0Eopp9M": {
+"version": "2026-12-09 16:48",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(AK亞航)四國&小豆島溫泉豪華五日.pdf",
+"photos": 14,
+"days": 5
+},
+"1LUPJzSIaYQbEZXJ6jpIaUQaghPaRo3Kc": {
+"version": "2026-12-09 17:33",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(星悅-北九州進出)山陰山陽最超值五日.pdf",
+"photos": 19,
+"days": 5
+},
+"1agQEDbAtOPVgYG5H6W-C7VwlbCO-efw6": {
+"version": "2026-12-09 17:34",
+"v": 8,
+"ok": false,
+"why": "天數不連續",
+"name": "(星悅-北九州進出)山陰山陽花季溫泉五日.pdf",
+"photos": 0,
+"days": 0
+},
+"1EiV5HqXLvQj14ylrq-NlJbwr7JQa-TwN": {
+"version": "2026-12-09 16:50",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(VZ.FD)沖繩海炎祭花火渡假村四日.pdf",
+"photos": 10,
+"days": 4
+},
+"1AiQfJaK3uMvTv2Btvl0hfQb3hwUB5cJW": {
+"version": "2026-11-16 15:40",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(高雄出發FD)精彩雪壁+芝櫻紫藤雙溫泉五日.pdf",
+"photos": 14,
+"days": 5
+},
+"1FjLWfxG8hGgFTVIle4YPQPr02Ak1aEwa": {
+"version": "2026-12-04 16:22",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "2. 精彩富國島5日-太陽富國.pdf",
+"photos": 3,
 "days": 5
 }
 }
