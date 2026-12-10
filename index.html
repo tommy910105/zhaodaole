@@ -905,7 +905,7 @@ header .hero .meln{padding:7px 14px;font-size:14px}
   </svg>
   <div class="wrap hsearch">
       <div class="sbar">
-        <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="搜尋目的地、日期、關鍵字…" aria-label="搜尋目的地、日期、關鍵字"><button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">✕ 清除</button><button type="button" class="qgo" id="qGo" aria-label="搜尋"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></label>
+        <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="搜尋目的地、日期、關鍵字…" aria-label="搜尋目的地、日期、關鍵字"><button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">✕ 清除</button><button type="button" class="qgo" id="qGo" aria-label="搜尋"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></label>
         <button class="fbtn" id="fBtn" type="button" aria-label="篩選條件"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><em id="fN" hidden></em></button>
       </div>
       <div class="quick" id="quick" aria-label="快速篩選"></div>
@@ -2575,7 +2575,12 @@ const itClean = s => String(s ?? '').normalize('NFC').replace(/[豈-﫿⼀-⿟]/
   .replace(/一覽無疑/g, '一覽無遺').replace(/橫檳/g, '橫濱').replace(/豐州市場/g, '豐洲市場').replace(/猖厥/g, '猖獗').replace(/人煙罕至/g, '人跡罕至')
   .replace(/每\s*(\d+)\s*公理/g, '每$1公里').replace(/銅何鐵/g, '銅和鐵').replace(/的的(?!喀)/g, '的').replace(/酷 航空/g, '酷航')
   .replace(/爲/g, '為').replace(/裏/g, '裡').replace(/麪/g, '麵').replace(/着/g, '著')
-  .replace(/這次寶寶溫主要是來/g, '推薦到').replace(/，下次再到其它兩棟逛逛吧/g, '');   // 12/10：公司行程表原文的錯字、舊名稱（吳頡霖發現的再加進來）
+  .replace(/這次寶寶溫主要是來/g, '推薦到')
+  .replace(/進收眼底/g, '盡收眼底').replace(/救身衣/g, '救生衣').replace(/成上千萬/g, '成千上萬').replace(/法氏建築/g, '法式建築').replace(/承辨/g, '承辦')
+  .replace(/鐘靈毓秀/g, '鍾靈毓秀').replace(/心礦神怡/g, '心曠神怡').replace(/鍾乳石/g, '鐘乳石').replace(/金氏(世界)?記錄/g, '金氏$1紀錄').replace(/安祥/g, '安詳')
+  .replace(/錯落有緻/g, '錯落有致').replace(/雕樑畫棟樑?/g, '雕梁畫棟').replace(/仿佛/g, '彷彿').replace(/渡假/g, '度假').replace(/週(邊|圍|遭)/g, '周$1').replace(/四週/g, '四周')
+  .replace(/([。，])\1+/g, '$1').replace(/枥木/g, '栃木').replace(/浅草/g, '淺草').replace(/登别/g, '登別').replace(/神宫/g, '神宮').replace(/(置身|悠游|位)于/g, '$1於')
+  .replace(/[纳迹悦内随宁静麽区镇缅馆马个莱温]/g, c => '納跡悅內隨寧靜麼區鎮緬館馬個萊溫'['纳迹悦内随宁静麽区镇缅馆马个莱温'.indexOf(c)]).replace(/，下次再到其它兩棟逛逛吧/g, '');   // 12/10：公司行程表原文的錯字、舊名稱（吳頡霖發現的再加進來）
 const itFix = j => { if (!j || !j.days) return j; j.days.forEach(d => { d.route = itClean(d.route); d.desc = (d.desc || []).map(itClean); ['eat', 'meal', 'hotel', 'stay'].forEach(k => { if (typeof d[k] === 'string') d[k] = itClean(d[k]); }); }); return j; };
 const itStops = r => String(r || '').split(/\s*(?:→|-\s*\d+\s*km\s*-|(?<=】)\s*-\s*|\+{3}|-{2,})\s*/i).map(x => x.replace(/^[-\s]+|[-\s]+$/g, '')).filter(Boolean);
 const itMeal = v => { const x = (v || '').trim(); return !x || /^X+$/i.test(x) ? '<span class="none">—</span>' : `<span>${esc(x)}</span>`; };
@@ -3004,6 +3009,7 @@ $('#q').addEventListener('focus', ensureKw);
 function qxUI() { const b = document.getElementById('qx'); const v = $('#q').value; if (b) b.hidden = !v || zhuyin(v); }
 $('#q').addEventListener('input', e => { if (e.isComposing || qComposing || zhuyin(e.target.value)) return; qxUI(); });   // 選字中不要讓「✕ 清除」跑出來：搜尋框突然變窄，iPhone 會把注音直接打斷
 $('#qGo').addEventListener('click', () => { clearTimeout(qT); $('#q').blur(); setup(); const c = $('#count'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }); });
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && !qComposing && e.keyCode !== 229) { e.preventDefault(); $('#qGo').click(); } });   // 12/10 改成 type=text（iPhone 主畫面 App 的注音選字列不見），鍵盤「搜尋」鍵照樣能用
 $('#qx').addEventListener('click', () => { $('#q').value = ''; qxUI(); setup(); $('#q').focus(); });
 // 點左上角 logo／店名：全部清空回首頁（吳頡霖 12/1：客人搜完不知道要刪字，會卡住）
 function resetHome() {
