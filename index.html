@@ -2566,8 +2566,17 @@ function planOf(t, it) {
 const dayImgs = (d, fb, t, it) => { const m = it ? planOf(t, it) : null, x = m && m.get(d.n); if (x && x.length) return x; return fb ? [{ u: fb, src: 'dest' }] : []; };
 const itinOk = async t => { const f = t.pdf && t.pdf.fileId; if (!f) return null; const [ix] = await Promise.all([loadItIdx(), loadPhOk(), loadSig()]); const e = ix[f];
   if (!e || !e.ok || (t.pdf.version && e.version && String(t.pdf.version) !== String(e.version))) return null;
-  if (!ITC[f]) ITC[f] = fetch('itin/' + encodeURIComponent(f) + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!ITC[f]) ITC[f] = fetch('itin/' + encodeURIComponent(f) + '.json').then(r => r.ok ? r.json() : null).catch(() => null).then(itFix);
   const d = await ITC[f]; return d && d.ok && d.days && d.days.length ? d : null; };
+// 12/10 吳頡霖：行程表文字看起來很多錯字 → PDF 轉出來的「60 公里」「2 選1」數字旁多了空格、少數字是長得一樣的相容漢字，顯示前整理掉
+const itClean = s => String(s ?? '').normalize('NFC').replace(/[豈-﫿⼀-⿟]/g, c => c.normalize('NFKC'))
+  .replace(/(\d) +(?=[一-鿿（(])/g, '$1').replace(/([一-鿿]) +(?=\d)/g, '$1').replace(/(\d) +(?=\d{3}\b)/g, '$1').replace(/[ 　]{2,}/g, ' ')
+  .replace(/桃園中正(國際)?機場/g, '桃園國際機場').replace(/中正機場/g, '桃園國際機場').replace(/豪華客機/g, '客機')
+  .replace(/一覽無疑/g, '一覽無遺').replace(/橫檳/g, '橫濱').replace(/豐州市場/g, '豐洲市場').replace(/猖厥/g, '猖獗').replace(/人煙罕至/g, '人跡罕至')
+  .replace(/每\s*(\d+)\s*公理/g, '每$1公里').replace(/銅何鐵/g, '銅和鐵').replace(/的的(?!喀)/g, '的').replace(/酷 航空/g, '酷航')
+  .replace(/爲/g, '為').replace(/裏/g, '裡').replace(/麪/g, '麵').replace(/着/g, '著')
+  .replace(/這次寶寶溫主要是來/g, '推薦到').replace(/，下次再到其它兩棟逛逛吧/g, '');   // 12/10：公司行程表原文的錯字、舊名稱（吳頡霖發現的再加進來）
+const itFix = j => { if (!j || !j.days) return j; j.days.forEach(d => { d.route = itClean(d.route); d.desc = (d.desc || []).map(itClean); ['eat', 'meal', 'hotel', 'stay'].forEach(k => { if (typeof d[k] === 'string') d[k] = itClean(d[k]); }); }); return j; };
 const itStops = r => String(r || '').split(/\s*(?:→|-\s*\d+\s*km\s*-|(?<=】)\s*-\s*|\+{3}|-{2,})\s*/i).map(x => x.replace(/^[-\s]+|[-\s]+$/g, '')).filter(Boolean);
 const itMeal = v => { const x = (v || '').trim(); return !x || /^X+$/i.test(x) ? '<span class="none">—</span>' : `<span>${esc(x)}</span>`; };
 const CNUM = { 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
