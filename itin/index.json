@@ -2051,15 +2051,6 @@
 "photos": 26,
 "days": 9
 },
-"1PLcCBl_pK9CdU9qahuHQfFDNQT2_6_OT": {
-"version": "2026-12-02 15:41",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "5.(FD亞航)北海道三溫泉六日.pdf",
-"photos": 18,
-"days": 6
-},
 "1WKC4ABxP1LuWYoif34E_5aviDPmd8NLP": {
 "version": "2026-09-15 15:18",
 "v": 8,
@@ -2168,15 +2159,6 @@
 "photos": 10,
 "days": 11
 },
-"1iUU82Gs93desP3dTQohewBiMFVfIbMm3": {
-"version": "2026-12-02 15:41",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "6.(FD亞航)北海道芝櫻六日.pdf",
-"photos": 19,
-"days": 6
-},
 "1ln4Cb3rSTy7c-h0NZpQfyan2seUgcXz7": {
 "version": "2026-09-15 15:29",
 "v": 8,
@@ -2257,15 +2239,6 @@
 "name": "(華航熊本)南北九州精彩全覽八日.pdf",
 "photos": 25,
 "days": 8
-},
-"1n6PY7SPd2KyNKl7fHpD5GpDJ8DmSZeg1": {
-"version": "2026-12-02 15:41",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "7.(FD亞航)北海道花田六日.pdf",
-"photos": 18,
-"days": 6
 },
 "1nvo49Uha7jgO6EzD59NwkveYsckqaScB": {
 "version": "2026-11-17 13:34",
@@ -2365,24 +2338,6 @@
 "name": "1. 超值峴港無購物五日遊-台灣虎航.pdf",
 "photos": 4,
 "days": 5
-},
-"1GIbVKgNCtx8zLyCn16-IBFJUI9nlRiwy": {
-"version": "2026-12-04 16:09",
-"v": 8,
-"ok": false,
-"why": "天數 8≠6、天數不連續",
-"name": "5. 精彩富國島6日-越捷航空.pdf",
-"photos": 0,
-"days": 0
-},
-"1Z731vediwc-bIaF__lpVV7uWixqVtoar": {
-"version": "2026-12-02 12:05",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "(高雄)首爾「冰釣」六日.pdf",
-"photos": 2,
-"days": 6
 },
 "1pJG8BEOhUcdFW5Mx1c3L2jWyskLDtEtk": {
 "version": "2026-12-04 13:27",
@@ -2906,15 +2861,6 @@
 "photos": 10,
 "days": 4
 },
-"1AiQfJaK3uMvTv2Btvl0hfQb3hwUB5cJW": {
-"version": "2026-11-16 15:40",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "(高雄出發FD)精彩雪壁+芝櫻紫藤雙溫泉五日.pdf",
-"photos": 14,
-"days": 5
-},
 "1FjLWfxG8hGgFTVIle4YPQPr02Ak1aEwa": {
 "version": "2026-12-04 16:22",
 "v": 8,
@@ -2923,5 +2869,59 @@
 "name": "2. 精彩富國島5日-太陽富國.pdf",
 "photos": 3,
 "days": 5
+},
+"1JIsnb1BRj5EvEw-UqSVUFpZoXmCDjTrd": {
+"version": "2026-12-04 12:11",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "2. 夜臥沙壩6日-越捷-台中出發.pdf",
+"photos": 1,
+"days": 6
+},
+"18Op4gGlVX5tgL5k-wC6jZEpwwqiyid58": {
+"version": "2026-12-03 16:04",
+"v": 8,
+"ok": false,
+"why": "天數 1≠8、天數不連續",
+"name": "冬季限定東北三大樹冰中央全覽三溫泉八日.pdf",
+"photos": 0,
+"days": 0
+},
+"1P1WxbIXUq51T-2xaiqsvoiJXqnokG2hx": {
+"version": "2026-01-30 20:09",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "2. 豪華宿霧薄荷島五日.pdf",
+"photos": 6,
+"days": 5
+},
+"11uhQ_LK86mRZHAe9qT0KxTBTkPoMt7Lz": {
+"version": "2026-12-04 09:14",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(TR)首爾「櫻花」五日.pdf",
+"photos": 6,
+"days": 5
+},
+"1LLIB6Su79yQ-o0D2rdQYTb0x-651PeJe": {
+"version": "2026-12-09 16:58",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(VZ.FD)沖繩海炎祭花火渡假村五日.pdf",
+"photos": 11,
+"days": 5
+},
+"1DStqLSWbpleNLY73SXGwJXmtlwuEcJIA": {
+"version": "2026-12-02 15:15",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "7.(TR酷航)北海道花田六日.pdf",
+"photos": 18,
+"days": 6
 }
 }
