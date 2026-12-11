@@ -905,7 +905,7 @@ header .hero .meln{padding:7px 14px;font-size:14px}
   </svg>
   <div class="wrap hsearch">
       <div class="sbar">
-        <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="搜尋目的地、日期、關鍵字…" aria-label="搜尋目的地、日期、關鍵字"><button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">✕ 清除</button><button type="button" class="qgo" id="qGo" aria-label="搜尋"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></label>
+        <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="目的地、日期（2/3~2/5）、關鍵字" aria-label="搜尋目的地、日期、關鍵字"><button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">✕ 清除</button><button type="button" class="qgo" id="qGo" aria-label="搜尋"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></label>
         <button class="fbtn" id="fBtn" type="button" aria-label="篩選條件"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><em id="fN" hidden></em></button>
       </div>
       <div class="quick" id="quick" aria-label="快速篩選"></div>
@@ -2055,20 +2055,25 @@ function opts(sel, label, vals) {
   sel.value = vals.includes(cur) ? cur : '';
   sel.hidden = !vals.length;
 }
+// 12/11 吳頡霖：月份、目的地（國家）可以多選，存成「2027-02|2027-03」
+const mv = s => !s || s === '全部' ? [] : String(s).split('|');
+const mtog = (cur, v, srt) => { if (v === '全部') return '全部'; const a = mv(cur), i = a.indexOf(v); if (i < 0) a.push(v); else a.splice(i, 1); if (srt) a.sort(); return a.length ? a.join('|') : '全部'; };
+const mlab = (s, f) => mv(s).map(f || (x => x)).join('、');
 function chipList(el, attr, items, cur) {
-  el.innerHTML = items.map(([v, label, n]) => `<button class="chip" type="button" data-${attr}="${esc(v)}" aria-pressed="${v === cur}">${esc(label)}${n != null ? `<small>${n}</small>` : ''}</button>`).join('');
+  el.innerHTML = items.map(([v, label, n]) => `<button class="chip" type="button" data-${attr}="${esc(v)}" aria-pressed="${v === cur || mv(cur).includes(v)}">${esc(label)}${n != null ? `<small>${n}</small>` : ''}</button>`).join('');
 }
 const catOrder = () => (PUB.categories || []).concat(['其他']);
 const monLabel = (m, multiY) => (multiY ? m.slice(2, 4) + '年' : '') + (+m.slice(5)) + '月';
 // 每個條件的選項只算「其他條件都套用後」還有的（例：選了日本，出發地只剩日本有的）
 function pass(t, skip) {
   const pr = ($('#fPrice').value || '0-99999999').split('-').map(Number);
-  const q = $('#q').value.trim().toLowerCase(), stt = $('#fStat').value;
+  const qp = qPar($('#q').value), q = qp.rest.trim().toLowerCase(), stt = $('#fStat').value;
   return (!$('#fSeat').checked || t.bookable)
     && (skip === 'cat' || cat === '全部' || (t.category || '其他') === cat)
-    && (skip === 'cat' || skip === 'dest' || dest === '全部' || t.dest === dest)
+    && (skip === 'cat' || skip === 'dest' || dest === '全部' || mv(dest).includes(t.dest))
     && (skip === 'dep' || dep === '全部' || depTxt(t.depart) === dep)
-    && (skip === 'mon' || mon === '全部' || t.date.startsWith(mon))
+    && (skip === 'mon' || mon === '全部' || mv(mon).some(m => t.date.startsWith(m)))
+    && (skip === 'mon' || !qp.rng || (t.date >= qp.rng[0] && t.date <= qp.rng[1]))
     && (skip === 'mon' || !$('#dFrom').value || t.date >= $('#dFrom').value) && (skip === 'mon' || !$('#dTo').value || t.date <= $('#dTo').value)
     && (skip === 'theme' || theme === '全部' || themeOf(t).includes(theme))
     && (skip === 'hot' || !hot || (hotFn(hot) || (() => true))(t))
@@ -2181,6 +2186,25 @@ function fuzzyKw(t, w) {
   if (FZ.size > 30000) FZ.clear(); FZ.set(k, r); return r;
 }
 const kwStrip = (s, w) => (KW_FALSE[w] || []).reduce((a, x) => a.split(x).join(' '), s);
+// 12/11 吳頡霖：搜尋框直接打日期區間「2/3~2/5」「2/3-5」「0203-0205」「2月3日到2月5日」＝出發日在這幾天之間
+const QD = '(?:(\\d{1,2})[/.月](\\d{1,2})日?|(\\d{2})(\\d{2}))', QR = new RegExp(QD + '\\s*[~\\-到至]\\s*(?:' + QD + '|(\\d{1,2})日?)(?![\\d/.月])');
+const QP = new Map();
+function qPar(raw) {
+  const k = String(raw || ''); if (QP.has(k)) return QP.get(k);
+  const s = k.normalize('NFKC').replace(/[—–]/g, '-'), m = s.match(QR); let out = { rest: k, rng: null };
+  if (m) {
+    const n = new Date(), y0 = n.getFullYear(), td = n.getMonth() * 100 + n.getDate() + 100;
+    const fm = +(m[1] || m[3]), fd = +(m[2] || m[4]); let tm = +(m[5] || m[7] || 0), tdd = +(m[6] || m[8] || m[9]);
+    const dayOnly = !!m[9]; if (dayOnly) tm = fm;
+    const ok = (a, b) => a >= 1 && a <= 12 && b >= 1 && b <= 31;
+    if (ok(fm, fd) && ok(tm, tdd) && !(dayOnly && tdd < fd)) {
+      const fy = fm * 100 + fd < td ? y0 + 1 : y0, ty = (tm * 100 + tdd < fm * 100 + fd) ? fy + 1 : fy, f2 = x => String(x).padStart(2, '0');
+      out = { rest: (s.slice(0, m.index) + ' ' + s.slice(m.index + m[0].length)).replace(/\s+/g, ' '), rng: [fy + '-' + f2(fm) + '-' + f2(fd), ty + '-' + f2(tm) + '-' + f2(tdd)] };
+    }
+  }
+  else out.rest = k.replace(/\s*[~～\-－到至]\s*$/, '');   // 還在打「2/3~」先不要變成 0 筆
+  if (QP.size > 200) QP.clear(); QP.set(k, out); return out;
+}
 // 搜尋：多個字用空白分開都要符合；「3月」「3/15」「0315」可以找日期
 function qHit(t, w) {
   w = nz(Q_SYN[w] || w);
@@ -2189,7 +2213,7 @@ function qHit(t, w) {
   const ar = !synBusy && AREA[w];
   if (ar && (t.category || '').includes(ar.c)) { synBusy = true; try { if (ar.p.some(a => qHit(t, a))) return true; } finally { synBusy = false; } }
   const m1 = w.match(/^(\d{1,2})月$/); if (m1) return +t.date.slice(5, 7) === +m1[1];
-  const m2 = w.match(/^(\d{1,2})[\/\-.](\d{1,2})$/) || w.match(/^(\d{2})(\d{2})$/); if (m2) return +t.date.slice(5, 7) === +m2[1] && +t.date.slice(8, 10) === +m2[2];
+  const m2 = w.match(/^(\d{1,2})[\/\-.](\d{1,2})$/) || w.match(/^(\d{1,2})月(\d{1,2})日?$/) || w.match(/^(\d{2})(\d{2})$/); if (m2) return +t.date.slice(5, 7) === +m2[1] && +t.date.slice(8, 10) === +m2[2];
   const at = ATTR.find(([re]) => re.test(w)); if (at) return at[1](t);
   if (REGION[w]) return regionHit(t, w);
   if (w.length >= 2 && !/^[a-z0-9]+$/.test(w) && kwOk(t, w) && kwStrip(nkwOf(t), w).includes(w)) return true;   // 行程表裡有寫
@@ -2244,7 +2268,7 @@ function setup() {
   $('#destWrap').hidden = !dScope;
   if (dScope) {
     const dc = countBy(T.filter(t => pass(t, 'dest')), t => t.dest), ds = Object.keys(dc).sort((a, b) => dc[b] - dc[a]);
-    if (dest !== '全部' && !ds.includes(dest)) dest = '全部';
+    if (dest !== '全部') { const k = mv(dest).filter(d => ds.includes(d)); dest = k.length ? k.join('|') : '全部'; }
     dItems = [['全部', '全部', Object.values(dc).reduce((a, b) => a + b, 0)]].concat(ds.map(d => [d, d, dc[d]]));
     chipList($('#dests'), 'd', dItems, dest);
   }
@@ -2255,7 +2279,7 @@ function setup() {
   chipList($('#deps'), 'p', [['全部', '都可以', null]].concat(ps.map(p => [p, p, pc[p]])), dep);
   // 出發月份
   const mc = countBy(T.filter(t => pass(t, 'mon')), t => t.date.slice(0, 7)), ms = Object.keys(mc).sort(), multiY = new Set(ms.map(x => x.slice(0, 4))).size > 1;
-  if (mon !== '全部' && !ms.includes(mon)) mon = '全部';
+  if (mon !== '全部') { const k = mv(mon).filter(m => ms.includes(m)); mon = k.length ? k.join('|') : '全部'; }
   $('#monWrap').hidden = ms.length < 2 && mon === '全部';
   chipList($('#mons'), 'm', [['全部', '不限', null]].concat(ms.map(m => [m, monLabel(m, multiY), mc[m]])), mon);
   const mItems = [['全部', '全部月份', null]].concat(ms.map(m => [m, monLabel(m, multiY), mc[m]]));
@@ -2284,14 +2308,15 @@ function setup() {
   // 快速按鈕：沒有團的按鈕不顯示
   const fut = T.filter(t => t.bookable);
   $('#quick').innerHTML = QUICK.filter(([k, , f]) => qOn(k) || fut.some(f || (t => themeOf(t).includes(k.slice(2))))).map(([k, l]) => `<button type="button" class="qk" data-q="${esc(k)}" aria-pressed="${qOn(k)}">${esc(l.replace(/^[\p{Extended_Pictographic}\u2713\uFE0F\u200D\s]+/u, ''))}</button>`).join('') + '<button type="button" class="qk qmore" id="qMore">更多條件 ›</button>';
+  $('#quick').insertAdjacentHTML('afterbegin', `<button type="button" class="qk" id="qDate" aria-pressed="${!!($('#dFrom').value || $('#dTo').value || qPar($('#q').value).rng)}">選出發日期</button>`);
   // 目前套用的條件（點一下拿掉）
   const act = [];
   const qNow = $('#q').value.trim(); if (qNow) act.push(['q', `搜尋「${qNow}」`]);   // 客人看得到現在搜了什麼，一鍵取消
   if (hot) act.push(['hot', hot]);
   if (cat !== '全部') act.push(['cat', cat]);
-  if (dest !== '全部') act.push(['dest', dest]);
+  if (dest !== '全部') act.push(['dest', mlab(dest)]);
   if (dep !== '全部') act.push(['dep', dep + '出發']);
-  if (mon !== '全部') act.push(['mon', monLabel(mon, true)]);
+  if (mon !== '全部') act.push(['mon', mlab(mon, m => monLabel(m, true))]);
   const dF = $('#dFrom').value, dT = $('#dTo').value, md = v => v ? (+v.slice(5, 7)) + '/' + (+v.slice(8)) : '';
   if (dF || dT) act.push(['range', (md(dF) || '今天') + '～' + (md(dT) || '之後') + ' 出發']);
   if (theme !== '全部') act.push(['theme', theme]);
@@ -2305,7 +2330,7 @@ function setup() {
   // 搜尋列下面一排看得到的篩選按鈕（不用找右邊小圖示）
   const pr = $('#fPrice').value ? $('#fPrice').selectedOptions[0].text : '';
   $('#qbar').innerHTML = [['depWrap', dep !== '全部' ? dep + '出發' : '出發地', dep !== '全部'],
-    ['monWrap', dF || dT ? (md(dF) || '今天') + '～' + (md(dT) || '之後') : mon !== '全部' ? monLabel(mon, true) : '出發日期', mon !== '全部' || !!(dF || dT)],
+    ['monWrap', dF || dT ? (md(dF) || '今天') + '～' + (md(dT) || '之後') : mon !== '全部' ? mlab(mon, m => monLabel(m, true)) : '出發日期', mon !== '全部' || !!(dF || dT)],
     ['priceSel', pr || '價格', !!pr]]
     .map(([go, l, on]) => `<button type="button" data-go="${go}" class="${on ? 'on' : ''}">${esc(l)}</button>`).join('');
   // 畫面：首頁／地區頁／收藏／看過的
@@ -2319,7 +2344,7 @@ function setup() {
   }
   const ah = $('#ahead');
   if (v === 'area') {
-    const nm = hot || (dest !== '全部' ? dest : cat), n = T.filter(t => pass(t, 'mon')).length;
+    const nm = hot || (dest !== '全部' ? mlab(dest) : cat), n = T.filter(t => pass(t, 'mon')).length;
     ah.innerHTML = `<button type="button" class="aback" data-home="1">‹ 首頁</button><h1>${esc(nm)}</h1><p>${n} 個出發日・選月份看看哪幾天出發</p>`;
   } else if (v === 'fav') ah.innerHTML = `<h1>♥ 收藏的行程</h1><p>團費和名額都是最新的；收藏只存在這支手機上</p>${filtered().length ? '<div class="favsh"><a class="btn g" id="favLine" target="_blank" rel="noopener">📤 傳給家人一起看（LINE）</a><button type="button" class="btn" id="favCopy">複製清單</button></div>' : ''}${a2can() ? '<button type="button" class="a2card" data-a2="1"><b>📲 把網站放到手機桌面</b><span>下次一點就打開，收藏也在這裡</span></button>' : ''}`;
   else if (v === 'recent') ah.innerHTML = `<h1>最近看過</h1><p>最近點開過的行程${listOf('recent').length ? '　<button type="button" class="aclr" id="seenClr">清除紀錄</button>' : ''}</p>${a2can() ? '<button type="button" class="a2card" data-a2="1"><b>📲 把網站放到手機桌面</b><span>下次一點就打開，不用再找網址</span></button>' : ''}`;
@@ -2911,7 +2936,7 @@ function loadHash() {
 }
 document.addEventListener('click', async e => { if (e.target.id !== 'shareSearch') return; const u = location.origin + location.pathname + '#s=' + stateStr().replace(/&/g, '~');
   ev('share', null, '搜尋:' + stateStr().slice(0, 50));
-  const rows = filtered(), nm = [hot, dest !== '全部' ? dest : '', cat !== '全部' && !hot ? cat : '', mon !== '全部' ? (+mon.slice(5)) + '月' : '', $('#q').value.trim()].filter(Boolean).join('・') || '全部行程';
+  const rows = filtered(), nm = [hot, dest !== '全部' ? mlab(dest) : '', cat !== '全部' && !hot ? cat : '', mon !== '全部' ? mlab(mon, m => (+m.slice(5)) + '月') : '', $('#q').value.trim()].filter(Boolean).join('・') || '全部行程';
   const lo = rows.length ? Math.min(...rows.map(t => t.price)) : 0, ng = new Set(rows.map(groupKey)).size;
   const txt = [`【找到了旅遊】${nm}`, `🔎 ${ng} 個行程、${rows.length} 個出發日${lo ? `，團費 ${money(lo)} 起` : ''}`, `👉 點這裡看：${u}`, `想報名或問問題，LINE 找吳頡霖：${CONFIG.LINE_ID}`].join('\n');
   try { if (navigator.share && isMobile) { await navigator.share({ text: txt }); return; } await navigator.clipboard.writeText(txt); e.target.textContent = '已複製 ✓'; } catch (err) { prompt('複製這段文字：', txt); } });
@@ -2960,11 +2985,11 @@ $('#impGo') && $('#impGo').addEventListener('click', () => {
 /* ---------- 事件 ---------- */
 const chipEv = (sel, attr, fn) => $(sel).addEventListener('click', e => { const b = e.target.closest('[data-' + attr + ']'); if (!b) return; fn(b.dataset[attr]); setup(); });
 chipEv('#cats', 'c', v => { cat = v; dest = '全部'; hot = null; page = 'home'; });
-chipEv('#dests', 'd', v => { dest = v; if (v !== '全部') ev('filter', null, '目的地:' + v); });
+chipEv('#dests', 'd', v => { dest = mtog(dest, v); if (v !== '全部') ev('filter', null, '目的地:' + v); });
 chipEv('#deps', 'p', v => { dep = v; if (v !== '全部') ev('filter', null, '出發地:' + v); });
-chipEv('#mons', 'm', v => { mon = v; $('#dFrom').value = ''; $('#dTo').value = ''; });
-chipEv('#mchips', 'm', v => { mon = v; $('#dFrom').value = ''; $('#dTo').value = ''; if (v !== '全部') ev('filter', null, '月份:' + v); });
-chipEv('#dchips', 'd', v => { dest = v; if (v !== '全部') ev('filter', null, '目的地:' + v); });
+chipEv('#mons', 'm', v => { mon = mtog(mon, v, 1); $('#dFrom').value = ''; $('#dTo').value = ''; });
+chipEv('#mchips', 'm', v => { mon = mtog(mon, v, 1); $('#dFrom').value = ''; $('#dTo').value = ''; if (v !== '全部') ev('filter', null, '月份:' + v); });
+chipEv('#dchips', 'd', v => { dest = mtog(dest, v); if (v !== '全部') ev('filter', null, '目的地:' + v); });
 chipEv('#themes', 't', v => { theme = v; if (v !== '全部') ev('theme', null, v); });
 const clearAll = () => { cat = dest = dep = mon = theme = '全部'; hot = null; hol = ''; $('#q').value = ''; $('#fStat').value = ''; $('#fPrice').value = ''; $('#dFrom').value = ''; $('#dTo').value = ''; setup(); };
 $('#clear').addEventListener('click', clearAll);
@@ -2973,7 +2998,8 @@ $('#regAll').addEventListener('click', () => $('#fBtn').click());
 $('#subGrid').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; ev('filter', null, '目的地:' + b.dataset.sub); dest = b.dataset.sub; setup(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 $('#allGo').addEventListener('click', () => { homeAll = true; setup(); const c = $('#count'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }); });
 $('#hotMore').addEventListener('click', () => { hotOpen = !hotOpen; setup(); });
-$('#quick').addEventListener('click', e => { if (e.target.closest('#qMore')) { $('#fBtn').click(); return; } const b = e.target.closest('[data-q]'); if (!b) return; const k = b.dataset.q, ty = k.slice(0, 1), v = k.slice(2), on = qOn(k);
+$('#quick').addEventListener('click', e => { if (e.target.closest('#qMore')) { $('#fBtn').click(); return; }
+  if (e.target.closest('#qDate')) { $('#fBtn').click(); setTimeout(() => { const w = $('#monWrap'); if (w) w.scrollIntoView({ block: 'center' }); const d = $('#dFrom'); try { d.showPicker(); } catch (x) { d.focus(); } }, 250); return; } const b = e.target.closest('[data-q]'); if (!b) return; const k = b.dataset.q, ty = k.slice(0, 1), v = k.slice(2), on = qOn(k);
   if (ty === 's') $('#fStat').value = on ? '' : v; else if (ty === 'p') $('#fPrice').value = on ? '' : v; else if (ty === 'd') dep = on ? '全部' : v; else if (ty === 'h') hol = on ? '' : v; else theme = on ? '全部' : v;
   if (!on) ev('quick', null, b.textContent); setup(); if (!on) setTimeout(() => { const y = $('#quick').getBoundingClientRect().top + scrollY - 12; window.scrollTo({ top: y, behavior: 'smooth' }); }, 60); });
 $('#rvs').addEventListener('click', e => { const b = e.target.closest('[data-rv]'); if (!b) return; const r = REVIEWS[+b.dataset.rv]; ev('review', null, r.trip);
@@ -3029,6 +3055,7 @@ $('#q').addEventListener('input', e => { if (e.isComposing || qComposing || zhuy
 // 出發日區間：像訂房網站，選了最早出發日，第二格就從那天開始選（吳頡霖 12/1）
 const addDays = (v, n) => { const d = new Date(v + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function dMins() { const n = new Date(), td = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); $('#dFrom').min = td; $('#dTo').min = $('#dFrom').value || td; }
+['#dFrom', '#dTo'].forEach(s => $(s).addEventListener('click', e => { try { e.target.showPicker(); } catch (x) {} }));   // 12/11：點日期框任何地方都跳日曆（電腦版原本要點小圖示）
 $('#dFrom').addEventListener('change', () => { mon = '全部'; const f = $('#dFrom').value;
   if (f && (!$('#dTo').value || $('#dTo').value < f)) $('#dTo').value = addDays(f, 7);   // 先帶一週，客人再改
   dMins(); setup(); if (f) setTimeout(() => { try { $('#dTo').showPicker(); } catch (e) { $('#dTo').focus(); } }, 150); });
