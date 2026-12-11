@@ -26,15 +26,6 @@
 "photos": 7,
 "days": 5
 },
-"1vc4fcTQkLBjllpk_Q80oJKxxn3T_AOeH": {
-"version": "2026-11-12 09:57",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "舊-限1219. 1228(7G星悅)九州精彩五日.pdf",
-"photos": 16,
-"days": 5
-},
 "1WZEt18t_522OdGgR-oVwCez96LauU88b": {
 "version": "2026-09-09 15:44",
 "v": 8,
@@ -2929,5 +2920,32 @@
 "name": "紐西蘭南北島精彩13天(星宇航空).pdf",
 "photos": 0,
 "days": 0
+},
+"17-UAGcrYiyJiquEX4MXMZeHjlP6rRWku": {
+"version": "2026-11-23 14:11",
+"v": 8,
+"ok": false,
+"why": "天數 6≠5、天數不連續",
+"name": "(TR酷航午晚)雪壁+紫藤雙溫泉五日.pdf",
+"photos": 0,
+"days": 0
+},
+"1CJsgXvIB86yB1_gQqxVwoX6OGKXnCQYi": {
+"version": "2026-10-30 12:28",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(TR早午)雪壁+芝櫻五雙溫泉五日.pdf",
+"photos": 14,
+"days": 5
+},
+"1lV-Ljj2knbOqR0-7arEUiphHMSg-dBKC": {
+"version": "2026-12-02 14:52",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "2.(TR午晚)東京豪華三溫泉五日.pdf",
+"photos": 12,
+"days": 5
 }
 }
