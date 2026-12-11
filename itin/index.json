@@ -2294,15 +2294,6 @@
 "photos": 12,
 "days": 6
 },
-"1Es7Yjz3vkYtxvF9L6ZxXakH4oYZZbVz2": {
-"version": "2026-10-30 13:00",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "(CX國泰)名古屋點燈樹冰雙溫泉五日.pdf",
-"photos": 15,
-"days": 5
-},
 "1mi_TiSaMB_CBNqqOpzd63bNm9sTCKLjd": {
 "version": "2026-12-04 13:35",
 "v": 8,
@@ -2923,5 +2914,20 @@
 "name": "7.(TR酷航)北海道花田六日.pdf",
 "photos": 18,
 "days": 6
+},
+"15iyWCxoPJ1UvG_bW-kn11Z9NXv5ixn_5": {
+"version": "2026-12-10 18:12",
+"v": 8,
+"ok": false,
+"why": "下載不到"
+},
+"1kfocgGkQMxZIpJ4wTUVQgcjeGGa4MVf3": {
+"version": "2026-12-10 16:56",
+"v": 8,
+"ok": false,
+"why": "天數 11≠13、天數不連續",
+"name": "紐西蘭南北島精彩13天(星宇航空).pdf",
+"photos": 0,
+"days": 0
 }
 }
