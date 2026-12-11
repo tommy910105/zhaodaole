@@ -2139,7 +2139,7 @@ const NKW = new Map(); let nkwSrc = null;
 const nkwOf = t => { const id = t.pdf && t.pdf.fileId; if (!id || !KW || !KW[id]) return ''; if (nkwSrc !== KW) { NKW.clear(); nkwSrc = KW; } let v = NKW.get(id); if (v === undefined) { v = nz(KW[id]); NKW.set(id, v); } return v; };
 const HAY = new WeakMap();
 // 行程表裡「名字剛好包含地名」的詞不算：搜宮崎（九州）不要跑出寫了「宮崎駿」的東北團（吳頡霖 12/1）
-const KW_FALSE = { 宮崎: ['宮崎駿'], 京都: ['東京都'],   // 12/11：搜京都混進東京團（東京都廳、東京都內）
+const KW_FALSE = { 宮崎: ['宮崎駿'], 京都: ['東京都', '小京都'],   // 12/11：搜京都混進東京團（東京都廳、東京都內）
   // 12/2 全站比對：同一區裡行程表會撞名的寫法（不是真的去那個國家）
   希臘: ['希臘古典', '希臘風格', '希臘人口中', '小希臘', '歷經希臘'], 寮國: ['臨寮國'], 泰國: ['泰國和美國'], 埃及: ['埃及市集', '埃及與近東', '古埃及'], 奧地利: ['鄰近奧地利', '臨奧地利'],
   加拿大: ['加拿大等地', '加拿大後'], 瑞典: ['瑞典門'], 西班牙: ['西班牙廣場', '西班牙式'], 俄羅斯: ['白俄羅斯'], 德國: ['德國人建造'],
@@ -2268,7 +2268,7 @@ function setup() {
   $('#destWrap').hidden = !dScope;
   if (dScope) {
     const dc = countBy(T.filter(t => pass(t, 'dest')), t => t.dest), ds = Object.keys(dc).sort((a, b) => dc[b] - dc[a]);
-    if (dest !== '全部') { const k = mv(dest).filter(d => ds.includes(d)); dest = k.length ? k.join('|') : '全部'; }
+    mv(dest).forEach(d => { if (!ds.includes(d)) { ds.push(d); dc[d] = 0; } });   // 多選：選了的國家就算這個月份沒團也留著，不要偷偷拿掉
     dItems = [['全部', '全部', Object.values(dc).reduce((a, b) => a + b, 0)]].concat(ds.map(d => [d, d, dc[d]]));
     chipList($('#dests'), 'd', dItems, dest);
   }
@@ -2279,6 +2279,7 @@ function setup() {
   chipList($('#deps'), 'p', [['全部', '都可以', null]].concat(ps.map(p => [p, p, pc[p]])), dep);
   // 出發月份
   const mc = countBy(T.filter(t => pass(t, 'mon')), t => t.date.slice(0, 7)), ms = Object.keys(mc).sort(), multiY = new Set(ms.map(x => x.slice(0, 4))).size > 1;
+  mv(mon).forEach(m => { if (!ms.includes(m) && m >= todayStr.slice(0, 7)) { ms.push(m); mc[m] = 0; } }); ms.sort();
   if (mon !== '全部') { const k = mv(mon).filter(m => ms.includes(m)); mon = k.length ? k.join('|') : '全部'; }
   $('#monWrap').hidden = ms.length < 2 && mon === '全部';
   chipList($('#mons'), 'm', [['全部', '不限', null]].concat(ms.map(m => [m, monLabel(m, multiY), mc[m]])), mon);
