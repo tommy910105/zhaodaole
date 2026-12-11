@@ -13,7 +13,7 @@ fetch(API).then(function(r){return r.json()}).then(function(p){
  order.forEach(function(k){var a=g[k],f=a[0],mn=Math.min.apply(null,a.map(function(t){return t.price}));
   h+='<article class="card"><h2>'+esc(f.title)+'</h2><div class="tg">'+(f.days?'<span>'+f.days+' 天</span>':'')+(f.airline?'<span>'+esc(f.airline)+'</span>':'')+(f.depart?'<span>'+esc(dep(f.depart))+'出發</span>':'')+(noShop(f)?'<span class="ns">✓ 無購物</span>':'')+'<span class="ns">✓ 免小費</span></div>';
   h+='<p class="pr">團費 <b>'+money(mn)+'</b> 起／人</p><div class="ds">';
-  a.slice(0,6).forEach(function(t){var d=new Date(t.date+'T00:00:00'),st=t.departed?'<span class="go">已成團</span>':t.seats!=null&&t.seats<=8?'<span class="lo">剩 '+t.seats+' 位</span>':'可報名';
+  a.slice(0,6).forEach(function(t){var d=new Date(t.date+'T00:00:00'),st=(t.waitlist||t.seats!=null&&t.seats<=0)?'<span class="lo">額滿可候補</span>':t.departed?'<span class="go">已成團</span>':t.seats!=null&&t.seats<=8?'<span class="lo">剩 '+t.seats+' 位</span>':'可報名';
    h+='<a href="/#t='+encodeURIComponent(t.id)+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b>（'+W[d.getDay()]+'）<small>'+money(t.price)+'・'+st+'</small></a>'});
   if(a.length>6)h+='<a href="/#t='+encodeURIComponent(a[6].id)+'"><b>還有 '+(a.length-6)+' 個日期</b><small>看全部日期 ›</small></a>';
   h+='</div></article>'});

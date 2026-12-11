@@ -1914,7 +1914,9 @@ document.querySelectorAll('.metel').forEach(a => { a.href = 'tel:' + CONFIG.PHON
 let hotOpen = false;
 let page = 'home', lastView = 'home';   // home 首頁｜area 地區頁（選了地區自動進入）｜fav 收藏｜recent 看過的
 // 12/9：網站清單不列、但連結要看得到的團（額滿結團、已出發、大陸團）放在 PUB.hid；用團號找團一律走 tById
-const tById = id => PUB && (PUB.tours.find(x => x.id === id) || (PUB.hid || []).find(x => x.id === id));
+// 12/11：卡位的人比空位多時，公司資料的剩餘名額會是 0 或負數（例：剩 -8 位）＝客人看到的是「額滿可候補」
+const seatFix = t => { if (t && t.bookable && !t.waitlist && t.seats != null && t.seats <= 0) { t.waitlist = true; t.seats = 0; } return t; };
+const tById = id => PUB && seatFix(PUB.tours.find(x => x.id === id) || (PUB.hid || []).find(x => x.id === id));
 const HID_NOTE = { closed: '這團已截止報名。以下是報名時的行程資料，已報名的貴賓可以放心參考。', departed: '這團已經出發了。以下是這團的行程資料。', gone: '公司已更新這團的資料，最新狀況請直接問專員。' };
 async function fetchHid(ids) {
   if (!CONFIG.API_URL || !ids.length) return [];
@@ -2132,7 +2134,7 @@ const NKW = new Map(); let nkwSrc = null;
 const nkwOf = t => { const id = t.pdf && t.pdf.fileId; if (!id || !KW || !KW[id]) return ''; if (nkwSrc !== KW) { NKW.clear(); nkwSrc = KW; } let v = NKW.get(id); if (v === undefined) { v = nz(KW[id]); NKW.set(id, v); } return v; };
 const HAY = new WeakMap();
 // 行程表裡「名字剛好包含地名」的詞不算：搜宮崎（九州）不要跑出寫了「宮崎駿」的東北團（吳頡霖 12/1）
-const KW_FALSE = { 宮崎: ['宮崎駿'],
+const KW_FALSE = { 宮崎: ['宮崎駿'], 京都: ['東京都'],   // 12/11：搜京都混進東京團（東京都廳、東京都內）
   // 12/2 全站比對：同一區裡行程表會撞名的寫法（不是真的去那個國家）
   希臘: ['希臘古典', '希臘風格', '希臘人口中', '小希臘', '歷經希臘'], 寮國: ['臨寮國'], 泰國: ['泰國和美國'], 埃及: ['埃及市集', '埃及與近東', '古埃及'], 奧地利: ['鄰近奧地利', '臨奧地利'],
   加拿大: ['加拿大等地', '加拿大後'], 瑞典: ['瑞典門'], 西班牙: ['西班牙廣場', '西班牙式'], 俄羅斯: ['白俄羅斯'], 德國: ['德國人建造'],
@@ -2226,6 +2228,7 @@ function imeLog(m) {
 }
 const zhuyin = s => /[\u3100-\u312F\u31A0-\u31BF\u02CA\u02C7\u02CB\u02D9]/.test(s || '');
 function setup() {
+  if (PUB) { (PUB.tours || []).forEach(seatFix); (PUB.hid || []).forEach(seatFix); }
   if (window.__qIme || zhuyin(($('#q') || {}).value)) { imeLog('setup 跳過（選字中）'); return; }
   imeLog('setup');   // 注音還在選字：任何重畫（資料更新、關鍵字載入）都先等，選完字 compositionend 會再搜尋（吳頡霖 12/7：iPhone 打字只剩ㄅㄆㄇ）
   dropCN();
