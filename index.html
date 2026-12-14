@@ -2102,7 +2102,7 @@ const CITY_C = { 斯德哥爾摩: '瑞典', 哥本哈根: '丹麥', 奧斯陸: '
   里斯本: '葡萄牙', 雷克雅維克: '冰島', 曼徹斯特: '英國', 愛丁堡: '英國', 倫敦: '英國', 布魯塞爾: '比利時', 阿姆斯特丹: '荷蘭', 伊斯坦堡: '土耳其', 開羅: '埃及', 雪梨: '澳洲',
   墨爾本: '澳洲', 黃金海岸: '澳洲', 黃刀: '加拿大', 班夫: '加拿大', 蒙特婁: '加拿大', 尼加拉: '加拿大 美國', 華盛頓: '美國', 紐約: '美國', 洛杉磯: '美國', 舊金山: '美國',
   拉斯維加斯: '美國', 斯洛維尼: '斯洛維尼亞', 波士尼亞: '波士尼亞', 華沙: '波蘭', 克拉科夫: '波蘭', 杜拜: '阿聯' };
-const Q_SYN = { 意大利: '義大利', 克羅地亞: '克羅埃西亞', 澳大利亞: '澳洲', 斯洛文尼亞: '斯洛維尼亞', 捷克共和國: '捷克', 奧地利亞: '奧地利', 英格蘭: '英國', 蘇格蘭: '英國', 星馬: '新馬', 羅弗敦: '羅浮敦', 秘魯: '祕魯', 漢城: '首爾', 濟洲: '濟州', 西葡: '葡萄牙', 葡西: '葡萄牙', 泰北: '清邁' };
+const Q_SYN = { 長江三峽: '三峽', 長江: '三峽', 長江遊輪: '三峽', 三峽遊輪: '三峽', 意大利: '義大利', 克羅地亞: '克羅埃西亞', 澳大利亞: '澳洲', 斯洛文尼亞: '斯洛維尼亞', 捷克共和國: '捷克', 奧地利亞: '奧地利', 英格蘭: '英國', 蘇格蘭: '英國', 星馬: '新馬', 羅弗敦: '羅浮敦', 秘魯: '祕魯', 漢城: '首爾', 濟洲: '濟州', 西葡: '葡萄牙', 葡西: '葡萄牙', 泰北: '清邁' };
 // 搜「歐洲／東歐／中歐…」這種大區域：照行程到的國家判斷，不看行程表內文（北海道行程表寫「歐洲風情」不算）（吳頡霖 12/1）
 const REGION = (() => { const N = '挪威 瑞典 丹麥 芬蘭 冰島 北歐 波羅的海 愛沙尼亞 拉脫維亞 立陶宛', E = '奧地利 捷克 匈牙利 波蘭 斯洛伐克 羅馬尼亞 保加利亞 克羅埃西亞 斯洛維尼亞 波士尼亞 蒙特內哥羅 阿爾巴尼亞 北馬其頓 科索沃 塞爾維亞 巴爾幹 東歐 波羅的海 愛沙尼亞 拉脫維亞 立陶宛',
   C = '德國 奧地利 瑞士 捷克 匈牙利 波蘭 斯洛伐克 斯洛維尼亞 列支敦斯登', W = '荷蘭 德國 比利時 法國 盧森堡 西歐 荷比法', S = '義大利 西班牙 葡萄牙 希臘 馬爾他 北義 南法', U = '英國 愛爾蘭 冰島';
@@ -2414,8 +2414,12 @@ function render(keep) {
   for (const [, g] of groups) { const t = g[0].dest + '|' + g[0].title, v = g.some(x => x.departed) ? 2 : g.some(x => x.paid > 0) ? 1 : 0; heat[t] = Math.max(heat[t] || 0, v); }
   for (const [, g] of groups) { const t = g[0].dest + '|' + g[0].title, v = byPrice ? minP(g) : g[0].date; if (titleKey[t] == null || v < titleKey[t]) titleKey[t] = v; }
   const cmp = (x, y) => x < y ? -1 : x > y ? 1 : 0;
+  // 12/14：有打搜尋字時，行程名稱／目的地本身就符合的排前面，只是「行程表裡有寫到」的排後面（搜長江三峽不要先跑出北疆）
+  const qws = listMode ? [] : qPar($('#q').value).rest.trim().split(/\s+/).filter(Boolean).map(w => Q_SYN[w] || w);
+  const weak = t => qws.length && !qws.every(w => /^\d/.test(w) || [t.title, t.dest, t.tourType, t.feature, countriesOf(t)].join(' ').toLowerCase().includes(w.toLowerCase())) ? 1 : 0;
   let gs = [...groups.entries()].sort((a, b) => {
     if (listMode) return lIdx(a[1]) - lIdx(b[1]) || cmp(a[1][0].date, b[1][0].date);
+    const wk = weak(a[1][0]) - weak(b[1][0]); if (wk) return wk;
     if (byPrice) return minP(a[1]) - minP(b[1]) || cmp(a[1][0].date, b[1][0].date);   // 便宜的先：不分目的地，整個由低到高（吳頡霖 11/30）
     const A = a[1][0], B = b[1][0];
     return (co.indexOf(A.category || '其他') - co.indexOf(B.category || '其他')) || (destCount[B.dest] - destCount[A.dest]) || A.dest.localeCompare(B.dest, 'zh-Hant')
