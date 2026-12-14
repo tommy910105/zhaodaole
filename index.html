@@ -2139,7 +2139,7 @@ const NKW = new Map(); let nkwSrc = null;
 const nkwOf = t => { const id = t.pdf && t.pdf.fileId; if (!id || !KW || !KW[id]) return ''; if (nkwSrc !== KW) { NKW.clear(); nkwSrc = KW; } let v = NKW.get(id); if (v === undefined) { v = nz(KW[id]); NKW.set(id, v); } return v; };
 const HAY = new WeakMap();
 // 行程表裡「名字剛好包含地名」的詞不算：搜宮崎（九州）不要跑出寫了「宮崎駿」的東北團（吳頡霖 12/1）
-const KW_FALSE = { 宮崎: ['宮崎駿'], 京都: ['東京都', '小京都'],   // 12/11：搜京都混進東京團（東京都廳、東京都內）
+const KW_FALSE = { 宮崎: ['宮崎駿'], 京都: ['東京都', '小京都'], 三峽: ['小三峽'],   // 12/11：搜京都混進東京團（東京都廳、東京都內）
   // 12/2 全站比對：同一區裡行程表會撞名的寫法（不是真的去那個國家）
   希臘: ['希臘古典', '希臘風格', '希臘人口中', '小希臘', '歷經希臘'], 寮國: ['臨寮國'], 泰國: ['泰國和美國'], 埃及: ['埃及市集', '埃及與近東', '古埃及'], 奧地利: ['鄰近奧地利', '臨奧地利'],
   加拿大: ['加拿大等地', '加拿大後'], 瑞典: ['瑞典門'], 西班牙: ['西班牙廣場', '西班牙式'], 俄羅斯: ['白俄羅斯'], 德國: ['德國人建造'],
@@ -2416,7 +2416,7 @@ function render(keep) {
   const cmp = (x, y) => x < y ? -1 : x > y ? 1 : 0;
   // 12/14：有打搜尋字時，行程名稱／目的地本身就符合的排前面，只是「行程表裡有寫到」的排後面（搜長江三峽不要先跑出北疆）
   const qws = listMode ? [] : qPar($('#q').value).rest.trim().split(/\s+/).filter(Boolean).map(w => Q_SYN[w] || w);
-  const weak = t => qws.length && !qws.every(w => /^\d/.test(w) || [t.title, t.dest, t.tourType, t.feature, countriesOf(t)].join(' ').toLowerCase().includes(w.toLowerCase())) ? 1 : 0;
+  const weak = t => qws.length && !qws.every(w => /^\d/.test(w) || (KW_FALSE[w] || []).reduce((h, x) => h.split(x).join('｜'), [t.title, t.dest, t.tourType, t.feature, countriesOf(t)].join(' ')).toLowerCase().includes(w.toLowerCase())) ? 1 : 0;
   let gs = [...groups.entries()].sort((a, b) => {
     if (listMode) return lIdx(a[1]) - lIdx(b[1]) || cmp(a[1][0].date, b[1][0].date);
     const wk = weak(a[1][0]) - weak(b[1][0]); if (wk) return wk;
