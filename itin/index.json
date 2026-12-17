@@ -351,7 +351,7 @@
 "days": 5
 },
 "1-E0FScexS-ZFw53sE4_csygUgCEGalXk": {
-"version": "2026-12-04 14:57",
+"version": "2026-12-16 14:04",
 "v": 8,
 "ok": false,
 "why": "抓不到每天的行程",
@@ -692,15 +692,6 @@
 "photos": 8,
 "days": 9
 },
-"1iZihdpKnC_EwlSkygydkj3Kcy53bHWAC": {
-"version": "2026-11-27 15:48",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "限0120.0127_精彩吉隆坡6D4N-亞航.pdf",
-"photos": 9,
-"days": 5
-},
 "1Zhizxl_aI1JtZVfNCAuqtODBO58k_Fd7": {
 "version": "2026-11-23 08:27",
 "v": 8,
@@ -846,7 +837,7 @@
 "days": 0
 },
 "1wKT4QTGgYg3HRq78K-E4w-jM8AIB6dt0": {
-"version": "2026-11-24 15:20",
+"version": "2026-12-17 15:29",
 "v": 8,
 "ok": true,
 "why": "",
@@ -1520,15 +1511,6 @@
 "photos": 10,
 "days": 10
 },
-"1anTu1yByS-S4v-oiaGMdIFHzkjLp7WVj": {
-"version": "2026-12-02 15:06",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "0307限定(高雄出發)東京超值六日.pdf",
-"photos": 10,
-"days": 6
-},
 "1FhYyNsZGUNw9XRNS1MSsdp9FzwWot-e-": {
 "version": "2026-10-02 01:01",
 "v": 8,
@@ -1647,11 +1629,11 @@
 "days": 5
 },
 "1xhq3RXnS9N7BNZcPPHV7vl_CJ3A6mxPM": {
-"version": "2026-12-03 15:51",
+"version": "2026-12-17 10:38",
 "v": 8,
 "ok": true,
 "why": "",
-"name": "2.(JX星宇)東北精彩五日.pdf",
+"name": "1.(JX星宇)東北精彩五日.pdf",
 "photos": 11,
 "days": 5
 },
@@ -1971,7 +1953,7 @@
 "days": 9
 },
 "1UmGiKIyvq0xyQVJehXRzxLXUkbTRynjN": {
-"version": "2026-12-15 13:16",
+"version": "2026-12-17 08:41",
 "v": 8,
 "ok": true,
 "why": "",
@@ -1998,7 +1980,7 @@
 "days": 11
 },
 "1Cwtc4jgNVscXkA4_Vzux_th0CuJAlb2F": {
-"version": "2026-12-15 13:16",
+"version": "2026-12-17 08:38",
 "v": 8,
 "ok": true,
 "why": "",
@@ -2663,15 +2645,6 @@
 "photos": 1,
 "days": 6
 },
-"18Op4gGlVX5tgL5k-wC6jZEpwwqiyid58": {
-"version": "2026-12-03 16:04",
-"v": 8,
-"ok": false,
-"why": "天數 1≠8、天數不連續",
-"name": "冬季限定東北三大樹冰中央全覽三溫泉八日.pdf",
-"photos": 0,
-"days": 0
-},
 "1P1WxbIXUq51T-2xaiqsvoiJXqnokG2hx": {
 "version": "2026-01-30 20:09",
 "v": 8,
@@ -2718,7 +2691,7 @@
 "days": 0
 },
 "17-UAGcrYiyJiquEX4MXMZeHjlP6rRWku": {
-"version": "2026-12-15 13:16",
+"version": "2026-12-17 08:38",
 "v": 8,
 "ok": false,
 "why": "天數 6≠5、天數不連續",
@@ -2727,7 +2700,7 @@
 "days": 0
 },
 "1CJsgXvIB86yB1_gQqxVwoX6OGKXnCQYi": {
-"version": "2026-12-15 13:16",
+"version": "2026-12-17 08:38",
 "v": 8,
 "ok": true,
 "why": "",
@@ -2763,7 +2736,7 @@
 "days": 5
 },
 "1DuCqkxzmxHPW1VsXi91qApScf42IovWH": {
-"version": "2026-12-15 13:16",
+"version": "2026-12-17 08:38",
 "v": 8,
 "ok": true,
 "why": "",
@@ -2914,5 +2887,47 @@
 "name": "(正航)北海道賞楓五日.pdf",
 "photos": 14,
 "days": 5
+},
+"1Es7Yjz3vkYtxvF9L6ZxXakH4oYZZbVz2": {
+"version": "2026-10-30 13:00",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "(CX國泰)名古屋點燈樹冰雙溫泉五日.pdf",
+"photos": 15,
+"days": 5
+},
+"1nkI7vhAvK5Ecxi72imBjSxkImb0YEC_G": {
+"version": "2026-12-17 12:36",
+"v": 8,
+"ok": false,
+"why": "下載不到"
+},
+"1bj0TYfIz_Qq1IfaM9BG09xS3j-96gMY3": {
+"version": "2026-12-16 13:20",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "1.(高雄出發)東京超值溫泉六日.pdf",
+"photos": 14,
+"days": 6
+},
+"1GxR7VC2O7GMdpl9TAVbu-gSPh9TNpZZm": {
+"version": "2023-04-14 12:18",
+"v": 8,
+"ok": false,
+"why": "抓不到每天的行程",
+"name": "星野集團-磐梯山溫泉飯店-2022年版-冬季.pdf",
+"photos": 0,
+"days": 0
+},
+"1sHadvd_BQ37ei5Y7st6rrF1bZjDwVMZH": {
+"version": "2026-12-17 14:16",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "[布達佩斯進出]精彩小東歐10日*東航MU.pdf",
+"photos": 13,
+"days": 10
 }
 }
