@@ -899,6 +899,8 @@ header .hero .meln{padding:7px 14px;font-size:14px}
 .sair button{flex:0 0 auto;border:1.5px solid #ddd;background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;color:#555;min-height:36px}
 .sair button[aria-pressed=true]{border-color:var(--red,#b81846);color:var(--red,#b81846);background:#fff4f6}
 .d .sx{font-size:12px;color:#666;margin-top:2px}
+.shint{margin:0 15px 8px;background:#fff8e6;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.5;color:#7a5300}
+.sib button i.sv{color:var(--red,#b81846);font-weight:700}
 /* 12/18 簡單找團 */
 .easy{background:#fff;border-radius:18px;padding:16px 16px 14px;margin:14px 0;box-shadow:0 4px 18px rgba(0,0,0,.06)}
 .easy .hh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.easy .hh small{color:#888;font-size:13px}
@@ -2479,18 +2481,26 @@ let showAll = {};
 let listParts = [], listShown = 0, listIO = null;
 // 12/18 主題瀏覽：同一個目的地、同一個主題（動態的團型：滑雪、冰柱節、櫻花…）不管航空、出發地、行程表版本，列表只放一張卡，
 // 點進卡片再挑航空、日期。先從首爾開始（吳頡霖），要加其他目的地就把名字加進 SERIES_DEST。
-const SERIES_DEST = new Set(['首爾']);
-let seriesMode = 'theme'; const sAir = {};
+// 12/18 全部目的地：①行程名稱寫「主題」的（首爾「滑雪」、「釜慶邱」釜山…）同目的地同主題合一張；
+// ②其他行程照 series.json（逐份比對每日行程的景點：景點相同、只差航空／出發地／轉機多一天的才合併；樂活／精彩／豪華不同等級不合）
+let SER = {}; fetch('series.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => { SER = j || {}; if (PUB) render(); }).catch(() => {});
+let seriesMode = 'theme'; const sAir = {}, sDays = {};
+const seriesKeyOf = t => { if (t.tourType && !/結團/.test(t.tourType) && String(t.title).includes('「' + t.tourType + '」')) return 'S|' + t.category + '|' + t.dest + '|' + t.tourType;
+  if (t.pdf && SER[t.pdf.name]) return 'C|' + SER[t.pdf.name]; return null; };
 const seriesOn = () => { if (seriesMode !== 'theme' || page === 'fav' || page === 'recent') return false; const qp = qPar($('#q').value); return !qp.rng && !qp.rest.split(/\s+/).some(w => /^\d{1,2}[\/\-.]\d{1,2}$|^\d{1,2}月\d{1,2}日?$|^\d{4}$/.test(w)); };   // 打了特定日期就直接列團期
-const isSeries = t => SERIES_DEST.has(t.dest) && !!t.tourType && !/結團/.test(t.tourType);
 const seriesTitle = g => { const c = {}; g.forEach(t => { if (/｜/.test(t.title)) return; const n = String(t.title).replace(/[一二三四五六七八九十\d]+\s*[日天](遊)?/, '').replace(/」\s*-\s*/, '」＋').replace(/-$/, ''); c[n] = (c[n] || 0) + 1; });
   const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return best ? best[0] : `${g[0].dest}「${g[0].tourType}」`; };
+// 合併卡的名稱：最常見的行程名稱，把天數換成範圍（超值[巴爾幹8國17～18天]）
+const NUMC = '〇一二三四五六七八九十';
+const clusterTitle = g => { const c = {}; g.forEach(t => { if (!/｜/.test(t.title)) c[t.title] = (c[t.title] || 0) + 1; }); const best = (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [g[0].title])[0];
+  const r = rngTxt(g.map(x => x.days)); if (!r || !r.includes('～')) return best;
+  return /\d+\s*[日天]/.test(best) ? best.replace(/\d+(\s*[日天])/, r + '$1') : best.replace(/[一二三四五六七八九十]{1,2}(日|天)/, r + '$1'); };
 const rngTxt = a => { const u = [...new Set(a.filter(x => x != null && x !== ''))].sort((x, y) => x - y); return !u.length ? '' : u.length === 1 ? String(u[0]) : u[0] + '～' + u[u.length - 1]; };
 function render(keep) {
   const rows = filtered(), groups = new Map(), sOn = seriesOn();
   let anySeries = false;
-  for (const t of rows) { const ser = isSeries(t); if (ser) anySeries = true; const k = sOn && ser ? 'S|' + t.category + '|' + t.dest + '|' + t.tourType : groupKey(t); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
-  for (const [k, g] of groups) if (k.startsWith('S|')) g.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.price - b.price);
+  for (const t of rows) { const sk = seriesKeyOf(t); if (sk) anySeries = true; const k = sOn && sk ? sk : groupKey(t); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+  for (const [k, g] of groups) if (/^[SC]\|/.test(k)) g.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.price - b.price);
   const byPrice = $('#fSort').value === 'price', co = catOrder(), listMode = page === 'fav' || page === 'recent', L = listMode ? listOf(page) : [];
   const lIdx = g => { const i = L.findIndex(it => itMatch(it, g[0])); return i < 0 ? 999 : i; };
   const minP = g => Math.min(...g.map(t => t.price));
@@ -2544,15 +2554,17 @@ function render(keep) {
     const ok = offerKind(g), lim = showAll[k] ? g.length : 8, promos = [...new Set(g.flatMap(t => t.promos || []))].filter(p => ok === 'none' || !isEarlyP(p));
     const ph = photoOf(f), cov = ph ? `<button class="cimg" type="button" data-id="${esc(g[0].id)}" aria-label="看 ${esc(f.title)}" style="background:var(--soft) center/cover no-repeat url('${esc(ph)}')"></button>` : '';
     const dm = !ph && f.pdf && f.pdf.fileId ? `<button class="dm" type="button" data-id="${esc(g[0].id)}" aria-label="看 ${esc(f.title)} 行程表"><img src="https://lh3.googleusercontent.com/d/${encodeURIComponent(f.pdf.fileId)}=w300" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://drive.google.com/thumbnail?id=${encodeURIComponent(f.pdf.fileId)}&sz=w300'}else this.parentNode.remove()"></button>` : '';
-    const isS = k.startsWith('S|'), sAirs = isS ? [...new Set(g.map(x => x.airline).filter(Boolean))] : [], gv = isS && sAir[k] ? g.filter(x => x.airline === sAir[k]) : g;
+    const isS = /^[SC]\|/.test(k) && new Set(g.map(groupKey)).size > 1, sAirs = isS ? [...new Set(g.map(x => x.airline).filter(Boolean))] : [], sDs = isS ? [...new Set(g.map(x => x.days).filter(Boolean))].sort((a, b) => a - b) : [];
+    const gv = isS ? g.filter(x => (!sAir[k] || x.airline === sAir[k]) && (!sDays[k] || x.days === sDays[k])) : g;
     const df = isS ? null : diffOf(f), ft = featOf(f);
     const qw = qPar($('#q').value).rest.trim().split(/\s+/).filter(Boolean).map(w => Q_SYN[w] || w), via = qw.filter(w => countriesOf(f).includes(w) && !(f.title + f.dest).includes(w));
-    html += `<article class="card">${cov}<div class="ch">${dm}<div class="cht"><h2>${esc(isS ? seriesTitle(g) : f.title)}</h2><div class="tags">${byPrice && !listMode ? `<span class="dtag">${esc(f.dest)}</span>` : ''}${isS ? `<span>${rngTxt(g.map(x => x.days)) || '?'} 天</span><span>${esc([...new Set(g.map(x => depTxt(x.depart)).filter(Boolean))].join('、'))}出發</span><span>${esc(sAirs.join('・'))}</span>` : `${f.days ? `<span>${f.days} 天</span>` : '<span>天數待確認</span>'}<span>${esc(f.airline)}</span>${f.feature ? `<span>${esc(f.feature)}</span>` : ''}${shiftTxt(f) ? `<span>${shiftTxt(f)}</span>` : ''}${f.depart ? `<span>${esc(depTxt(f.depart))}出發</span>` : ''}`}${promos.map(p => `<span>${esc(p)}</span>`).join('')}${noShop(f) ? '<span class="tns">✓ 無購物</span>' : ''}${g.some(x => x.departed && x.bookable) ? '<span class="tgo">✓ 有已成團日期</span>' : ''}${themeOf(f).includes('直飛') ? '<span class="tdir">✈ 直飛</span>' : ''}${esun(f) ? '<span class="tesun">💳 玉山卡每人折 1,000</span>' : ''}</div></div>
+    html += `<article class="card">${cov}<div class="ch">${dm}<div class="cht"><h2>${esc(isS ? (k.startsWith('S|') ? seriesTitle(g) : clusterTitle(g)) : f.title)}</h2><div class="tags">${byPrice && !listMode ? `<span class="dtag">${esc(f.dest)}</span>` : ''}${isS ? `<span>${rngTxt(g.map(x => x.days)) || '?'} 天</span><span>${esc([...new Set(g.map(x => depTxt(x.depart)).filter(Boolean))].join('、'))}出發</span><span>${esc(sAirs.join('・'))}</span>` : `${f.days ? `<span>${f.days} 天</span>` : '<span>天數待確認</span>'}<span>${esc(f.airline)}</span>${f.feature ? `<span>${esc(f.feature)}</span>` : ''}${shiftTxt(f) ? `<span>${shiftTxt(f)}</span>` : ''}${f.depart ? `<span>${esc(depTxt(f.depart))}出發</span>` : ''}`}${promos.map(p => `<span>${esc(p)}</span>`).join('')}${noShop(f) ? '<span class="tns">✓ 無購物</span>' : ''}${g.some(x => x.departed && x.bookable) ? '<span class="tgo">✓ 有已成團日期</span>' : ''}${themeOf(f).includes('直飛') ? '<span class="tdir">✈ 直飛</span>' : ''}${esun(f) ? '<span class="tesun">💳 玉山卡每人折 1,000</span>' : ''}</div></div>
       ${ok === 'all' ? `<div class="from offer"><div><span class="ol">${esc(offerLabel(g[0]))}</span><b>${money(minP(g))}<small>起／人</small></b><span class="oo">${offerLine(g.find(x => x.price === minP(g)))}</span></div>`
         : `<div class="from">${ok === 'some' ? `<span class="ol">部分日期${/早鳥/.test(offerLabel(g.find(saveOf))) ? '早鳥' : '促銷'}</span>` : ''}<small>團費</small><b>${money(minP(g))}</b><small>起</small>`}<button type="button" class="favb" data-fav="${esc(f.id)}" aria-pressed="false" aria-label="收藏這個行程">♡</button></div></div>
       ${via.length ? `<p class="via">📍 這個行程有到${via.map(esc).join('、')}</p>` : ''}${(() => { const hay = [f.title, f.dest, f.tourType, f.feature, countriesOf(f)].join(' '); const inPdf = qw.filter(w => w.length >= 2 && !hay.includes(w) && kwOf(f).includes(w)); return inPdf.length ? `<p class="via">📄 行程表裡有寫到「${inPdf.map(esc).join('、')}」</p>` : ''; })()}
       ${df ? `<p class="diff"><b>這團的不同：</b>${df.map(esc).join('・')}</p>` : ft.length ? `<p class="feat">✦ ${ft.map(esc).join('・')}</p>` : ''}
-      ${isS ? `<p class="snote">共 ${g.length} 個出發日・不同航空、出發日的航班和景點可能略有不同，點日期就看那一團的完整行程</p>${sAirs.length > 1 ? `<div class="sair" role="group" aria-label="選航空">${[['', '全部航空'], ...sAirs.map(a => [a, a])].map(([a, l]) => `<button type="button" data-sair="${esc(k)}" data-a="${esc(a)}" aria-pressed="${(sAir[k] || '') === a}">${esc(l)}</button>`).join('')}</div>` : ''}` : ''}
+      ${isS && k.startsWith('C|') && sDs.length > 1 ? `<p class="shint">💡 ${sDs.join('天與')}天的主要景點相同，因為航班、轉機安排不同，天數略有差異</p>` : ''}
+      ${isS ? `<p class="snote">共 ${g.length} 個出發日・不同航空、出發日的航班和景點可能略有不同，點日期就看那一團的完整行程</p>${sDs.length > 1 ? `<div class="sair" role="group" aria-label="選天數">${[[0, '全部天數'], ...sDs.map(d => [d, d + ' 天・' + money(Math.min(...g.filter(x => x.days === d).map(x => x.price))).replace('NT$', '$') + ' 起'])].map(([d, l]) => `<button type="button" data-sdays="${esc(k)}" data-d="${d}" aria-pressed="${(sDays[k] || 0) === d}">${esc(l)}</button>`).join('')}</div>` : ''}${sAirs.length > 1 ? `<div class="sair" role="group" aria-label="選航空">${[['', '全部航空'], ...sAirs.map(a => [a, a])].map(([a, l]) => `<button type="button" data-sair="${esc(k)}" data-a="${esc(a)}" aria-pressed="${(sAir[k] || '') === a}">${esc(l)}</button>`).join('')}</div>` : ''}` : ''}
       <div class="dates">${gv.slice(0, lim).map(x => stub(x, f, ok, isS)).join('')}</div>
       ${gv.length > lim ? `<button class="sbtn" type="button" data-more="${esc(k)}" style="margin:0 15px 14px">看全部 ${gv.length} 個出發日</button>` : ''}</article>`;
     return html; });
@@ -2782,7 +2794,8 @@ function openViewer(id, keepPdf) {
   const d = ymd(t.date), s = seatTxt(t);
   const msg = `你好，我想詢問【${t.title}】\n出發日期：${tripTxt(t, true)}${t.depart ? `\n出發地：${depTxt(t.depart)}` : ''}\n團費：${money(t.price)}／人\n團號：${t.id}\n請問目前還可以${t.bookable && !t.waitlist ? '報名' : '排候補'}嗎？`;
   const need = Math.max(0, (t.minGroup || 15) - (t.paid || 0));
-  const sib = PUB.tours.filter(x => groupKey(x) === groupKey(t) && (!$('#fSeat').checked || x.bookable || x.id === t.id)).concat(t.hid && !PUB.tours.includes(t) ? [t] : []).sort((a, b) => a.date < b.date ? -1 : 1);
+  const tsk = seriesMode === 'theme' && seriesKeyOf(t), sameG = x => tsk ? seriesKeyOf(x) === tsk : groupKey(x) === groupKey(t);   // 12/18：同系列的日期都列出來，換日期就換成那一團的行程表、天數、航班、價格
+  const sib = PUB.tours.filter(x => sameG(x) && (!$('#fSeat').checked || x.bookable || x.id === t.id)).concat(t.hid && !PUB.tours.includes(t) ? [t] : []).sort((a, b) => a.date < b.date ? -1 : 1);
   // 左邊：PDF
   const src = pdfEmbed(t.pdf);
   if (!keepPdf) {
@@ -2818,7 +2831,7 @@ function openViewer(id, keepPdf) {
       <div class="seat">${t.waitlist ? '<b class="wl">目前額滿，可排候補</b>' : !t.bookable ? '<b class="full">這團已額滿</b>' : `<b>還有 <em>${t.seats}</em> 個名額</b>`}</div>
       <div class="pmeta">${t.departed ? `<span class="gp ok">✓ 已成團，確定出發</span><span>（目前 ${t.paid} 人報名）</span>` : `<span class="gp">還差 ${need} 人成團</span><span>（目前 ${t.paid} 人報名，滿 ${t.minGroup || 15} 人就出發）</span>`}</div>
       ${t.hold && t.bookable ? `<p class="hold">💡 另有 ${t.hold} 位保留中、尚未付訂，3 天內沒付訂就會釋出。${t.waitlist ? '現在排候補很有機會，' : '名額以付訂先後為準，'}想報名建議先加 LINE 詢問！</p>` : t.bookable && t.seats != null && t.seats <= 5 ? '<p class="hold">💡 名額以付訂先後為準，想報名建議先加 LINE 詢問！</p>' : ''}</div>
-    ${sib.length > 1 ? `<p class="lab2" id="vwSib">${picking ? '點日期勾選，可以選好幾個' : '其他出發日'}</p><div class="sib">${sib.map(x => { const e = ymd(x.date); return `<button type="button" class="${x.id === t.id ? 'on' : ''} ${x.bookable ? '' : 'full'}${pick.has(x.id) ? ' pk' : ''}" data-vid="${esc(x.id)}">${e.m}/${e.d}${backOf(x) ? `<i>～${backOf(x).m}/${backOf(x).d}</i>` : ''}<small>${money(x.price).replace('NT$', '$')}</small></button>`; }).join('')}</div>` : ''}
+    ${sib.length > 1 ? `<p class="lab2" id="vwSib">${picking ? '點日期勾選，可以選好幾個' : '其他出發日'}</p><div class="sib">${sib.map(x => { const e = ymd(x.date); return `<button type="button" class="${x.id === t.id ? 'on' : ''} ${x.bookable ? '' : 'full'}${pick.has(x.id) ? ' pk' : ''}" data-vid="${esc(x.id)}">${e.m}/${e.d}${backOf(x) ? `<i>～${backOf(x).m}/${backOf(x).d}</i>` : ''}${tsk && (x.days !== t.days || x.airline !== t.airline) ? `<i class="sv">${x.days !== t.days ? x.days + '天' : ''}${x.airline !== t.airline ? ' ' + esc(String(x.airline).replace('航空', '')) : ''}</i>` : ''}<small>${money(x.price).replace('NT$', '$')}</small></button>`; }).join('')}</div>` : ''}
     ${t.bookable || t.waitlist ? `<div class="pax" id="vwPax"><b>要去幾位？</b>${[['a', '大人'], ['c', '小孩']].map(([k, l]) => `<span class="pxr"><span>${l}</span><button type="button" data-px="${k}-" aria-label="${l}少一位">−</button><em id="px${k}">${PAX[k]}</em><button type="button" data-px="${k}+" aria-label="${l}多一位">＋</button></span>`).join('')}<small id="pxSum"></small></div>` : ''}
     <a class="btn g big lnk" data-ev="line" data-form="1" data-msg="${esc(msg)}" href="${esc(lineMsg(msg + paxTxt() + BK_FORM))}" target="_blank" rel="noopener">${t.waitlist ? '💬 LINE 排候補（很有機會）' : t.bookable ? '💬 LINE 詢問這一團' : '💬 LINE 詢問候補'}<small class="lnsub">免費諮詢，不用先報名</small></a><a class="btn big telb" href="tel:${esc(CONFIG.PHONE)}">📞 直接打電話問 ${esc(CONFIG.PHONE)}</a>
     <details class="perk"><summary><b>✓ 免小費・團費包含・🎁 每位都送</b><span>網卡等贈品、刷卡分期 0 利率${esun(t) ? '、玉山卡每人折 1,000' : ''}</span></summary><div class="perkb">
@@ -3113,7 +3126,7 @@ const closeFs = () => { $('#fs').classList.remove('open'); $('#fs').setAttribute
 $('#fBtn').addEventListener('click', openFs); $('#allBtn').addEventListener('click', openFs);
 $('#fsX').addEventListener('click', closeFs); $('#fsScrim').addEventListener('click', closeFs);
 $('#fsGo').addEventListener('click', () => { closeFs(); $('#count').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-$('#list').addEventListener('click', e => { const sa = e.target.closest('[data-sair]'); if (sa) { sAir[sa.dataset.sair] = sa.dataset.a; render(true); return; } const m = e.target.closest('[data-more]'); if (m) { showAll[m.dataset.more] = true; render(true); return; } const b = e.target.closest('[data-id]'); if (!b) return; if (picking && b.classList.contains('d')) { togglePick(b.dataset.id); return; } openViewer(b.dataset.id); });
+$('#list').addEventListener('click', e => { const sa = e.target.closest('[data-sair]'); if (sa) { sAir[sa.dataset.sair] = sa.dataset.a; render(true); return; } const sd = e.target.closest('[data-sdays]'); if (sd) { sDays[sd.dataset.sdays] = +sd.dataset.d; render(true); return; } const m = e.target.closest('[data-more]'); if (m) { showAll[m.dataset.more] = true; render(true); return; } const b = e.target.closest('[data-id]'); if (!b) return; if (picking && b.classList.contains('d')) { togglePick(b.dataset.id); return; } openViewer(b.dataset.id); });
 let qT = null, qE = null, qComposing = false;
 // 注音／拼音還在選字時不要搜尋，不然 iPhone 的選字列會被打斷（打不出中文）
 // 12/8 除錯：搜尋框打 imedebug 會在左上角顯示輸入法事件（再打一次關掉），給吳頡霖截圖用
