@@ -1,4 +1,5 @@
 # 每日行程文字版：把網站上在賣的行程表 PDF 拆成每天的行程、航班、費用、自費，照片一起整理（tools/itin_build.py）
+# 讀完行程表後，再跑 tools/series_build.py 比對哪些行程是同一個行程的不同版本（12/18）
 # 每 3 小時跑一次；沒有新的或改版的行程表就幾秒結束。第一次全部讀完需要跑幾輪。
 name: 每日行程文字版
 on:
@@ -32,11 +33,18 @@ jobs:
           MINUTES: '140'
           LIMIT: ${{ github.event.inputs.limit }}
         run: python tools/itin_build.py
+      - name: 行程系列自動檢查（主題瀏覽：同一個行程的不同版本合成一張卡）
+        continue-on-error: true
+        env:
+          API_URL: https://script.google.com/macros/s/AKfycbwsW3FBWyJ-yZiw6OrHiQSr2edNOTff7XGFr_6hNVi038vHfvYbj422yn2ewPud1sb2Jw/exec
+          OUT: itin
+        run: python tools/series_build.py
       - name: 存回網站
         run: |
           git config user.name "itin-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add itin
+          git add series.json tools/series_report.md 2>/dev/null || true
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git commit -q -m "每日行程文字版自動更新"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
