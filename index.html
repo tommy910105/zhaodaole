@@ -2485,7 +2485,8 @@ let listParts = [], listShown = 0, listIO = null;
 // ②其他行程照 series.json（逐份比對每日行程的景點：景點相同、只差航空／出發地／轉機多一天的才合併；樂活／精彩／豪華不同等級不合）
 let SER = {}; fetch('series.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : {}).then(j => { SER = j || {}; if (PUB) render(); }).catch(() => {});
 let seriesMode = 'theme'; const sAir = {}, sDays = {};
-const seriesKeyOf = t => { if (t.tourType && !/結團/.test(t.tourType) && String(t.title).includes('「' + t.tourType + '」')) return 'S|' + t.category + '|' + t.dest + '|' + t.tourType;
+const TIER_TT = /^(精彩|豪華|超值|樂活|經典|特惠|全覽|歡樂|快閃|高:精彩|精彩Ｎ)$/;
+const seriesKeyOf = t => { if (t.tourType && !/結團/.test(t.tourType) && (String(t.title).includes('「' + t.tourType + '」') || (!t.pdf && /｜/.test(t.title) && !TIER_TT.test(t.tourType) && PUB && PUB.tours.some(x => x.dest === t.dest && x.tourType === t.tourType && String(x.title).includes('「' + t.tourType + '」'))))) return 'S|' + t.category + '|' + t.dest + '|' + t.tourType;
   if (t.pdf && SER[t.pdf.name]) return 'C|' + SER[t.pdf.name]; return null; };
 const seriesOn = () => { if (seriesMode !== 'theme' || page === 'fav' || page === 'recent') return false; const qp = qPar($('#q').value); return !qp.rng && !qp.rest.split(/\s+/).some(w => /^\d{1,2}[\/\-.]\d{1,2}$|^\d{1,2}月\d{1,2}日?$|^\d{4}$/.test(w)); };   // 打了特定日期就直接列團期
 const seriesTitle = g => { const c = {}; g.forEach(t => { if (/｜/.test(t.title)) return; const n = String(t.title).replace(/[一二三四五六七八九十\d]+\s*[日天](遊)?/, '').replace(/」\s*-\s*/, '」＋').replace(/-$/, ''); c[n] = (c[n] || 0) + 1; });
