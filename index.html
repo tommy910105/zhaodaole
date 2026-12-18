@@ -893,6 +893,14 @@ header .hero .meln{padding:7px 14px;font-size:14px}
 .sib button i{display:block;font-style:normal;font-size:.72em;opacity:.75}
 .d .rt{font-size:12px;color:#777;margin-top:1px}
 .kv small.bk{display:block;color:#888;font-size:.8em}
+/* 12/18 簡單找團 */
+.easy{background:#fff;border-radius:18px;padding:16px 16px 14px;margin:14px 0;box-shadow:0 4px 18px rgba(0,0,0,.06)}
+.easy .hh{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.easy .hh small{color:#888;font-size:13px}
+.ezr{margin-top:10px}.ezr p{margin:0 0 6px;font-weight:700;font-size:15px}
+.ezr .chip{min-height:40px;font-size:15px}
+.ezs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.ezs::-webkit-scrollbar{display:none}.ezs .chip{flex:0 0 auto}
+.ezgo{display:block;width:100%;margin-top:14px;min-height:50px;font-size:17px;background:var(--red,#b81846);border-color:var(--red,#b81846);color:#fff}.ezgo:disabled{opacity:.55}
+.ezhelp{display:block;text-align:center;margin-top:10px;color:var(--red,#b81846);font-weight:700;text-decoration:none}
 /* 12/18 大字模式 */
 html.bigtxt body{zoom:1.15}
 #bigT{border:1.5px solid var(--red,#b81846);background:#fff;color:var(--red,#b81846);border-radius:999px;padding:4px 10px;font-weight:700;font-size:14px;cursor:pointer;min-height:36px;margin-right:6px}
@@ -927,6 +935,15 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
   <section class="panel" aria-label="搜尋">
     <div class="sync" id="sync"><span id="syncTxt">讀取中…</span></div>
     <div class="qbar" id="qbar"></div>
+    <div class="easy" id="easy" hidden aria-label="簡單找團">
+      <div class="hh"><b>簡單找團</b><small>選一選，馬上知道有幾團</small></div>
+      <div class="ezr"><p>📍 從哪裡出發</p><div class="chips" id="ezDep"></div></div>
+      <div class="ezr"><p>🌏 想去哪裡</p><div class="chips" id="ezCat"></div></div>
+      <div class="ezr"><p>📅 什麼時候出發</p><div class="chips ezs" id="ezMon"></div></div>
+      <div class="ezr"><p>💰 每人預算</p><div class="chips" id="ezMax"></div></div>
+      <button type="button" class="btn big ezgo" id="ezGo">🔍 查看符合的行程</button>
+      <a class="ezhelp" id="ezLine" href="#" target="_blank" rel="noopener" data-ev="line">不知道怎麼選？請頡霖幫我找 ›</a>
+    </div>
     <div class="regs" id="regs" hidden><div class="hh"><b>想去哪一區？</b><button type="button" id="regAll">查看所有地區 ›</button></div><div class="hgrid dgrid" id="regGrid"></div></div>
     <div class="hot" id="hotWrap">
       <div class="hh"><b><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 9h17M3.5 15h17M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>熱門地區</b><button type="button" id="allBtn">查看所有地區 ›</button></div>
@@ -1030,7 +1047,7 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
       <label class="tog"><input type="checkbox" id="fSeat" checked>只看還可以報名的</label>
       <div class="sels">
         <select id="fStat" aria-label="報名狀況"><option value="">報名狀況不限</option><option value="any">已有人報名</option><option value="five">已付訂 5 人以上</option><option value="go">已成團</option><option value="last">最後名額（剩 8 位內）</option></select>
-        <select id="fPrice" aria-label="價格" class="priceSel"><option value="">價格不限</option><option value="0-30000">3 萬以下</option><option value="30000-50000">3～5 萬</option><option value="50000-100000">5～10 萬</option><option value="100000-99999999">10 萬以上</option></select>
+        <select id="fPrice" aria-label="價格" class="priceSel"><option value="">價格不限</option><option value="0-30000">3 萬以下</option><option value="30000-50000">3～5 萬</option><option value="50000-100000">5～10 萬</option><option value="100000-99999999">10 萬以上</option><option value="0-50000">5 萬以下</option><option value="0-80000">8 萬以下</option></select>
         <select id="fSort" aria-label="排序"><option value="date">依出發日</option><option value="price">價格低到高</option></select>
       </div>
     </div>
@@ -2353,6 +2370,7 @@ function setup() {
   const homeIdle = view() === 'home' && !hol && dep === '全部' && mon === '全部' && theme === '全部' && !$('#q').value.trim() && !($('#fPrice').value || $('#fStat').value || $('#dFrom').value || $('#dTo').value) && !PK;
   const rg = REGS.map(([c, l, ph]) => { const r = T.filter(t => (t.category || '') === c); return [c, l, ph, new Set(r.map(groupKey)).size]; }).filter(x => x[3] > 0);
   $('#regs').hidden = !homeIdle || !rg.length; if (homeIdle && rg.length) $('#hotWrap').hidden = true;
+  $('#easy').hidden = !homeIdle; if (homeIdle) ezUI();
   $('#regGrid').innerHTML = rg.map(([c, l, ph, g]) => `<button type="button" data-reg="${esc(c)}"><img src="${esc(phUrl(DEST_PH[ph], 640))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="dn">${esc(l)}<small>${g} 個行程</small></span></button>`).join('');
   const idleList = homeIdle && !homeAll && !picking; document.body.classList.toggle('idle', idleList);
   $('#allBox').hidden = !idleList; if (idleList) $('#allGo').textContent = `看全部 ${new Set(T.map(groupKey)).size} 個行程`;
@@ -3150,6 +3168,35 @@ $('#vwInfo').addEventListener('click', e => { const b = e.target.closest('[data-
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeViewer(); closeFs(); } });
 // 手機「返回」鍵：先關行程頁，再回首頁
 // 12/18：按「回列表」是我們自己叫 history.back()，那次 popstate 不能當成「返回首頁」（之前會把日本、2 月這些條件清掉）
+// 12/18 簡單找團（首頁）：出發地、想去哪、月份、預算，一邊選一邊算有幾團；按下去就用原本的篩選列出來
+const EZ = { dep: '全部', cat: '全部', mon: '全部', max: 0 };
+function ezRows() { return PUB ? PUB.tours.filter(t => t.bookable && !isCN(t) && (EZ.dep === '全部' || depTxt(t.depart) === EZ.dep) && (EZ.cat === '全部' || t.category === EZ.cat)
+  && (EZ.mon === '全部' || t.date.startsWith(EZ.mon)) && (!EZ.max || t.price <= EZ.max)) : []; }
+function ezUI() {
+  if (!PUB) return;
+  const ch = (el, key, opts) => { $(el).innerHTML = opts.map(([v, l]) => `<button type="button" class="chip" data-ez="${key}" data-v="${esc(String(v))}" aria-pressed="${String(EZ[key]) === String(v)}">${esc(l)}</button>`).join(''); };
+  const deps = ['台北／桃園', '台中', '高雄'].filter(d => PUB.tours.some(t => depTxt(t.depart) === d));
+  ch('#ezDep', 'dep', [['全部', '不限'], ...deps.map(d => [d, d === '台北／桃園' ? '桃園' : d])]);
+  const cats = (PUB.categories || []).filter(c => !/中國|大陸/.test(c) && PUB.tours.some(t => t.category === c));
+  ch('#ezCat', 'cat', [['全部', '不限'], ...cats.map(c => [c, c === '長程・歐美紐澳' ? '歐洲・長程' : c])]);
+  const ms = [...new Set(PUB.tours.filter(t => t.bookable).map(t => t.date.slice(0, 7)))].sort().slice(0, 8), my = new Set(ms.map(m => m.slice(0, 4))).size > 1;
+  ch('#ezMon', 'mon', [['全部', '不限'], ...ms.map(m => [m, monLabel(m, my)])]);
+  ch('#ezMax', 'max', [[0, '不限'], [30000, '3 萬內'], [50000, '5 萬內'], [80000, '8 萬內']]);
+  const rows = ezRows(), n = new Set(rows.map(groupKey)).size;
+  $('#ezGo').textContent = n ? `🔍 查看符合的 ${n} 個行程` : '目前沒有符合的團，換個條件試試';
+  $('#ezGo').disabled = !n;
+  const lab = [EZ.dep !== '全部' ? EZ.dep + '出發' : '', EZ.cat !== '全部' ? EZ.cat : '', EZ.mon !== '全部' ? monLabel(EZ.mon, true) : '', EZ.max ? (EZ.max / 10000) + ' 萬內' : ''].filter(Boolean);
+  const msg = `你好，我想找團${lab.length ? '：' + lab.join('、') : ''}，可以幫我推薦嗎？`;
+  $('#ezLine').href = lineMsg(msg); $('#ezLine').dataset.msg = msg;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ez]'); if (b) { const k = b.dataset.ez, v = b.dataset.v; EZ[k] = k === 'max' ? +v : v; ezUI(); return; }
+  if (e.target.id !== 'ezGo') return;
+  clearPK(); page = 'home'; hot = null; theme = '全部'; hol = ''; $('#q').value = '';
+  dep = EZ.dep; cat = EZ.cat; dest = '全部'; mon = EZ.mon; $('#fPrice').value = EZ.max ? '0-' + EZ.max : ''; $('#dFrom').value = ''; $('#dTo').value = '';
+  ev('filter', null, '簡單找團:' + [EZ.dep, EZ.cat, EZ.mon, EZ.max].join('/'));
+  setup(); setTimeout(() => { const c = $('#count'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+});
 let popSkip = 0;
 // 12/18 大字模式：右上角「字 A＋」，記在這支手機
 (() => { const b = $('#bigT'); if (!b) return; const on = v => { document.documentElement.classList.toggle('bigtxt', v); b.setAttribute('aria-pressed', v); b.textContent = v ? '字 A－' : '字 A＋'; };
