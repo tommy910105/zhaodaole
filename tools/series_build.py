@@ -41,10 +41,11 @@ def sights(fid):
 def norm(name):
     n = re.sub(r'\.pdf$', '', name, flags=re.I)
     n = re.sub(r'^(NEW\s*)?適用[^\[]*', '', n)
-    n = re.sub(r'\([^)]*\)|（[^）]*）|\*[^*]*$|＊.*$', '', n)
+    n = re.sub(r'\([^)]*\)|（[^）]*）|\*[^*\[]*$|＊[^\[]*$', '', n)
     n = re.sub(r'[一二三四五六七八九十\d]+\s*[日天](遊)?', '', n)
     n = re.sub(r'晚去晚回|早去早回|午晚班機|早午班機|[A-Z]{2,3}\b|台北出發|台中出發|高雄出發|^\d+\.?\s*', '', n)
     n = re.sub(r'\d+國', '', n)
+    n = re.sub(r'台中|高雄|台北|桃園|高出|進出', '', n)   # 出發地寫在名稱裡（台中東京進出～、6.高雄東京～）
     return re.sub(r'[\s\[\]［］*＊.\-－_~～]', '', n)
 
 def main():
@@ -71,7 +72,7 @@ def main():
     def F(x):
         while par[x] != x: par[x] = par[par[x]]; x = par[x]
         return x
-    why = {}
+    why = {}; maybe = []
     for ps in groups.values():
         for i in range(len(ps)):
             for j in range(i + 1, len(ps)):
@@ -82,10 +83,13 @@ def main():
                 da = max(a['days'] or {a['D'] or 0}); db = max(b['days'] or {b['D'] or 0})
                 if a['S'] and b['S']:
                     A, B = a['S'], b['S']; jac = len(A & B) / len(A | B); dd = abs(da - db)
-                    if dd == 0 and jac >= (0.85 if same_nm else 0.95): r = f'景點相同 {jac:.0%}'
+                    if not same_nm:   # 名稱不一樣（例：京阪合掌村 vs 玩雪樹冰）就算景點很像也不自動合，列出來給人確認
+                        if jac >= 0.85 and dd <= 1: maybe.append((a['name'], b['name'], f'景點 {jac:.0%} 相同、天數差 {dd}'))
+                        continue
+                    if dd == 0 and jac >= 0.85: r = f'景點相同 {jac:.0%}'
                     elif dd == 1:
                         longer, shorter = (A, B) if da > db else (B, A)
-                        if len(longer - shorter) <= 2 and len(shorter - longer) <= 3 and jac >= (0.8 if same_nm else 0.95):
+                        if len(longer - shorter) <= 2 and len(shorter - longer) <= 3 and jac >= 0.8:
                             r = f'景點相同 {jac:.0%}，差 1 天（多半是轉機／航班）'
                 elif a['nm'] and a['nm'] == b['nm'] and a['days'] == b['days']:
                     r = '名稱、天數相同（只差航空／出發地／限定日期）'
@@ -100,10 +104,11 @@ def main():
         try: old = json.load(open('series.json', encoding='utf-8'))
         except Exception: old = {}
     # 系列編號盡量沿用舊的（用成員裡最小的檔名當基準），網站網址、收藏都不受影響
-    out = {}
-    for c in clusters:
-        olds = [old[n] for n in c if n in old]
-        sid = olds[0] if olds else 'n' + re.sub(r'[^0-9a-f]', '', __import__('hashlib').md5(c[0].encode()).hexdigest())[:8]
+    out = {}; used = set()
+    for c in sorted(clusters, key=len, reverse=True):   # 大的組先拿舊編號；拆開的組換新編號，不會又黏在一起
+        olds = [old[n] for n in c if n in old and old[n] not in used]
+        sid = max(set(olds), key=olds.count) if olds else 'n' + __import__('hashlib').md5(c[0].encode()).hexdigest()[:8]
+        used.add(sid)
         for n in c: out[n] = sid
     new_members = [n for n in out if n not in old]
     with open('series.json', 'w', encoding='utf-8') as f: json.dump(out, f, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
@@ -111,6 +116,8 @@ def main():
     L = [f'# 行程系列（主題瀏覽合併名單）', '', f'更新：{now}（台灣時間）・{len(clusters)} 組・{len(out)} 份行程表', '',
          '不該合併的兩份：寫進 tools/series_rules.json 的 "split"；該合併卻沒合的：寫進 "join"。', '']
     if new_members: L += ['## 這次新合併的', ''] + [f'- {n}' for n in sorted(new_members)] + ['']
+    maybe = [m for m in maybe if F(m[0]) != F(m[1])]
+    if maybe: L += ['## 可能是同一個行程，名稱不同所以沒有自動合併（要合併就寫進 "join"）', ''] + [f'- {a}\n  {b}\n  （{w}）' for a, b, w in sorted(maybe)] + ['']
     L += ['## 全部合併名單', '']
     for c in clusters:
         p0 = prods[c[0]]
