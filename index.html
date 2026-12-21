@@ -2538,7 +2538,9 @@ const seriesTitle = g => { const c = {}; g.forEach(t => { if (/｜/.test(t.title
   const best = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return best ? best[0] : `${g[0].dest}「${g[0].tourType}」`; };
 // 合併卡的名稱：最常見的行程名稱，把天數換成範圍（超值[巴爾幹8國17～18天]）
 const NUMC = '〇一二三四五六七八九十';
-const clusterTitle = g => { const c = {}; g.forEach(t => { if (!/｜/.test(t.title)) c[t.title] = (c[t.title] || 0) + 1; }); const best = (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [g[0].title])[0];
+// 12/21：同一張卡混了高雄、台北出發時，標題不要寫「高出*」（客人會以為整張都是高雄出發）
+const depClean = s => String(s).replace(/^\s*(高出|中出|北出|桃出|高雄出發|台中出發|台北出發)\s*[*＊~～\-－]?\s*/, '').replace(/[（(](高雄|台中|台北|桃園)(出發)?[）)]/g, '').trim();
+const clusterTitle = g => { const c = {}, multi = new Set(g.map(x => depTxt(x.depart))).size > 1; g.forEach(t => { if (/｜/.test(t.title)) return; const n = multi ? depClean(t.title) : t.title; c[n] = (c[n] || 0) + 1; }); const best = (Object.entries(c).sort((a, b) => b[1] - a[1])[0] || [g[0].title])[0];
   const r = rngTxt(g.map(x => x.days)); if (!r || !r.includes('～')) return best;
   return /\d+\s*[日天]/.test(best) ? best.replace(/\d+(\s*[日天])/, r + '$1') : best.replace(/[一二三四五六七八九十]{1,2}(日|天)/, r + '$1'); };
 const rngTxt = a => { const u = [...new Set(a.filter(x => x != null && x !== ''))].sort((x, y) => x - y); return !u.length ? '' : u.length === 1 ? String(u[0]) : u[0] + '～' + u[u.length - 1]; };
