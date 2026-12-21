@@ -915,7 +915,9 @@ html.bigtxt body{zoom:1.15}
 html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
 .hsteps{margin:14px 0 0;padding:0;list-style:none;counter-reset:st}.hsteps li{counter-increment:st;position:relative;padding:0 0 10px 34px}.hsteps li:before{content:counter(st);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--red,#b81846);color:#fff;font-weight:700;text-align:center;line-height:24px;font-size:13px}.hsteps b{display:block}
 /* 12/21 狀態說明、簡單比一比、內容比較、首頁風景卡 */
-.stleg{margin:8px 0 0;font-size:13px;color:#666;line-height:1.7;display:flex;flex-wrap:wrap;gap:4px 12px}.stleg b{color:#444}.stleg i{font-style:normal;font-weight:800}.stleg span{white-space:nowrap}.stleg .go{color:#15803d}.stleg .ok{color:var(--ink)}.stleg .wl{color:#b45309}
+.stleg{margin:8px 0 0;font-size:13px;color:#666;line-height:1.7;display:flex;flex-wrap:wrap;gap:4px 12px}.stleg b{color:#444}.stleg i{font-style:normal;font-weight:800}.stleg span{white-space:nowrap}.stleg .go{color:#15803d}.stleg .ok{color:#1d4ed8}.stleg .wl{color:#6b7280}
+.st.ok{color:#1d4ed8}.st.wl{color:#6b7280}
+.hgrid.dgrid button::after{background:linear-gradient(to top,rgba(0,0,0,.58),rgba(0,0,0,0) 48%)!important}
 .ovw{background:#fff;border-radius:16px;margin:0 0 14px;box-shadow:0 4px 18px rgba(0,0,0,.06);overflow:hidden}
 .ovw summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}.ovw summary::-webkit-details-marker{display:none}
 .ovw summary small{font-weight:600;color:#888;font-size:13px}.ovw summary:after{content:'▾';color:#999}.ovw[open] summary:after{content:'▴'}
@@ -1094,7 +1096,7 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
       <div id="themeWrap" class="fac"><p class="lab">想玩什麼</p><div class="chips" id="themes"></div></div>
       <label class="tog"><input type="checkbox" id="fSeat" checked>只看還可以報名的</label>
       <div class="sels">
-        <select id="fStat" aria-label="報名狀況"><option value="">報名狀況不限</option><option value="any">已有人報名</option><option value="five">已付訂 5 人以上</option><option value="go">確定出發（已成團）</option><option value="last">最後名額（剩 8 位內）</option></select>
+        <select id="fStat" aria-label="報名狀況"><option value="">報名狀況不限</option><option value="any">已有人報名</option><option value="five">已付訂 5 人以上</option><option value="go">已成團</option><option value="last">最後名額（剩 8 位內）</option></select>
         <select id="fPrice" aria-label="價格" class="priceSel"><option value="">價格不限</option><option value="0-30000">3 萬以下</option><option value="30000-50000">3～5 萬</option><option value="50000-100000">5～10 萬</option><option value="100000-99999999">10 萬以上</option><option value="0-50000">5 萬以下</option><option value="0-80000">8 萬以下</option></select>
         <select id="fSort" aria-label="排序"><option value="date">依出發日</option><option value="price">價格低到高</option></select>
       </div>
@@ -2016,7 +2018,7 @@ const HOT = [['韓國', t => t.category === '韓國'], ['日本', t => t.categor
   ['巴爾幹', t => /巴爾幹/.test(t.dest + t.title)], ['瑞士', t => /瑞士/.test(t.dest + t.title)], ['奧捷', t => /奧捷|奧地利・捷克|捷克/.test(t.dest + t.title)],
   ['北海道', t => /北海道/.test(t.dest)], ['土耳其', t => /土耳其/.test(t.dest + t.title)], ['希臘', t => /希臘/.test(t.dest)]];   // 順序照吳頡霖指定；12/1 大陸不能打廣告，張家界、哈爾濱換北海道、土耳其
 // 12/7 吳頡霖：首頁先選大區（歐洲、韓國、日本、東南亞），點進去再選東京、北海道這種小地區；照片都從已確認過的景點圖庫挑
-const SUB_PH = {"東京":"photo-1542090518-6c4131442225","九州":"photo-1748877640742-d014ad2719a0","大阪":"photo-1596240748549-6ec0f32d4c95","沖繩":"photo-1611210040662-dcd41b879c8f","名古屋":"photo-1560865612-70efb2c7fd57","山陰山陽":"photo-1504109586057-7a2ae83d1338","四國":"photo-1532188978303-4bfaccc429d2","仙台":"photo-1770251425557-9bcbb105baa2","九州＋釜山":"photo-1748877640742-d014ad2719a0","首爾":"photo-1638964663550-e2123ac8900b","釜山":"photo-1672671187899-a10f547341f1","濟州":"photo-1579282276647-5ba2566d5914","峴港":"photo-1741138327956-dfa75763b50d","河內":"photo-1643029891412-92f9a81a8c16","清邁":"photo-1725107227991-9e3195edf9b1","清邁全覽":"photo-1725107227991-9e3195edf9b1","吉隆坡":"photo-1472017053394-b29fded587cd","曼谷":"photo-1613672803979-a6edfc5a179b","清＋曼":"photo-1613672803979-a6edfc5a179b","富國島":"photo-1732243395944-cb3ff9311091","汶萊":"photo-1705583855040-3c25b4a9eab9","新加坡":"photo-1525625293386-3f8f99389edd","沙巴":"photo-1663168074436-c6fc315bfd61","越南":"photo-1563354860-799d15199ac3","中越秘境":"photo-1563354860-799d15199ac3","宿霧":"photo-1751814202997-02e2992ca152","胡志明":"photo-1586004551686-d9c4fab26471","峇里島":"photo-1553902000-e036b7d05af5","檳城":"photo-1574674826492-cbcd09c5db3c","雪梨":"photo-1624138784614-87fd1b6528f8","克羅埃西亞":"photo-1654690678364-f353444cd302","布魯塞爾":"photo-1548092304-e0205cb0031b","歐洲河輪":"photo-1607247094164-32da5dce4faf","北歐・波羅的海":"photo-1724235425392-fe352694d4c8","西班牙・葡萄牙":"photo-1650964827770-421afa7960ac","紐西蘭":"photo-1672455354276-22f6628b0c78","北歐":"photo-1664825381616-5cb8397fd9b1","埃及":"photo-1600520611035-84157ad4084d","波蘭・波羅的海":"photo-1606992894456-799462dacd65","美加東":"photo-1533094602577-198d3beab8ea","肯亞":"photo-1519659528534-7fd733a832a0","義大利":"photo-1609858170613-7ba6b01a57d8","西歐":"photo-1431274172761-fca41d930114","英國":"photo-1681407979872-0a4cbde28391","祕魯":"photo-1587595431973-160d0d94add1","北義":"photo-1636382667057-0752bc8492a6","美西":"photo-1615551043360-33de8b5f410c","南法":"photo-1643914729809-4aa59fdc4c17","奧地利・義大利":"photo-1597086831879-756db15e81d3","冰島":"photo-1638292596909-5174a9f6ec11","德瑞":"photo-1467269204594-9661b134dd2b","冰島・英國":"photo-1564309288025-c391d89444eb","小東歐":"photo-1564511287568-54483b52a35e"};
+const SUB_PH = {"東京":"photo-1681317474435-91e0f5065abf","九州":"photo-1698879435255-d04630241a43","大阪":"photo-1584505489290-96eb4e406d08","沖繩":"photo-1664888883235-dd2b4055ae26","名古屋":"photo-1646220811667-dbcc0e386291","山陰山陽":"photo-1504109586057-7a2ae83d1338","四國":"photo-1614651857189-9e8cefefaf51","仙台":"photo-1755083108214-53ba08b9c4b8","九州＋釜山":"photo-1698879435255-d04630241a43","首爾":"photo-1638964663550-e2123ac8900b","釜山":"photo-1672671187899-a10f547341f1","濟州":"photo-1579282276647-5ba2566d5914","峴港":"photo-1741138327956-dfa75763b50d","河內":"photo-1643029891412-92f9a81a8c16","清邁":"photo-1725107227991-9e3195edf9b1","清邁全覽":"photo-1725107227991-9e3195edf9b1","吉隆坡":"photo-1472017053394-b29fded587cd","曼谷":"photo-1613672803979-a6edfc5a179b","清＋曼":"photo-1613672803979-a6edfc5a179b","富國島":"photo-1732243395944-cb3ff9311091","汶萊":"photo-1705583855040-3c25b4a9eab9","新加坡":"photo-1525625293386-3f8f99389edd","沙巴":"photo-1663168074436-c6fc315bfd61","越南":"photo-1563354860-799d15199ac3","中越秘境":"photo-1563354860-799d15199ac3","宿霧":"photo-1751814202997-02e2992ca152","胡志明":"photo-1586004551686-d9c4fab26471","峇里島":"photo-1553902000-e036b7d05af5","檳城":"photo-1574674826492-cbcd09c5db3c","雪梨":"photo-1624138784614-87fd1b6528f8","克羅埃西亞":"photo-1654690678364-f353444cd302","布魯塞爾":"photo-1548092304-e0205cb0031b","歐洲河輪":"photo-1607247094164-32da5dce4faf","北歐・波羅的海":"photo-1724235425392-fe352694d4c8","西班牙・葡萄牙":"photo-1650964827770-421afa7960ac","紐西蘭":"photo-1672455354276-22f6628b0c78","北歐":"photo-1664825381616-5cb8397fd9b1","埃及":"photo-1600520611035-84157ad4084d","波蘭・波羅的海":"photo-1606992894456-799462dacd65","美加東":"photo-1533094602577-198d3beab8ea","肯亞":"photo-1519659528534-7fd733a832a0","義大利":"photo-1609858170613-7ba6b01a57d8","西歐":"photo-1431274172761-fca41d930114","英國":"photo-1681407979872-0a4cbde28391","祕魯":"photo-1587595431973-160d0d94add1","北義":"photo-1636382667057-0752bc8492a6","美西":"photo-1615551043360-33de8b5f410c","南法":"photo-1643914729809-4aa59fdc4c17","奧地利・義大利":"photo-1597086831879-756db15e81d3","冰島":"photo-1638292596909-5174a9f6ec11","德瑞":"photo-1467269204594-9661b134dd2b","冰島・英國":"photo-1564309288025-c391d89444eb","小東歐":"photo-1564511287568-54483b52a35e"};
 const destPh = d => SUB_PH[d] || DEST_PH[d] || (d === '奧地利・捷克' ? DEST_PH['奧捷'] : '');
 const REGS = [['長程・歐美紐澳', '歐洲・長程', '瑞士'], ['韓國', '韓國', '韓國'], ['日本', '日本', '日本'], ['東南亞', '東南亞', '越南']];   // 第三欄＝DEST_PH 的照片
 let homeAll = false;   // 首頁按了「看全部行程」
@@ -2047,11 +2049,11 @@ const ESUN_RULE = '刷玉山 Unicard 付款每人現折 NT$1,000。不能和促�
 // 熱門地區大圖：Unsplash 免費授權照片（公司 Sheet 的 photos 有填就優先用那張）
 const DEST_PH = { 韓國: 'photo-1638964663550-e2123ac8900b', 日本: 'photo-1762018824220-d4a9ebda2b28', 越南: 'photo-1643029891412-92f9a81a8c16', 泰國: 'photo-1736128023093-9a2d76b20cf2',
   芬蘭: 'photo-1505136026201-bbc1bc0949fa', 羅浮敦: 'photo-1710762635726-531b4a22d4ca', 巴爾幹: 'photo-1414862625453-d87604a607e4', 瑞士: 'photo-1572041341933-57caa3b8f6d5',
-  奧捷: 'photo-1572376390533-dca20771dc30', 北海道: 'photo-1770128076144-100a9c39a08d', 土耳其: 'photo-1724155840929-4c51c3061d45', 希臘: 'photo-1783442828255-cd8ea1f13750' };
+  奧捷: 'photo-1572376390533-dca20771dc30', 北海道: 'photo-1769845628069-2fa2aff5ea5c', 土耳其: 'photo-1724155840929-4c51c3061d45', 希臘: 'photo-1783442828255-cd8ea1f13750' };
 const phUrl = (id, w) => `https://images.unsplash.com/${id}?w=${w}&h=${Math.round(w * .75)}&fit=crop&auto=format&q=70`;
 // 快速按鈕：點一下＝幫客人設好篩選條件，再點一下取消
 const isLast = t => t.bookable && !t.waitlist && t.seats != null && t.seats <= 8;
-const QUICK = [...HOLS.filter(h => h[4] >= new Date().toISOString().slice(0, 10) && (h[0] === 'cny' || dNum(h[3]) - Date.now() / 864e5 < 120)).map(h => ['h:' + h[0], h[1], t => inHol(t, h[0])]), ['s:last', '🔥 最後名額', isLast], ['s:go', '✓ 確定出發', t => t.departed && t.bookable], ['p:0-30000', '💰 3 萬以下', t => t.price <= 30000 && t.bookable],
+const QUICK = [...HOLS.filter(h => h[4] >= new Date().toISOString().slice(0, 10) && (h[0] === 'cny' || dNum(h[3]) - Date.now() / 864e5 < 120)).map(h => ['h:' + h[0], h[1], t => inHol(t, h[0])]), ['s:last', '🔥 最後名額', isLast], ['s:go', '✓ 已成團', t => t.departed && t.bookable], ['p:0-30000', '💰 3 萬以下', t => t.price <= 30000 && t.bookable],
   ['t:無購物', '🛍️ 無購物'], ['t:直飛', '✈️ 直飛'], ['t:雪景', '❄️ 雪景']];   // 12/2 精簡：出發地、溫泉、極光、賞櫻、親子移到「更多條件」（篩選）裡
 const qOn = k => { const [ty, v] = [k.slice(0, 1), k.slice(2)]; return ty === 's' ? $('#fStat').value === v : ty === 'p' ? $('#fPrice').value === v : ty === 'd' ? dep === v : ty === 'h' ? hol === v : theme === v; };
 // 客人評價：只放 Google 上的真實評論（節錄原文，不改字），trip 有團時可以點去看
@@ -2304,7 +2306,7 @@ const SQ = [
   { re: /(^|[^\d/.月])([1-9]|1[0-2])\s*月(?!\s*\d{1,2}\s*日?)/, f: m => ({ mon: +m[2], lab: m[2] + '月', pre: m[1] }) },   // 不用 (?<!…)：舊 iPhone 不支援
   { re: /(^|[^\d/.月])([3-9]|1[0-9]|2[0-5])\s*(?:天|日(?!本))/, f: m => ({ days: +m[2], lab: m[2] + ' 天', pre: m[1] }) },
   { re: /(無購物|不要購物|沒有購物|不購物|免購物|沒購物)/, f: m => ({ noshop: 1, lab: '無購物' }) },
-  { re: /(已成團|確定出團|保證出團|成團)/, f: m => ({ go: 1, lab: '確定出發' }) },
+  { re: /(已成團|確定出團|保證出團|成團)/, f: m => ({ go: 1, lab: '已成團' }) },
   { re: /(過年|春節|農曆年)/, f: m => ({ hol: 'cny', lab: '春節出發' }) },
   { re: /(元旦|跨年)/, f: m => ({ hol: 'ny', lab: '元旦連假' }) },
   { re: /(228|二二八)(連假)?/, f: m => ({ hol: '228', lab: '228 連假' }) },
@@ -2407,24 +2409,24 @@ function setup() {
   $('#themeWrap').hidden = !th.length && theme === '全部';
   chipList($('#themes'), 't', [['全部', '都看看', null]].concat(th.map(n => [n, n, tc[n]])), theme);
   // 熱門地區格子：有團的前 12 個
-  const hb = T.filter(t => pass(t, 'hot')), hs = HOT.map(([n, f]) => { const r = hb.filter(f); return [n, r.length, new Set(r.map(groupKey)).size]; }).filter(x => x[1] > 0).slice(0, 12);
+  const hb = T.filter(t => pass(t, 'hot')), hs = HOT.map(([n, f]) => { const r = hb.filter(f); return [n, r.length, r]; }).filter(x => x[1] > 0).slice(0, 12);
   const anyF = dep !== '全部' || mon !== '全部' || theme !== '全部' || !!hol || !!($('#fPrice').value || $('#fStat').value || $('#dFrom').value || $('#dTo').value);
   $('#hotWrap').hidden = !hs.length || (!hot && (hs.length < 3 || !!$('#q').value.trim() || anyF));   // 打字搜尋或點了快速按鈕時先收起，讓結果早點出現
   const PH = PUB.photos || {}, lim = hotOpen || hot ? hs.length : 4;
   // 封面：Sheet 填的照片 → 內建風景照 → 出發日最多的那份 DM
   const cover = n => { if (PH[n]) return PH[n]; if (DEST_PH[n]) return phUrl(DEST_PH[n], 480); const f = (HOT.find(x => x[0] === n) || [])[1]; if (!f) return ''; const cnt = {}; hb.filter(f).forEach(t => { const id = t.pdf && t.pdf.fileId; if (id) cnt[id] = (cnt[id] || 0) + 1; }); const best = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; return best ? 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(best) + '&sz=w480' : ''; };
   $('#hot').className = 'hgrid dgrid';
-  $('#hot').innerHTML = hs.slice(0, lim).map(([n, c, g]) => { const u = cover(n); return `<button type="button" data-h="${esc(n)}" aria-pressed="${hot === n}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="dn">${esc(n)}<small>${g} 個行程</small></span></button>`; }).join('');
+  $('#hot').innerHTML = hs.slice(0, lim).map(([n, c, g]) => { const u = cover(n); return `<button type="button" data-h="${esc(n)}" aria-pressed="${hot === n}">${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="dn">${esc(n)}<small>${tileTxt(g)}</small></span></button>`; }).join('');
   $('#hotMore').hidden = hs.length <= 4 || !!hot; $('#hotMore').textContent = hotOpen ? '收起' : `看更多地區（還有 ${hs.length - 4} 個）`;
   // 大區格子（首頁沒有篩選時才出現）；熱門地區格子改由大區取代
   const homeIdle = view() === 'home' && !hol && dep === '全部' && mon === '全部' && theme === '全部' && !$('#q').value.trim() && !($('#fPrice').value || $('#fStat').value || $('#dFrom').value || $('#dTo').value) && !PK;
-  const rg = REGS.map(([c, l, ph]) => { const r = T.filter(t => (t.category || '') === c); return [c, l, ph, new Set(r.map(groupKey)).size]; }).filter(x => x[3] > 0);
+  const rg = REGS.map(([c, l, ph]) => { const r = T.filter(t => (t.category || '') === c); return [c, l, ph, r.length, r]; }).filter(x => x[3] > 0);
   $('#regs').hidden = !homeIdle || !rg.length; if (homeIdle && rg.length) $('#hotWrap').hidden = true;
   $('#easy').hidden = !homeIdle; if (homeIdle) ezUI();
   if (homeIdle) inspUI(T); else $('#insp').hidden = true;
-  $('#regGrid').innerHTML = rg.map(([c, l, ph, g]) => `<button type="button" data-reg="${esc(c)}"><img src="${esc(phUrl(DEST_PH[ph], 640))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="dn">${esc(l)}<small>${g} 個行程</small></span></button>`).join('');
+  $('#regGrid').innerHTML = rg.map(([c, l, ph, , r]) => `<button type="button" data-reg="${esc(c)}"><img src="${esc(phUrl(DEST_PH[ph], 640))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="dn">${esc(l)}<small>${tileTxt(r)}</small></span></button>`).join('');
   const idleList = homeIdle && !homeAll && !picking; document.body.classList.toggle('idle', idleList);
-  $('#allBox').hidden = !idleList; if (idleList) $('#allGo').textContent = `看全部 ${new Set(T.map(groupKey)).size} 個行程`;
+  $('#allBox').hidden = !idleList; if (idleList) $('#allGo').textContent = `看全部 ${cardN(T)} 個行程`;
   // 快速按鈕：沒有團的按鈕不顯示
   const fut = T.filter(t => t.bookable);
   $('#quick').innerHTML = QUICK.filter(([k, , f]) => qOn(k) || fut.some(f || (t => themeOf(t).includes(k.slice(2))))).map(([k, l]) => `<button type="button" class="qk" data-q="${esc(k)}" aria-pressed="${qOn(k)}">${esc(l.replace(/^[\p{Extended_Pictographic}\u2713\uFE0F\u200D\s]+/u, ''))}</button>`).join('') + '<button type="button" class="qk qmore" id="qMore">更多條件 ›</button>';
@@ -2475,7 +2477,7 @@ function setup() {
   const subOn = v === 'area' && dest === '全部' && dItems.length >= 4;   // 選了日本 → 先出東京、北海道…的照片格子
   $('#subGrid').hidden = !subOn;
   if (subOn) { const hbD = T.filter(t => pass(t, 'dest')); const pri = ['芬蘭', '巴爾幹', '瑞士', '奧地利・捷克', '土耳其', '希臘'], pr = d => { const i = pri.indexOf(d); return i < 0 ? 99 : i; };   // 歐洲主打的排前面（照熱門地區順序）
-    $('#subGrid').innerHTML = dItems.slice(1).sort((x, y) => pr(x[0]) - pr(y[0])).map(([d]) => { const r = hbD.filter(t => t.dest === d), u = destPh(d); return `<button type="button" data-sub="${esc(d)}">${u ? `<img src="${esc(phUrl(u, 480))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="dn">${esc(d)}<small>${new Set(r.map(groupKey)).size} 個行程</small></span></button>`; }).join(''); }
+    $('#subGrid').innerHTML = dItems.slice(1).sort((x, y) => pr(x[0]) - pr(y[0])).map(([d]) => { const r = hbD.filter(t => t.dest === d), u = destPh(d); return `<button type="button" data-sub="${esc(d)}">${u ? `<img src="${esc(phUrl(u, 480))}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}<span class="dn">${esc(d)}<small>${tileTxt(r)}</small></span></button>`; }).join(''); }
   if (v === 'area') { chipList($('#mchips'), 'm', mItems, mon); $('#dchips').hidden = subOn || dItems.length < 3; if (!subOn && dItems.length >= 3) chipList($('#dchips'), 'd', dItems, dest); }
   renderRec();
   render();
@@ -2499,10 +2501,10 @@ function renderRec(reshuffle) {
   for (const t of keyed) { const g = groupKey(t); if (seen.has(g) || seen.has(t.title) || (perDest[t.dest] || 0) >= 1) continue; seen.add(g); seen.add(t.title); perDest[t.dest] = 1; pick.push(t); if (pick.length >= 10) break; }
   $('#rec').hidden = pick.length < 3; $('#recs').dataset.v = PUB.lastSuccessAt || '';
   $('#recs').innerHTML = pick.map(t => { const d = ymd(t.date), ft = featOf(t);
-    const badge = t.departed ? '確定出發' : t.paid && need(t) <= 5 ? '快成團' : statusOf(t)[1];
+    const badge = t.departed ? '已成團' : t.paid && need(t) <= 5 ? '快成團' : statusOf(t)[1];
     // 推薦理由：只用真的資料（成團狀況、促銷、行程特色、同目的地最低價）
     const sameDest = PUB.tours.filter(x => x.dest === t.dest && x.bookable), cheapest = sameDest.length > 2 && t.price <= Math.min(...sameDest.map(x => x.price));
-    const why = t.departed ? `確定出發，${d.m}/${d.d} 還能報名` : saveOf(t) ? `${offerLabel(t)}，現省${money(saveOf(t))}` : t.paid && need(t) <= 5 ? `再 ${need(t)} 人就成團` : (t.promos || []).length ? t.promos[0] : cheapest ? `${t.dest}目前最低團費` : ft.length ? '主打 ' + ft.slice(0, 2).join('、') : `${d.m}/${d.d} 出發還有位子`;
+    const why = t.departed ? `已成團，${d.m}/${d.d} 還能報名` : saveOf(t) ? `${offerLabel(t)}，現省${money(saveOf(t))}` : t.paid && need(t) <= 5 ? `再 ${need(t)} 人就成團` : (t.promos || []).length ? t.promos[0] : cheapest ? `${t.dest}目前最低團費` : ft.length ? '主打 ' + ft.slice(0, 2).join('、') : `${d.m}/${d.d} 出發還有位子`;
     const ph = photoOf(t), img = ph ? ` style="background-image:url('${esc(ph)}')"` : t.pdf && t.pdf.fileId ? ` style="background:#f6eef1 center/contain no-repeat url('https://drive.google.com/thumbnail?id=${encodeURIComponent(t.pdf.fileId)}&sz=w400')"` : '';
     return `<button class="rc" type="button" data-id="${esc(t.id)}"><div class="im"${img}><span class="bg">${esc(badge)}</span>${img ? '' : `<em>${esc(t.dest)}</em>`}</div><div class="tx"><span class="mt">${esc(t.dest)}・${t.days || '?'} 天・${esc(depTxt(t.depart))}出發</span><h3>${esc(t.title)}</h3><span class="why">👉 ${esc(why)}</span><span class="mt">${d.m}/${d.d}（週${d.w}）出發</span><span class="pp">${money(t.price)}${saveOf(t) ? `<s class="was">${kNum(t.listPrice)}</s>` : ''}</span></div></button>`; }).join('');
   $('#recs').scrollLeft = 0;
@@ -2570,7 +2572,7 @@ function render(keep) {
   });
   const filtered0 = !!(hot || hol || cat !== '全部' || dep !== '全部' || mon !== '全部' || theme !== '全部' || $('#q').value.trim() || $('#dFrom').value || $('#dTo').value || $('#fPrice').value);
   $('#count').innerHTML = (listMode ? (gs.length ? `${gs.length} 個行程` : '') : `${gs.length} 個行程・${rows.length} 個出發日` + (filtered0 ? ' <button class="shr" type="button" id="shareSearch">分享這個搜尋結果</button>' : ''))
-    + (gs.length ? `<div class="ltools">${listMode ? '' : `<span class="seg" role="group" aria-label="排序"><button type="button" data-sort="date" aria-pressed="${!byPrice}">出發日近的先</button><button type="button" data-sort="price" aria-pressed="${byPrice}">便宜的先</button></span>${anySeries ? `<span class="seg" role="group" aria-label="顯示方式"><button type="button" data-smode="theme" aria-pressed="${seriesMode === 'theme'}">主題瀏覽</button><button type="button" data-smode="all" aria-pressed="${seriesMode !== 'theme'}">全部團期</button></span>` : ''}`}<button type="button" class="pkb" data-pick="1" aria-pressed="${picking}">${picking ? '選好了' : '📋 多選傳給客人'}</button></div><p class="stleg"><b>日期怎麼看：</b><span><i class="go">✓ 確定出發</i> 人數夠了、一定出發</span><span><i class="ok">可報名</i> 還在收人，滿團就出發</span><span><i class="wl">額滿・可候補</i> 可以排候補</span></p>` : '');
+    + (gs.length ? `<div class="ltools">${listMode ? '' : `<span class="seg" role="group" aria-label="排序"><button type="button" data-sort="date" aria-pressed="${!byPrice}">出發日近的先</button><button type="button" data-sort="price" aria-pressed="${byPrice}">便宜的先</button></span>${anySeries ? `<span class="seg" role="group" aria-label="顯示方式"><button type="button" data-smode="theme" aria-pressed="${seriesMode === 'theme'}">主題瀏覽</button><button type="button" data-smode="all" aria-pressed="${seriesMode !== 'theme'}">全部團期</button></span>` : ''}`}<button type="button" class="pkb" data-pick="1" aria-pressed="${picking}">${picking ? '選好了' : '📋 多選傳給客人'}</button></div><p class="stleg"><b>日期怎麼看：</b><span>🟢 <i class="go">已成團</i>｜已達最低成團人數</span><span>🔵 <i class="ok">可報名</i>｜尚在招募旅客</span><span>⚪ <i class="wl">額滿候補</i>｜有名額釋出時可遞補</span></p>` : '');
   saveHash();
   // 收藏裡已經沒有日期的行程（出發了或下架）
   const gone = listMode ? L.filter(it => !rows.some(t => itMatch(it, t))) : [];
@@ -2602,14 +2604,14 @@ function render(keep) {
     const gv = isS ? g.filter(x => (!sAir[k] || x.airline === sAir[k]) && (!sDays[k] || x.days === sDays[k])) : g;
     const df = isS ? null : diffOf(f), ft = featOf(f);
     const qw = qPar($('#q').value).rest.trim().split(/\s+/).filter(Boolean).map(w => Q_SYN[w] || w), via = qw.filter(w => countriesOf(f).includes(w) && !(f.title + f.dest).includes(w));
-    html += `<article class="card" id="cg${gi}">${cov}<div class="ch">${dm}<div class="cht"><h2>${esc(isS ? (k.startsWith('S|') ? seriesTitle(g) : clusterTitle(g)) : f.title)}</h2><div class="tags">${byPrice && !listMode ? `<span class="dtag">${esc(f.dest)}</span>` : ''}${isS ? `<span>${rngTxt(g.map(x => x.days)) || '?'} 天</span><span>${esc([...new Set(g.map(x => depTxt(x.depart)).filter(Boolean))].join('、'))}出發</span><span>${esc(sAirs.join('・'))}</span>` : `${f.days ? `<span>${f.days} 天</span>` : '<span>天數待確認</span>'}<span>${esc(f.airline)}</span>${f.feature ? `<span>${esc(f.feature)}</span>` : ''}${shiftTxt(f) ? `<span>${shiftTxt(f)}</span>` : ''}${f.depart ? `<span>${esc(depTxt(f.depart))}出發</span>` : ''}`}${promos.map(p => `<span>${esc(p)}</span>`).join('')}${noShop(f) ? '<span class="tns">✓ 無購物</span>' : ''}${g.some(x => x.departed && x.bookable) ? '<span class="tgo">✓ 有確定出發的日期</span>' : ''}${themeOf(f).includes('直飛') ? '<span class="tdir">✈ 直飛</span>' : ''}${esun(f) ? '<span class="tesun">💳 玉山卡每人折 1,000</span>' : ''}</div></div>
-      ${ok === 'all' ? `<div class="from offer"><div><span class="ol">${esc(offerLabel(g[0]))}</span><b>${money(minP(g))}<small>起／人</small></b><span class="oo">${offerLine(g.find(x => x.price === minP(g)))}</span></div>`
-        : `<div class="from">${ok === 'some' ? `<span class="ol">部分日期${/早鳥/.test(offerLabel(g.find(saveOf))) ? '早鳥' : '促銷'}</span>` : ''}<small>團費</small><b>${money(minP(g))}</b><small>起</small>`}<button type="button" class="favb" data-fav="${esc(f.id)}" aria-pressed="false" aria-label="收藏這個行程">♡</button></div></div>
+    html += `<article class="card" id="cg${gi}">${cov}<div class="ch">${dm}<div class="cht"><h2>${esc(isS ? (k.startsWith('S|') ? seriesTitle(g) : clusterTitle(g)) : f.title)}</h2><div class="tags">${byPrice && !listMode ? `<span class="dtag">${esc(f.dest)}</span>` : ''}${isS ? `<span>${rngTxt(g.map(x => x.days)) || '?'} 天</span><span>${esc([...new Set(g.map(x => depTxt(x.depart)).filter(Boolean))].join('、'))}出發</span><span>${esc(sAirs.join('・'))}</span>` : `${f.days ? `<span>${f.days} 天</span>` : '<span>天數待確認</span>'}<span>${esc(f.airline)}</span>${f.feature ? `<span>${esc(f.feature)}</span>` : ''}${shiftTxt(f) ? `<span>${shiftTxt(f)}</span>` : ''}${f.depart ? `<span>${esc(depTxt(f.depart))}出發</span>` : ''}`}${promos.map(p => `<span>${esc(p)}</span>`).join('')}${noShop(f) ? '<span class="tns">✓ 無購物</span>' : ''}${g.some(x => x.departed && x.bookable) ? '<span class="tgo">✓ 有已成團日期</span>' : ''}${themeOf(f).includes('直飛') ? '<span class="tdir">✈ 直飛</span>' : ''}${esun(f) ? '<span class="tesun">💳 玉山卡每人折 1,000</span>' : ''}</div></div>
+      ${ok === 'all' ? `<div class="from offer"><div><span class="ol">${esc(offerLabel(g[0]))}</span><b>${money(minOk(g))}<small>起／人</small></b><span class="oo">${offerLine(g.find(x => x.price === minOk(g)) || g[0])}</span></div>`
+        : `<div class="from">${ok === 'some' ? `<span class="ol">部分日期${/早鳥/.test(offerLabel(g.find(saveOf))) ? '早鳥' : '促銷'}</span>` : ''}<small>團費</small><b>${money(minOk(g))}</b><small>起</small>`}<button type="button" class="favb" data-fav="${esc(f.id)}" aria-pressed="false" aria-label="收藏這個行程">♡</button></div></div>
       ${via.length ? `<p class="via">📍 這個行程有到${via.map(esc).join('、')}</p>` : ''}${(() => { const hay = [f.title, f.dest, f.tourType, f.feature, countriesOf(f)].join(' '); const inPdf = qw.filter(w => w.length >= 2 && !hay.includes(w) && kwOf(f).includes(w)); return inPdf.length ? `<p class="via">📄 行程表裡有寫到「${inPdf.map(esc).join('、')}」</p>` : ''; })()}
       ${df ? `<p class="diff"><b>這團的不同：</b>${df.map(esc).join('・')}</p>` : ft.length ? `<p class="feat">✦ ${ft.map(esc).join('・')}</p>` : ''}
       ${isS && k.startsWith('C|') && sDs.length > 1 ? `<p class="shint">💡 ${sDs.join('天與')}天的主要景點相同，因為航班、轉機安排不同，天數略有差異</p>` : ''}
       ${isS ? `<p class="snote">共 ${g.length} 個出發日・不同航空、出發日的航班和景點可能略有不同，點日期就看那一團的完整行程</p>${sDs.length > 1 ? `<div class="sair" role="group" aria-label="選天數">${[[0, '全部天數'], ...sDs.map(d => [d, d + ' 天・' + money(Math.min(...g.filter(x => x.days === d).map(x => x.price))).replace('NT$', '$') + ' 起'])].map(([d, l]) => `<button type="button" data-sdays="${esc(k)}" data-d="${d}" aria-pressed="${(sDays[k] || 0) === d}">${esc(l)}</button>`).join('')}</div>` : ''}${sAirs.length > 1 ? `<div class="sair" role="group" aria-label="選航空">${[['', '全部航空'], ...sAirs.map(a => [a, a])].map(([a, l]) => `<button type="button" data-sair="${esc(k)}" data-a="${esc(a)}" aria-pressed="${(sAir[k] || '') === a}">${esc(l)}</button>`).join('')}</div>` : ''}` : ''}
-      <div class="dates">${gv.slice(0, lim).map(x => stub(x, f, ok, isS)).join('')}</div>
+      <div class="dates">${(showAll[k] ? gv : pickShow(gv, lim)).map(x => stub(x, f, ok, isS)).join('')}</div>
       ${gv.length > lim ? `<button class="sbtn" type="button" data-more="${esc(k)}" style="margin:0 15px 14px">看全部 ${gv.length} 個出發日</button>` : ''}</article>`;
     return html; });
   });
@@ -2640,12 +2642,12 @@ function diffTokens(f) {
   return [...new Set(out.filter(Boolean))];
 }
 function photoOf(t) { const PH = PUB.photos || {}; if (PH[t.dest]) return PH[t.dest]; const h = HOT.find(([n, fn]) => PH[n] && fn(t)); return h ? PH[h[0]] : ''; }
-// 出發日格子先回答「能不能報」：確定出發／可報名／名額不多・請先問／額滿・可候補／額滿（細節在團頁）
+// 出發日格子先回答「能不能報」：已成團／可報名／名額不多・請先問／額滿候補／額滿（細節在團頁）
 function statusOf(t) {
-  if (t.waitlist) return ['wl', '額滿・可候補', ''];
+  if (t.waitlist) return ['wl', '額滿候補', ''];
   if (!t.bookable) return ['full', '額滿', ''];
   if (t.seats != null && t.seats <= 3 && t.hold > 0) return ['chk', '名額不多・請先問', `剩 ${t.seats} 位`];
-  if (t.departed) return ['go', '✓ 確定出發', t.seats != null ? `剩 ${t.seats} 位` : ''];   // 12/21 吳頡霖：用語統一成「確定出發／可報名／額滿・可候補」，不再混用已成團、名額需確認
+  if (t.departed) return ['go', '已成團', t.seats != null ? `剩 ${t.seats} 位` : ''];   // 12/21 吳頡霖：只用三種說法：已成團（已達最低成團人數）／可報名（尚在招募）／額滿候補；不寫「一定出發」
   return ['ok', '可報名', t.seats != null ? `剩 ${t.seats} 位` : ''];
 }
 // 名額少但有人卡位未付訂：寫出來，兩人以上的客人才知道還有機會（卡位常會釋出）
@@ -2694,15 +2696,29 @@ function compareHtml(t) {
     return `<div class="cmpi"><button type="button" data-vid="${esc(f.id)}" data-cmp="1"><b>${esc(f.title)}</b>${ft.length ? `<span class="cf">✦ ${ft.map(esc).join('・')}</span>` : ''}<span class="cdf">跟這團比：${esc(diff(f))}</span><span>${f.days || '?'} 天・${esc(f.airline)}・${esc(depTxt(f.depart))}出發</span><span class="cp">${money(f.price)}</span><span>${d.m}/${d.d} 出發${n > 1 ? `・共 ${n} 個日期` : ''}</span></button><button type="button" class="cmpc" data-cmpw="${esc(f.id)}">📋 行程內容差在哪</button></div>`; }).join('')}</div>`;
 }
 
+// 12/21 吳頡霖：卡片先放的 4 個日期 → ① 最便宜還能報的 ② 已成團還能報的（近的先）③ 近期還能報的；額滿、候補放到「看全部」裡，最後依日期排
+function pickShow(gv, lim) {
+  if (gv.length <= lim) return gv;
+  const byD = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0, ok = gv.filter(x => x.bookable && !x.waitlist).sort(byD), sel = [];
+  const add = x => { if (x && !sel.includes(x) && sel.length < lim) sel.push(x); };
+  add(ok.slice().sort((a, b) => a.price - b.price || byD(a, b))[0]);
+  ok.filter(x => x.departed).forEach(add); ok.forEach(add); gv.slice().sort(byD).forEach(add);
+  return sel.sort(byD);
+}
+// 「NT$xx 起」只算還能報名的日期（額滿、候補的不算）
+const minOk = g => { const ok = g.filter(x => x.bookable && !x.waitlist); return Math.min(...(ok.length ? ok : g).map(x => x.price)); };
+// 地區照片上寫的行程數，跟點進去列表的張數一樣（同系列的行程算一張）
+const cardN = rows => new Set(rows.map(t => (seriesMode === 'theme' && seriesKeyOf(t)) || groupKey(t))).size;
+const tileTxt = rows => { const ok = rows.filter(t => t.bookable && !t.waitlist); return `${ok.length ? money(Math.min(...ok.map(t => t.price))) + ' 起' : '目前額滿'}<small>共 ${cardN(rows)} 個行程</small>`; };
 // ===== 12/21 吳頡霖：搜尋結果太多看了累 → 上面先列「簡單比一比」；勾 2～3 團看「行程內容」差在哪（貴 5,000 多了什麼） =====
 const CMP = new Set();   // 勾起來要比較的團（每個行程一個代表日期）
 const repOf = g => g.find(x => x.bookable && !x.waitlist) || g.find(x => x.bookable) || g[0];
 function ovwHtml(gs, listMode, filtered0) {
   if (picking || gs.length < (listMode ? 2 : 3) || gs.length > 40 || (!listMode && !filtered0)) return '';
-  const rows = gs.map(([k, g], gi) => { const r = repOf(g), f = g[0], d = ymd(r.date), mn = Math.min(...g.map(x => x.price)), go = g.some(x => x.departed && x.bookable);
+  const rows = gs.map(([k, g], gi) => { const r = repOf(g), f = g[0], d = ymd(r.date), mn = minOk(g), go = g.some(x => x.departed && x.bookable);
     const title = /^[SC]\|/.test(k) && new Set(g.map(groupKey)).size > 1 ? (k.startsWith('S|') ? seriesTitle(g) : clusterTitle(g)) : f.title;
     const days = rngTxt(g.map(x => x.days)), deps = [...new Set(g.map(x => depTxt(x.depart)).filter(Boolean))].join('、');
-    return `<div class="ovr"><input type="checkbox" data-cmpk="${esc(r.id)}" aria-label="勾選比較：${esc(title)}"${CMP.has(r.id) ? ' checked' : ''}><button type="button" class="ovt" data-ovj="cg${gi}"><b>${esc(title)}</b><span>${days ? days + ' 天・' : ''}${esc(deps)}${deps ? '出發・' : ''}<span class="p" style="display:inline">${money(mn)} 起</span></span><span>最近 ${d.m}/${d.d} 出發${go ? '・<span class="g" style="display:inline">有確定出發的日期</span>' : ''}・共 ${g.length} 個日期</span></button></div>`; }).join('');
+    return `<div class="ovr"><input type="checkbox" data-cmpk="${esc(r.id)}" aria-label="勾選比較：${esc(title)}"${CMP.has(r.id) ? ' checked' : ''}><button type="button" class="ovt" data-ovj="cg${gi}"><b>${esc(title)}</b><span>${days ? days + ' 天・' : ''}${esc(deps)}${deps ? '出發・' : ''}<span class="p" style="display:inline">${money(mn)} 起</span></span><span>最近 ${d.m}/${d.d} 出發${go ? '・<span class="g" style="display:inline">有已成團日期</span>' : ''}・共 ${g.length} 個日期</span></button></div>`; }).join('');
   const n = gs.length;
   return `<details class="ovw"${n <= 12 ? ' open' : ''}><summary><span>${listMode ? '收藏的行程' : `這 ${n} 個行程`}簡單比一比<small>（點名稱跳到那個行程）</small></span></summary><p class="ovh">☑ 勾 2～3 個，按「比較內容」，就能看到航班時間、購物站、自理餐、住宿、景點差在哪</p>${rows}</details>`;
 }
@@ -2771,9 +2787,9 @@ function alertTip(m) { const b = $('#cmpN'); if (!b) return; const o = b.textCon
 // ===== 12/21 首頁：先看到風景和價格（從 Threads、FB 廣告點進來還沒想好去哪的人） =====
 function inspUI(T) {
   const cards = HOT.filter(([n]) => DEST_PH[n]).map(([n, fn]) => { const r = T.filter(t => fn(t) && t.bookable && !t.waitlist && !isCN(t)); if (!r.length) return null;
-    const mn = Math.min(...r.map(t => t.price)), first = r.slice().sort((a, b) => a.date < b.date ? -1 : 1)[0], go = r.some(t => t.departed); return { n, mn, first, go, c: new Set(r.map(groupKey)).size }; }).filter(Boolean);
+    const mn = Math.min(...r.map(t => t.price)), first = r.slice().sort((a, b) => a.date < b.date ? -1 : 1)[0], go = r.some(t => t.departed); return { n, mn, first, go, c: cardN(T.filter(t => fn(t) && !isCN(t))) }; }).filter(Boolean);
   $('#insp').hidden = cards.length < 3;
-  $('#inGrid').innerHTML = cards.map(({ n, mn, first, go, c }) => { const d = ymd(first.date); return `<button type="button" data-inh="${esc(n)}" aria-label="看${esc(n)}的行程"><img src="${esc(phUrl(DEST_PH[n], 720))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="icr">Unsplash</span><span class="iv"><b>${esc(n)}</b><span>${money(mn)} 起</span><small>${c} 個行程・最近 ${d.m}/${d.d} 出發</small>${go ? '<em>✓ 有確定出發的團</em>' : ''}</span></button>`; }).join('');
+  $('#inGrid').innerHTML = cards.map(({ n, mn, first, go, c }) => { const d = ymd(first.date); return `<button type="button" data-inh="${esc(n)}" aria-label="看${esc(n)}的行程"><img src="${esc(phUrl(DEST_PH[n], 720))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="icr">Unsplash</span><span class="iv"><b>${esc(n)}</b><span>${money(mn)} 起</span><small>共 ${c} 個行程・最近 ${d.m}/${d.d} 出發</small>${go ? '<em>✓ 有已成團日期</em>' : ''}</span></button>`; }).join('');
 }
 $('#inGrid').addEventListener('click', e => { const b = e.target.closest('[data-inh]'); if (!b) return; ev('insp', null, b.dataset.inh); hot = b.dataset.inh; cat = dest = '全部'; mon = '全部'; page = 'home'; setup(); try { $('#count').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} });
 // ===== 每日行程文字版（12/4）：itin/<PDF檔案ID>.json 由 GitHub 每天從行程表 PDF 拆出來；拆不好的團照舊顯示 PDF =====
@@ -2956,8 +2972,8 @@ function openViewer(id, keepPdf) {
     <h3 id="vwT">${esc(t.title)}</h3>${t.pdf && t.pdf.url ? `<a class="pdfalt" href="${esc(t.pdf.url)}" target="_blank" rel="noopener">行程表沒顯示？點這裡在新視窗打開</a>` : ''}
     <div class="pbox" id="vwPbox">${saveOf(t) ? `<span class="ol">${esc(offerLabel(t))}</span>` : ''}<small>團費（${d.m}/${d.d} 出發）</small><div><span class="cur">TWD</span><b>${money(t.price).replace('NT$', '')}</b><small>／人</small></div>
       ${saveOf(t) ? `<span class="oo">${offerLine(t)}</span>` : ''}
-      <div class="seat">${t.waitlist ? '<b class="wl">目前額滿・可以排候補</b>' : !t.bookable ? '<b class="full">這團已額滿</b>' : `<b>可報名・還有 <em>${t.seats}</em> 個名額</b>`}</div>
-      <div class="pmeta">${t.departed ? `<span class="gp ok">✓ 確定出發</span><span>（人數已經夠了，目前 ${t.paid} 人報名）</span>` : `<span class="gp">再 ${need} 人就確定出發</span><span>（目前 ${t.paid} 人報名，滿 ${t.minGroup || 15} 人出發）</span>`}</div>
+      <div class="seat">${t.waitlist ? '<b class="wl">額滿候補・有名額釋出時可遞補</b>' : !t.bookable ? '<b class="full">這團已額滿</b>' : `<b>可報名・還有 <em>${t.seats}</em> 個名額</b>`}</div>
+      <div class="pmeta">${t.departed ? `<span class="gp ok">✓ 已成團</span><span>（已達最低成團人數，目前 ${t.paid} 人報名）</span>` : `<span class="gp">再 ${need} 人成團</span><span>（目前 ${t.paid} 人報名，最低成團人數 ${t.minGroup || 15} 人）</span>`}</div>
       ${IS_ME && t.hold && (t.bookable || t.waitlist) ? `<p class="hold">【業務】另有 ${t.hold} 位保留中、尚未付訂，3 天內沒付訂就會釋出。</p>` : ''}${(t.bookable || t.waitlist) && (t.hold || (t.seats != null && t.seats <= 5)) ? `<p class="hold">💡 ${t.waitlist ? '有人取消就會依候補順序遞補，' : '名額變動很快、以付訂先後為準，'}想報名建議先 LINE 確認！</p>` : ''}</div>
     ${sib.length > 1 ? `<p class="lab2" id="vwSib">${picking ? '點日期勾選，可以選好幾個' : '其他出發日'}</p><div class="sib">${sib.map(x => { const e = ymd(x.date); return `<button type="button" class="${x.id === t.id ? 'on' : ''} ${x.bookable ? '' : 'full'}${pick.has(x.id) ? ' pk' : ''}" data-vid="${esc(x.id)}">${e.m}/${e.d}${backOf(x) ? `<i>～${backOf(x).m}/${backOf(x).d}</i>` : ''}${tsk && (x.days !== t.days || x.airline !== t.airline) ? `<i class="sv">${x.days !== t.days ? x.days + '天' : ''}${x.airline !== t.airline ? ' ' + esc(String(x.airline).replace('航空', '')) : ''}</i>` : ''}<small>${money(x.price).replace('NT$', '$')}</small></button>`; }).join('')}</div>` : ''}
     ${t.bookable || t.waitlist ? `<div class="pax" id="vwPax"><b>要去幾位？</b>${[['a', '大人'], ['c', '小孩']].map(([k, l]) => `<span class="pxr"><span>${l}</span><button type="button" data-px="${k}-" aria-label="${l}少一位">−</button><em id="px${k}">${PAX[k]}</em><button type="button" data-px="${k}+" aria-label="${l}多一位">＋</button></span>`).join('')}<small id="pxSum"></small></div>` : ''}
@@ -3029,7 +3045,7 @@ function pickUI() {
   $('#pbLine').href = pick.size ? 'https://line.me/R/share?text=' + encodeURIComponent(pickText()) : '#';
 }
 function pickText() {
-  const num = n => Number(n).toLocaleString('en-US'), md = t => t.date.slice(5, 7) + '/' + t.date.slice(8, 10) + (t.departed ? '（確定出發）' : '');
+  const num = n => Number(n).toLocaleString('en-US'), md = t => t.date.slice(5, 7) + '/' + t.date.slice(8, 10) + (t.departed ? '（已成團）' : '');
   const ts = [...pick].map(id => tById(id)).filter(Boolean).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
   const gm = new Map(); ts.forEach(t => { const k = groupKey(t); if (!gm.has(k)) gm.set(k, []); gm.get(k).push(t); });
   return [...gm.values()].map(g => {
