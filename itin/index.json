@@ -1331,15 +1331,6 @@
 "photos": 8,
 "days": 5
 },
-"1mgSLXXeQyg01z-F1Elnvc8c_Yl3eoAvA": {
-"version": "2026-12-02 14:52",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "1.(TR午晚)東京超值溫泉五日.pdf",
-"photos": 13,
-"days": 5
-},
 "1uZQmWJE08nMZMKS6ma8IXF-3wE2WuXyv": {
 "version": "2026-11-25 11:39",
 "v": 8,
@@ -1402,15 +1393,6 @@
 "name": "[精彩]東航-埃及尼羅河古文明10日*桃出松回.pdf",
 "photos": 0,
 "days": 0
-},
-"1VuCFA2iWXI1ji3PhMURtImHHQEEy476x": {
-"version": "2026-11-13 13:25",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "(限0315.0319.0322.0326出發) 超值[巴爾幹17天]*國航CA",
-"photos": 11,
-"days": 17
 },
 "1SlfhTDohQQvqU4PDX4zE6_dJnTCxfbqP": {
 "version": "2026-12-03 15:43",
@@ -2905,5 +2887,23 @@
 "name": "(12-3月)[破冰船]芬蘭極光10日*吉祥 HO.pdf",
 "photos": 12,
 "days": 10
+},
+"1txUqwIyr0iDGfRja0t6UAVmLv89PcsU5": {
+"version": "2026-12-04 13:47",
+"v": 8,
+"ok": true,
+"why": "",
+"name": "2. 精彩峴港無購物五日遊-台中出發.pdf",
+"photos": 4,
+"days": 5
+},
+"1sORUMM9acQeGmQdfZvDJO05y72foigC0": {
+"version": "2026-12-04 13:53",
+"v": 8,
+"ok": false,
+"why": "天數 5≠6",
+"name": "6. 精彩峴港無購物六日遊-台中出發.pdf",
+"photos": 0,
+"days": 0
 }
 }
