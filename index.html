@@ -2669,11 +2669,17 @@ function featOf(t) {
   if (t.timeTag === '午') out.push('午去晚回'); 
   return out.slice(0, 4);
 }
+// 12/22 吳頡霖：業務模式的日期格子直接寫目前報名人數（客人看不到）
+function meCount(t) {
+  if (!IS_ME || t.paid == null) return '';
+  const lack = Math.max(0, (t.minGroup || 15) - t.paid);
+  return `<div class="pd">已報 ${t.paid} 人${t.hold ? `・保留 ${t.hold}` : ''}${!t.departed && lack ? `・差 ${lack} 成團` : ''}</div>`;
+}
 function stub(t, f, ok, mix) {
   const d = ymd(t.date), s = statusOf(t);
   const tagOpen = `<button class="d ${t.bookable ? '' : 'full'}${pick.has(t.id) ? ' pk' : ''}" type="button" data-id="${esc(t.id)}">`;
   return `${tagOpen}<div class="dt">${d.m}/${d.d}<i>週${d.w}</i>${f && t.days !== f.days ? `<em class="bd">${t.days} 天</em>` : ''}</div>${backOf(t) ? `<div class="rt">～${backOf(t).m}/${backOf(t).d}（${backOf(t).w}）回</div>` : ''}${mix ? `<div class="sx">${esc(t.airline || '')}${t.depart && t.depart !== '台北' ? '・' + esc(t.depart) + '出發' : ''}${t.days && t.days !== f.days ? '' : t.days ? '・' + t.days + '天' : ''}</div>` : ''}
-    <div class="pr">${money(t.price)}${ok === 'some' && saveOf(t) ? `<span class="tg">${saleName(t)}</span>` : ''}</div><div class="st ${s[0]}"><span class="sl">${s[1]}</span>${s[2] ? `<span class="gs">・${s[2]}</span>` : ''}</div>${(() => { const pm = (t.promos || []).filter(p => !(ok !== 'none' && isEarlyP(p))); return pm.length ? `<span class="pm">${esc(pm.join('・'))}</span>` : ''; })()}</button>`;
+    <div class="pr">${money(t.price)}${ok === 'some' && saveOf(t) ? `<span class="tg">${saleName(t)}</span>` : ''}</div><div class="st ${s[0]}"><span class="sl">${s[1]}</span>${s[2] ? `<span class="gs">・${s[2]}</span>` : ''}</div>${meCount(t)}${(() => { const pm = (t.promos || []).filter(p => !(ok !== 'none' && isEarlyP(p))); return pm.length ? `<span class="pm">${esc(pm.join('・'))}</span>` : ''; })()}</button>`;
 }
 
 /* ---------- 行程頁：同一頁看 PDF ＋ 報名資訊（不用跳出去） ---------- */
