@@ -39,6 +39,12 @@ jobs:
           API_URL: https://script.google.com/macros/s/AKfycbwsW3FBWyJ-yZiw6OrHiQSr2edNOTff7XGFr_6hNVi038vHfvYbj422yn2ewPud1sb2Jw/exec
           OUT: itin
         run: python tools/series_build.py
+      - name: 封面備援（Google 沒有縮圖的行程表，自己轉第一頁）
+        continue-on-error: true
+        env:
+          API_URL: https://script.google.com/macros/s/AKfycbwsW3FBWyJ-yZiw6OrHiQSr2edNOTff7XGFr_6hNVi038vHfvYbj422yn2ewPud1sb2Jw/exec
+          OUT: itin
+        run: python tools/cover_build.py
       - name: 存回網站
         run: |
           git config user.name "itin-bot"
