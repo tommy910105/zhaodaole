@@ -11,6 +11,7 @@ h1{font-size:26px;line-height:1.3;margin:6px 0 8px}.lead{margin:0 0 8px;color:va
 .pr{font-size:15px;margin:0 0 8px}.pr b{color:var(--brand);font-size:21px}
 .ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.ds a{display:block;border:1px dashed var(--line);border-radius:10px;padding:7px 10px;text-decoration:none;color:var(--ink)}
 .ds b{font-size:16px}.ds small{display:block;font-size:13px;color:var(--mute)}.ds .go{color:var(--go);font-weight:700}.ds .lo{color:#b45309;font-weight:700}
+.ml{margin:0 0 6px;font-size:14px;color:var(--mute)}.ms{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.ms button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;min-height:44px;font:inherit;font-weight:700;color:var(--ink);line-height:1.25;cursor:pointer}.ms small{display:block;font-weight:400;font-size:13px;color:var(--mute)}.ms button[aria-pressed=true]{border-color:var(--brand);color:var(--brand);background:#fff4f6}
 .more{margin:16px 0}.btn{background:var(--brand);color:#fff}.faq h2,.areas h2{font-size:19px;margin:26px 0 6px}.faq h3{font-size:16px;margin:12px 0 2px}.faq p{margin:0;color:var(--mute)}
 .areas a{display:inline-block;margin:4px 6px 4px 0;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:#fff;text-decoration:none;color:var(--ink);font-size:15px}
 footer{border-top:1px solid var(--line);padding:16px;font-size:13px;color:var(--mute);text-align:center}footer p{margin:2px 0}
