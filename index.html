@@ -2631,7 +2631,7 @@ function noRes() {
   if (hol) C.push(['hol', holLabel(hol), t => inHol(t, hol)]);
   if (stt) C.push(['stt', '報名狀況', t => stt === 'any' ? (t.paid + t.hold) > 0 : stt === 'five' ? t.paid >= 5 : stt === 'last' ? isLast(t) : t.departed]);
   if (pr.length === 2) C.push(['price', '團費範圍', t => t.price >= pr[0] && t.price <= pr[1]]);
-  const pool = PUB.tours.filter(t => t.bookable && t.date >= todayStr);
+  const pool = PUB.tours.filter(t => t.bookable && !t.waitlist && t.date >= todayStr);
   NRQ = [];
   const isDate = c => c[0] === 'rng' || (c[0][0] === 'w' && /^\d/.test(c[1]));
   // 日期沒有 → 先找前後 7 天
