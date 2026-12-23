@@ -550,6 +550,11 @@ body[data-view=area] .panel{padding-top:8px}
 #hpk{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:32;max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px -12px rgba(0,0,0,.35);padding:14px 44px 14px 16px}
 #hpk[hidden]{display:none}#hpk b{display:block;font-size:17px;line-height:1.4}#hpk p{margin:2px 0 10px;font-size:15px;line-height:1.5;color:var(--mute)}
 #hpk .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}#hpk .btn{display:inline-flex}
+/* 12/23：回訪、30 秒看懂 */
+.back{margin:0 0 18px}.back .bkg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.back .nrt{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;color:var(--ink);cursor:pointer;font:inherit}
+.back .nrt i{width:76px;height:76px;border-radius:10px;background:#f6eef1 center/cover no-repeat}.back .nrt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.35}.back .nrt span{display:block;font-size:14px;line-height:1.5;color:var(--mute)}
+.back .bn{font-weight:700;color:var(--ink)!important}.back .bn em{font-style:normal;font-size:13px;font-weight:700;border-radius:8px;padding:1px 8px;margin-left:6px;display:inline-block}.dn2{background:#fde8ec;color:#a3123a}.ok2{background:#e7f6ec;color:#11753d}.hot2{background:#fff1e0;color:#9a4a06}
+.q30{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 14px}.q30 h4{margin:0 0 8px;font-size:18px}.q30 ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}.q30 li{display:grid;grid-template-columns:26px 1fr;font-size:16px;line-height:1.5}.q30 li i{font-style:normal}
 /* 12/22：日曆、月份 */
 #cal{position:relative;z-index:60}#cal[hidden]{display:none}#cal .fscrim{z-index:60}#cal .fsheet{z-index:61;height:min(88dvh,720px)}#calB{flex:1;overflow-y:auto;padding-top:0;overscroll-behavior:contain}
 .calw{display:grid;grid-template-columns:repeat(7,1fr);padding:6px 16px;border-bottom:1px solid var(--line)}.calw i{font-style:normal;text-align:center;font-size:14px;color:var(--mute)}
@@ -1008,6 +1013,7 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
   <section class="panel" aria-label="搜尋">
     <div class="sync" id="sync"><span id="syncTxt">讀取中…</span></div>
     <div class="qbar" id="qbar"></div>
+    <section class="back" id="back" hidden aria-label="上次看的行程"></section>
     <section class="insp" id="insp" hidden aria-label="精選目的地"><div class="hh"><b>想出國走走？先看看這些地方</b><small>價格是每人最低團費・點照片看行程・每天自動更新</small></div><div class="ingrid" id="inGrid"></div></section>
     <div class="easy" id="easy" hidden aria-label="簡單找團">
       <div class="hh"><b>簡單找團</b><small>選一選，馬上知道有幾團</small></div>
@@ -1081,7 +1087,7 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
       <p>電話：<a id="telA" href="tel:0965018909">0965018909</a></p>
       <p>傳真：04-23101102</p>
       <p class="fnote">團費與名額會隨時變動，報名前請以 LINE 客服確認為準。</p>
-      <nav class="fareas" aria-label="各地區行程"><b>各地區跟團行程</b><a href="/japan">日本</a><a href="/hokkaido">北海道</a><a href="/tokyo">東京</a><a href="/osaka">大阪・關西</a><a href="/kyushu">九州</a><a href="/okinawa">沖繩</a><a href="/korea">韓國</a><a href="/seoul">首爾</a><a href="/busan">釜山</a><a href="/jeju">濟州島</a><a href="/vietnam">越南</a><a href="/thailand">泰國</a><a href="/europe">歐洲</a><a href="/balkans">巴爾幹</a><a href="/austria-czech">奧地利・捷克</a><a href="/finland">芬蘭極光</a><a href="/greece">希臘</a><a href="/turkey">土耳其</a><a href="/switzerland">瑞士</a></nav>
+      <nav class="fareas" aria-label="各地區行程"><b>各地區跟團行程</b><a href="/japan">日本</a><a href="/hokkaido">北海道</a><a href="/tokyo">東京</a><a href="/osaka">大阪・關西</a><a href="/kyushu">九州</a><a href="/okinawa">沖繩</a><a href="/korea">韓國</a><a href="/seoul">首爾</a><a href="/busan">釜山</a><a href="/jeju">濟州島</a><a href="/vietnam">越南</a><a href="/thailand">泰國</a><a href="/europe">歐洲</a><a href="/balkans">巴爾幹</a><a href="/austria-czech">奧地利・捷克</a><a href="/finland">芬蘭極光</a><a href="/greece">希臘</a><a href="/turkey">土耳其</a><a href="/switzerland">瑞士</a><a href="/nagoya">名古屋</a><a href="/shikoku">四國</a><a href="/sanin">山陰山陽</a><a href="/tohoku">日本東北</a><a href="/malaysia-singapore">新馬</a><a href="/brunei">汶萊</a><a href="/bali">峇里島</a><a href="/palau">帛琉</a><a href="/cebu">宿霧</a><a href="/australia">澳洲雪梨</a><a href="/new-zealand">紐西蘭</a><a href="/croatia">克羅埃西亞</a><a href="/eastern-europe">小東歐</a><a href="/france-benelux">荷比法・法國</a><a href="/spain-portugal">西班牙・葡萄牙</a><a href="/italy">義大利</a><a href="/nordic">北歐・波羅的海</a><a href="/germany-switzerland">德瑞</a><a href="/uk">英國</a><a href="/egypt">埃及</a><a href="/river-cruise">歐洲河輪</a><a href="/usa">美國・加拿大</a><a href="/sakura">賞櫻</a><a href="/wisteria">紫藤花・芝櫻・雪壁</a><a href="/lunar-new-year">2027 過年</a><a href="/from-kaohsiung">高雄出發</a><a href="/from-taichung">台中出發</a></nav>
       <p class="fnote"><a href="/privacy.html">消費者權益保護與隱私權政策</a></p>
       <p class="fnote">地區風景照片：Unsplash</p>
     </div>
@@ -2108,7 +2114,8 @@ const REVIEWS = [
 const THEMES = [['雪景', /玩雪|雪景|雪壁|雪璧|樹冰|雪鄉|滑雪|破冰|冰柱|霧冰|冰雪/], ['極光', /極光/], ['賞櫻', /櫻/], ['賞楓', /楓|銀杏/], ['賞花', /花季|鬱金香|油菜花|杜鵑|芝櫻|紫藤|花田|牡丹|賞花/], ['溫泉', /溫泉/], ['親子', /親子|迪士尼|樂園|AQUAFIELD/], ['無購物', /無購物/], ['聖誕市集', /聖誕/], ['跨年', /跨年/], ['火車鐵道', /火車|鐵道|列車/], ['海島', /(?<![冰半])島(?!根)|峇里|帛琉|宿霧|富國|沙巴|長灘/], ['直飛', /直飛/]];
 /* ---------- 收藏、看過的（存在客人自己的手機） ---------- */
 const listOf = k => store.get(k === 'fav' ? 'zdl-fav' : 'zdl-seen') || [];
-const itemOf = t => ({ k: groupKey(t), t: t.title, d: t.dest, p: t.depart || '', id: t.id, at: Date.now() });
+// 12/23：記下看的時候的團費、有沒有成團，下次來才知道降價或成團了
+const itemOf = t => ({ pr: t.price, dp: !!t.departed, k: groupKey(t), t: t.title, d: t.dest, p: t.depart || '', id: t.id, at: Date.now() });
 const itMatch = (it, t) => groupKey(t) === it.k || (t.title === it.t && t.dest === it.d && (t.depart || '') === it.p);
 const isFav = t => listOf('fav').some(it => itMatch(it, t));
 function toggleFav(t) {
@@ -2282,7 +2289,8 @@ const CTRY_CAT = (() => { const m = {}; const put = (cat, s) => s.split(' ').for
   return m; })();
 const kwOk = (t, w) => !CTRY_CAT[w] || (t.category || '').includes(CTRY_CAT[w]);
 // 異體字當成同一個字（露臺＝露台）；打的字中間少了幾個也找得到（森林露台 → 森林精靈露台）（吳頡霖 12/1）
-const NZ = { 臺: '台', 峯: '峰', 裏: '里', 裡: '里', 温: '溫', 沢: '澤', 滝: '瀧', 浜: '濱', 竜: '龍', 国: '國', 楽: '樂', 嶽: '岳', 祕: '秘', 蔵: '藏', 桜: '櫻', 黒: '黑', 広: '廣', 関: '關', 県: '縣', 塩: '鹽', 豊: '豐', 鉄: '鐵', 気: '氣', 游: '遊', 佔: '占', 穀: '谷', 巖: '岩', 巌: '岩', 峡: '峽', 浅: '淺', 満: '滿', 条: '條', 駅: '站', 内: '內', 舖: '鋪', 陜: '陝', 歴: '歷', 参: '參', 産: '產', 売: '賣', 径: '徑', 孥: '拏', 渓: '溪', 観: '觀', 渋: '澀', 険: '險', 剣: '劍', 栄: '榮', 圧: '壓', 斎: '齋', 徳: '德' };
+// 12/23：客人常打錯的同音字也算（福崗→福岡、北海到→北海道、九洲→九州）
+const NZ = { 崗: '岡', 罡: '岡', 到: '道', 洲: '州', 板: '阪', 坂: '阪', 奥: '奧', 蠟: '臘', 臺: '台', 峯: '峰', 裏: '里', 裡: '里', 温: '溫', 沢: '澤', 滝: '瀧', 浜: '濱', 竜: '龍', 国: '國', 楽: '樂', 嶽: '岳', 祕: '秘', 蔵: '藏', 桜: '櫻', 黒: '黑', 広: '廣', 関: '關', 県: '縣', 塩: '鹽', 豊: '豐', 鉄: '鐵', 気: '氣', 游: '遊', 佔: '占', 穀: '谷', 巖: '岩', 巌: '岩', 峡: '峽', 浅: '淺', 満: '滿', 条: '條', 駅: '站', 内: '內', 舖: '鋪', 陜: '陝', 歴: '歷', 参: '參', 産: '產', 売: '賣', 径: '徑', 孥: '拏', 渓: '溪', 観: '觀', 渋: '澀', 険: '險', 剣: '劍', 栄: '榮', 圧: '壓', 斎: '齋', 徳: '德' };
 const NZ_RE = new RegExp('[' + Object.keys(NZ).join('') + ']', 'g');
 const nz = s => String(s).replace(NZ_RE, c => NZ[c]);
 // 同一個地方不同譯名：搜哪一個都找得到（吳頡霖 12/1 掃過現有行程表）
@@ -2476,6 +2484,7 @@ function setup() {
   $('#regs').hidden = !homeIdle || !rg.length; if (homeIdle && rg.length) $('#hotWrap').hidden = true;
   $('#easy').hidden = !homeIdle; if (homeIdle) ezUI();
   if (homeIdle) inspUI(T); else $('#insp').hidden = true;
+  backUI(homeIdle);
   $('#regGrid').innerHTML = rg.map(([c, l, ph, , r]) => `<button type="button" data-reg="${esc(c)}"><img src="${esc(phUrl(DEST_PH[ph], 640))}" alt="" loading="lazy" decoding="async" onerror="this.remove()"><span class="dn">${esc(l)}<small>${tileTxt(r)}</small></span></button>`).join('');
   const idleList = homeIdle && !homeAll && !picking; document.body.classList.toggle('idle', idleList);
   $('#allBox').hidden = !idleList; if (idleList) $('#allGo').textContent = `看全部 ${cardN(T)} 個行程`;
@@ -2602,7 +2611,7 @@ const clusterTitle = g => { const c = {}, multi = new Set(g.map(x => depTxt(x.de
   return /\d+\s*[日天]/.test(best) ? best.replace(/\d+(\s*[日天])/, r + '$1') : best.replace(/[一二三四五六七八九十]{1,2}(日|天)/, r + '$1'); };
 const rngTxt = a => { const u = [...new Set(a.filter(x => x != null && x !== ''))].sort((x, y) => x - y); return !u.length ? '' : u.length === 1 ? String(u[0]) : u[0] + '～' + u[u.length - 1]; };
 // 12/22 吳頡霖：搜尋沒有結果不要是死路 → 一次放寬一個條件，看哪個有團；地名打錯找最像的；大陸行程只請客人用 LINE 詢問（不能打廣告）
-const CNQ = /江南|張家界|中國(?!國際|東方|南方)|大陸|北疆|南疆|新疆|哈爾濱|上海(?!.*轉機)|重慶|三峽|長江|北京|南京|九寨|雲南|桂林|西安|黃山|貴州|廈門|金廈|昆明|大連|蘇州|杭州|青島|山東|福建|成都|四川|雪鄉|絲路|內蒙|西藏|湖南|鳳凰古城|敦煌|洛陽|麗江/;
+const CNQ = /江南|張家界|中國(?!國際|東方|南方)|大陸|北疆|南疆|新疆|哈爾濱|上海(?!.*轉機)|重慶|三峽|長江|北京|南京|九寨|雲南|桂林|西安|黃山|貴州|廈門|金廈|昆明|大連|蘇州|杭州|青島|山東|福建|成都|四川|雪鄉|絲路|內蒙|西藏|甘肅|甘青|青海|寧夏|陝西|山西|河南|河北|浙江|安徽|江西|廣東|廣西|廣州|深圳|珠海|海南島|三亞|遼寧|瀋陽|吉林|長白山|延吉|恩施|武漢|湖北|武夷|千島湖|稻城|香格里拉|湖南|鳳凰古城|敦煌|洛陽|麗江/;
 const cnAsk = () => !IS_ME && CNQ.test($('#q').value);
 const cnCard = () => `<div class="empty"><b style="color:var(--ink);font-size:18px">這類行程請用 LINE 詢問</b><br>直接告訴我們想去的地方和日期，馬上幫你查。<br><br><a class="btn g" href="${esc(lineMsg('你好，我想詢問行程：' + $('#q').value.trim()))}" target="_blank" rel="noopener">💬 LINE 詢問</a></div>`;
 const ALT_W = [[/關島|塞班|馬爾地夫|長灘島?|夏威夷|大溪地|科摩多|蘇美|斐濟/, ['帛琉', '峇里島', '富國島', '宿霧', '沖繩'], '海島'], [/五島|長崎|佐賀/, ['九州'], '九州'], [/梵諦岡|梵蒂岡/, ['義大利'], '義大利'], [/郵輪|遊輪/, ['河輪'], '河輪']];
@@ -2937,6 +2946,25 @@ $('#list').addEventListener('click', e => { const j = e.target.closest('[data-ov
   const t2 = document.getElementById(j.dataset.ovj); if (t2) t2.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 function alertTip(m) { const b = $('#cmpN'); if (!b) return; const o = b.textContent; b.textContent = m; setTimeout(() => cmpBarUI(), 1600); }
 // ===== 12/21 首頁：先看到風景和價格（從 Threads、FB 廣告點進來還沒想好去哪的人） =====
+// 12/23 吳頡霖：客人再來時，上次看的團有降價、剩幾位、成團就先告訴他（變貴不寫）；沒有新消息就放上次看的，接著看
+const VISIT0 = Date.now();
+function backUI(on) {
+  const box = $('#back'); if (!on) { box.hidden = true; return; }
+  const seen = new Set(), L = [];
+  listOf('fav').concat(listOf('recent')).sort((a, b) => (b.at || 0) - (a.at || 0)).forEach(it => {
+    if (seen.has(it.k) || !it.at || it.at > VISIT0 - 3 * 36e5 || it.at < VISIT0 - 45 * 864e5) return; const t = tById(it.id);
+    if (!t || !t.bookable || t.waitlist || t.date < todayStr || (isCN(t) && !IS_ME)) return; seen.add(it.k);
+    const n = []; let w = 0;
+    if (it.pr && t.price < it.pr) { n.push(`<em class="dn2">降 ${money(it.pr - t.price)}</em>`); w += 4; }
+    if (t.departed && it.dp === false) { n.push('<em class="ok2">已成團</em>'); w += 2; }
+    if (t.seats != null && t.seats <= 5) { n.push(`<em class="hot2">${t.seats <= 3 && t.hold > 0 ? '名額不多・請先問' : '剩 ' + t.seats + ' 位'}</em>`); w += 1; }
+    L.push({ t, n, w, at: it.at }); });
+  const top = L.sort((a, b) => b.w - a.w || b.at - a.at).slice(0, 3); box.hidden = !top.length; if (!top.length) { box.innerHTML = ''; return; }
+  const news = top.some(x => x.w);
+  box.innerHTML = `<div class="hh"><b>${news ? '你上次看的行程有新消息' : '接著看上次的行程'}</b></div><div class="bkg">${top.map(({ t, n }) => { const im = destPh(t.dest); return `<button type="button" class="nrt" data-back="${esc(t.id)}"><i${im ? ` style="background-image:url('${phUrl(im, 240)}')"` : ''}></i><div><b>${esc(t.title)}</b><span>${tripTxt(t)}・${esc(depTxt(t.depart))}出發</span><span class="bn">${money(t.price)}${n.join('')}</span></div></button>`; }).join('')}</div>`;
+  if (news && !backUI.ev) { backUI.ev = 1; ev('back', null, '顯示:' + top.filter(x => x.w).map(x => x.n.join(' ').replace(/<[^>]+>/g, '')).join('；')); }
+}
+$('#back').addEventListener('click', e => { const b = e.target.closest('[data-back]'); if (!b) return; const t = tById(b.dataset.back); ev('back', t, '點:' + b.querySelector('.bn').textContent); openViewer(b.dataset.back); });
 function inspUI(T) {
   const cards = HOT.filter(([n]) => DEST_PH[n]).map(([n, fn]) => { const r = T.filter(t => fn(t) && t.bookable && !t.waitlist && !isCN(t)); if (!r.length) return null;
     const mn = Math.min(...r.map(t => t.price)), first = r.slice().sort((a, b) => a.date < b.date ? -1 : 1)[0], go = r.some(t => t.departed); return { n, mn, first, go, c: cardN(T.filter(t => fn(t) && !isCN(t))) }; }).filter(Boolean);
@@ -3032,6 +3060,23 @@ function fltParse(cells) {   // 各家行程表的航班表格式都不一樣：
   return { dir, day, wk, no: no ? no[1] + no[2] : '', al, dur, t0, t1, plus, a, b };
 }
 let IT_CUR = null;
+// 12/23 吳頡霖：行程頁最上面「30 秒看懂」。只放行程表上寫得到的；自理餐、自費不放這裡（在每日行程和自費項目裡都看得到）
+function quick30(t, it) {
+  const f = cmpFacts(t, it), R = [], all = JSON.stringify(it), fr = it.flights ? (it.flights.notes || []).join(' ') : '';
+  R.push(['💰', '團費已含領隊、導遊、司機小費']);
+  const tm = (f.flt || '').match(/\d\d:\d\d/g) || [], go = f.flt && !/好幾個航班/.test(f.flt) && tm.length === 2 && tm[0] !== tm[1] ? f.flt.replace(/<br>/g, '，').replace(/<[^>]+>/g, '') : '';
+  const dir = themeOf(t).includes('直飛'); if (dir || go) R.push(['✈️', [t.airline + (dir ? '直飛' : ''), go].filter(Boolean).join('，')]);
+  const five = it.days.filter(d => /五星|5\s*星/.test(String(d.hotel || '')) && !/四星|三星|準五|準5|4\s*星/.test(String(d.hotel || ''))).length, clean = f.hot.filter(([n]) => n.length >= 3 && !/餐|料理|火鍋|菜|★|～|~|「|溫暖|中轉|轉機|…/.test(n)).sort((a, b) => b[1] - a[1]);
+  const ht = [five ? `五星飯店 ${five} 晚` : '', f.spa ? `溫泉飯店 ${f.spa} 晚` : ''].filter(Boolean);
+  if (ht.length) R.push(['🏨', ht.join('、')]); else if (clean.length && clean.length === f.hot.length && clean.length <= 6) R.push(['🏨', '住 ' + clean.slice(0, 2).map(([n, c]) => n + (c > 1 ? `（${c} 晚）` : '')).join('、') + (clean.length > 2 ? ' 等' : '') + ' 或同級']);
+  const eat = f.meal.all - f.meal.self; if (eat >= t.days * 1.2) R.push(['🍽', `團費含 ${eat} 餐` + (f.meal.buf ? `，其中 ${f.meal.buf} 餐吃到飽或自助百匯` : '')]);
+  const kg = [...new Set([...(fr + ' ' + it.incl.join(' ')).replace(/\s+/g, '').matchAll(/(\d{2})公斤(?:的)?托運|托運行李(\d{2})公斤/g)].map(m => m[1] || m[2]))]; if (kg.length === 1) R.push(['🧳', `含托運行李 ${kg[0]} 公斤`]);
+  if (noShop(t)) R.push(['🛍', '全程無購物站']);
+  const sg = []; f.sights.forEach(x => { if (/轉機|途經|車經|行經|遠眺|\(遠|（遠|…|或|自由|享受|保證|若|如遇|～|~|\+|＋|代替|推薦|自費|午餐|晚餐|早餐|km|公里|分鐘|小時|市區|機上|出發|抵達|前往|專車|接駁|溫泉鄉|集合|搭乘|的|欣賞|最美|浪漫|附近|殿堂|桃園|高雄|台中/i.test(x)) return;
+    const y = x.replace(/[(（][^)）]*[)）]?/g, '').replace(/[A-Za-z&.'\-\s]+$/, '').replace(/^[‧・·、\s]+|[)）‧・·、\s]+$/g, ''); if (y.length < 3 || y.length > 10 || !/^[\u4e00-\u9fff0-9A-Za-z・‧·]+$/.test(y) || /^(高雄|桃園|台中|台北|寧波|北京|上海|香港)/.test(y) || sg.some(a => a.includes(y) || y.includes(a))) return; sg.push(y); });
+  if (sg.length >= 3) R.push(['📍', '會去 ' + sg.slice(0, 5).join('、')]);
+  return R.length < 3 ? '' : `<section class="q30" aria-label="30 秒看懂這團"><h4>30 秒看懂這團</h4><ul>${R.map(([i, x]) => `<li><i aria-hidden="true">${i}</i><span>${esc(x)}</span></li>`).join('')}</ul></section>`;
+}
 function itinHtml(t, it, tab) {
   const fb = photoOf(t), tabs = [['day', '每日行程'], it.flights && it.flights.rows.length ? ['flt', '航班'] : null, (it.incl.length || it.excl.length || it.single) ? ['fee', '費用說明'] : null, it.optional && it.optional.items.length ? ['opt', '自費項目'] : null, t.pdf && t.pdf.url ? ['pdf', '行程表 PDF'] : null].filter(Boolean);
   let body = '';
@@ -3061,7 +3106,7 @@ function itinHtml(t, it, tab) {
     const src = pdfEmbed(t.pdf);
     body = `<div class="ipdf"><iframe src="${esc(src)}" title="${esc(t.title)} 行程表" allow="fullscreen"></iframe></div><p class="inote"><a href="${esc(t.pdf.url)}" target="_blank" rel="noopener" style="color:var(--link);font-weight:700">看不到？點這裡在新視窗打開行程表</a></p>`;
   }
-  return `<div class="itx-w"><div class="itabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-itab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div>${body}
+  return `<div class="itx-w">${tab === 'day' ? quick30(t, it) : ''}<div class="itabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-itab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div>${body}
     ${tab === 'day' ? '<p class="inote">每日行程、餐食、住宿文字直接取自公司行程表 PDF；照片為示意圖。實際行程以行程表與行前說明會資料為準。</p>' : ''}</div>`;
 }
 async function showItin(t) {
@@ -3448,7 +3493,10 @@ $('#q').addEventListener('focus', ensureKw);
 // 搜尋框有字時顯示「✕ 清除」，客人不用自己一個字一個字刪
 function qxUI() { const b = document.getElementById('qx'); const v = $('#q').value; if (b) b.hidden = !v || zhuyin(v); }
 $('#q').addEventListener('input', e => { if (e.isComposing || qComposing || zhuyin(e.target.value)) return; qxUI(); });   // 選字中不要讓「✕ 清除」跑出來：搜尋框突然變窄，iPhone 會把注音直接打斷
-$('#qGo').addEventListener('click', () => { clearTimeout(qT); $('#q').blur(); setup(); const c = $('#count'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }); });
+// 12/23：注音還沒選字就按搜尋 → 對得到地名就換成地名（ㄐㄧㄡˇ ㄓ→九州），對不到就拿掉注音
+const ZY = { 日本: 'ㄖㄅㄣ', 韓國: 'ㄏㄢㄍㄨㄛ', 東京: 'ㄉㄨㄥㄐㄧㄥ', 大阪: 'ㄉㄚㄅㄢ', 京都: 'ㄐㄧㄥㄉㄨ', 北海道: 'ㄅㄟㄏㄞㄉㄠ', 九州: 'ㄐㄧㄡㄓㄡ', 福岡: 'ㄈㄨㄍㄤ', 沖繩: 'ㄔㄨㄥㄕㄥ', 名古屋: 'ㄇㄧㄥㄍㄨㄨ', 四國: 'ㄙㄍㄨㄛ', 仙台: 'ㄒㄧㄢㄊㄞ', 首爾: 'ㄕㄡㄦ', 釜山: 'ㄈㄨㄕㄢ', 濟州: 'ㄐㄧㄓㄡ', 越南: 'ㄩㄝㄋㄢ', 峴港: 'ㄒㄧㄢㄍㄤ', 河內: 'ㄏㄜㄋㄟ', 富國島: 'ㄈㄨㄍㄨㄛㄉㄠ', 泰國: 'ㄊㄞㄍㄨㄛ', 曼谷: 'ㄇㄢㄍㄨ', 清邁: 'ㄑㄧㄥㄇㄞ', 新加坡: 'ㄒㄧㄣㄐㄧㄚㄆㄛ', 馬來西亞: 'ㄇㄚㄌㄞㄒㄧㄧㄚ', 吉隆坡: 'ㄐㄧㄌㄨㄥㄆㄛ', 沙巴: 'ㄕㄚㄅㄚ', 汶萊: 'ㄨㄣㄌㄞ', 峇里島: 'ㄅㄚㄌㄧㄉㄠ', 帛琉: 'ㄅㄛㄌㄧㄡ', 宿霧: 'ㄙㄨㄨ', 歐洲: 'ㄡㄓㄡ', 奧地利: 'ㄠㄉㄧㄌㄧ', 捷克: 'ㄐㄧㄝㄎㄜ', 奧捷: 'ㄠㄐㄧㄝ', 巴爾幹: 'ㄅㄚㄦㄍㄢ', 芬蘭: 'ㄈㄣㄌㄢ', 希臘: 'ㄒㄧㄌㄚ', 土耳其: 'ㄊㄨㄦㄑㄧ', 瑞士: 'ㄖㄨㄟㄕ', 德瑞: 'ㄉㄜㄖㄨㄟ', 義大利: 'ㄧㄉㄚㄌㄧ', 法國: 'ㄈㄚㄍㄨㄛ', 英國: 'ㄧㄥㄍㄨㄛ', 西班牙: 'ㄒㄧㄅㄢㄧㄚ', 埃及: 'ㄞㄐㄧ', 紐西蘭: 'ㄋㄧㄡㄒㄧㄌㄢ', 克羅埃西亞: 'ㄎㄜㄌㄨㄛㄞㄒㄧㄧㄚ', 小東歐: 'ㄒㄧㄠㄉㄨㄥㄡ', 極光: 'ㄐㄧㄍㄨㄤ', 賞櫻: 'ㄕㄤㄧㄥ' };
+const zyFix = v => v.replace(/[\u3100-\u312F\u31A0-\u31BF\u02CA\u02C7\u02CB\u02D9\s\u2004]*[\u3100-\u312F][\u3100-\u312F\u31A0-\u31BF\u02CA\u02C7\u02CB\u02D9\s\u2004]*/g, x => { const z = x.replace(/[^\u3100-\u312F]/g, ''), c = z.length >= 2 ? Object.keys(ZY).filter(k => ZY[k].startsWith(z)) : []; return c.length === 1 || c.some(k => ZY[k] === z) ? ' ' + (c.find(k => ZY[k] === z) || c[0]) + ' ' : ' '; }).replace(/\s+/g, ' ').trim();
+$('#qGo').addEventListener('click', () => { clearTimeout(qT); $('#q').blur(); if (zhuyin($('#q').value)) { $('#q').value = zyFix($('#q').value); qComposing = false; window.__qIme = false; } setup(); const c = $('#count'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && !qComposing && e.keyCode !== 229) { e.preventDefault(); $('#qGo').click(); } });   // 12/10 改成 type=text（iPhone 主畫面 App 的注音選字列不見），鍵盤「搜尋」鍵照樣能用
 $('#qx').addEventListener('click', () => { $('#q').value = ''; qxUI(); setup(); $('#q').focus(); });
 // 點左上角 logo／店名：全部清空回首頁（吳頡霖 12/1：客人搜完不知道要刪字，會卡住）

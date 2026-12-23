@@ -19,7 +19,7 @@ var ds=function(a){return a.map(function(t){var d=new Date(t.date+'T00:00:00');r
 var G=[];
 Promise.all([fetch(API).then(function(r){return r.json()}),fetch('/series.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})]).then(function(z){var p=z[0];SER=z[1]||{};
  ALL=(p.tours||[]).filter(function(t){return !/中國|大陸/.test(t.category||'')});
- var ts=ALL.filter(function(t){var k=by==='c'?t.category:t.dest;return t.bookable&&t.date>=today&&m.test(k||'')&&!(x&&x.test(t.dest||''))});
+ var ts=ALL.filter(function(t){var k=by==='c'?t.category:by==='p'?t.depart:by==='s'?[t.title,t.tourType,t.feature].join(' '):t.dest,ok=by==='r'?t.date>=el.dataset.m.split('~')[0]&&t.date<=el.dataset.m.split('~')[1]:m.test(k||'');return ok&&t.bookable&&t.date>=today&&!(x&&x.test(t.dest||''))});
  var g={},order=[];ts.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.price-b.price}).forEach(function(t){var k=sk(t)||gk(t);if(!g[k]){g[k]=[];order.push(k)}g[k].push(t)});
  if(!order.length){el.innerHTML='<p class="ld">目前沒有可以報名的'+esc(nm)+'行程，<a href="https://lin.ee/x6VSrWYN">LINE 問我</a>有沒有新團。</p>';return}
  var h='<p class="sum">目前 '+order.length+' 個行程、'+ts.length+' 個出發日可以報名</p>';
@@ -32,5 +32,5 @@ Promise.all([fetch(API).then(function(r){return r.json()}),fetch('/series.json',
   h+='</article>'});
  el.innerHTML=h;
  el.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;[].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b)});b.parentNode.nextElementSibling.innerHTML=ds(G[+b.dataset.g].filter(function(t){return t.date.slice(0,7)===b.dataset.v}))};
-}).catch(function(){el.innerHTML='<p class="ld">行程暫時載不出來，<a href="'+esc(el.dataset.all)+'">到主網站看</a>或 <a href="https://lin.ee/x6VSrWYN">LINE 問我</a>。</p>'});
+}).catch(function(){if(el.querySelector&&el.querySelector('.card'))return;el.innerHTML='<p class="ld">行程暫時載不出來，<a href="'+esc(el.dataset.all)+'">到主網站看</a>或 <a href="https://lin.ee/x6VSrWYN">LINE 問我</a>。</p>'});
 })();
