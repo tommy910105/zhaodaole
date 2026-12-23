@@ -1,5 +1,6 @@
 // 每團的分享頁 /t/團號.html：LINE、FB 分享時顯示這團的名稱、日期、團費和目的地照片，點開轉到主站那一團
 // 只做公開的團（大陸團不做）；內容有變才改檔案；下架的團刪掉。t/index.json＝{團號: 團費}，主站用它決定要不要用短網址
+process.env.TZ = 'Asia/Taipei';
 const fs = require('fs'), path = require('path');
 const ROOT = process.env.ROOT || '.', DIR = path.join(ROOT, 't'), API = process.env.API_URL, SITE = 'https://zhaodaole.com.tw';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -28,4 +29,15 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
   for (const f of fs.readdirSync(DIR)) if (/\.html$/.test(f) && !(f.slice(0, -5) in idx)) { fs.unlinkSync(path.join(DIR, f)); del++; }
   fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify(idx, Object.keys(idx).sort()));
   console.log(`分享頁 ${T.length} 頁，更新 ${n}，刪除 ${del}，沒照片 ${[...new Set(T.filter(t => !ph(t.dest)).map(t => t.dest))].join('、') || '無'}`);
+  // 地區頁：把行程先寫進網頁（Google 不用等程式跑就讀得到）；跟客人看到的用同一支 area.js 產生
+  try {
+    const vm = require('vm'), code = fs.readFileSync(path.join(ROOT, 'area.js'), 'utf8'), ser = JSON.parse(fs.readFileSync(path.join(ROOT, 'series.json'), 'utf8')); let k = 0; const empty = [];
+    for (const f of fs.readdirSync(ROOT)) { if (!/\.html$/.test(f)) continue; const h0 = fs.readFileSync(path.join(ROOT, f), 'utf8'), m = h0.match(/<div id="list" ([^>]*data-pre="1"[^>]*)>([\s\S]*?)<\/div>\n<noscript>/); if (!m) continue;
+      const ds = {}; m[1].replace(/data-(\w+)="([^"]*)"/g, (_, a, b) => { ds[a] = b.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'); });
+      const el = { dataset: ds, innerHTML: '' }, J = x => Promise.resolve({ ok: true, json: () => Promise.resolve(JSON.parse(JSON.stringify(x))) });
+      vm.runInNewContext(code, { document: { getElementById: () => el }, fetch: u => J(/series/.test(u) ? ser : j), Promise, Date, RegExp, encodeURIComponent, console });
+      await new Promise(r => setTimeout(r, 60)); if (!el.innerHTML || el.innerHTML.includes('載不出來')) continue; if (!el.innerHTML.includes('class="card"')) empty.push(f);
+      const h1 = h0.slice(0, m.index) + `<div id="list" ${m[1]}>${el.innerHTML}</div>\n<noscript>` + h0.slice(m.index + m[0].length); if (h1 !== h0) { fs.writeFileSync(path.join(ROOT, f), h1); k++; } }
+    console.log('地區頁更新 ' + k + ' 頁，沒有團：' + (empty.join('、') || '無'));
+  } catch (e) { console.log('地區頁失敗：' + e.message); }
 })().catch(e => { console.log('分享頁失敗：' + e.message); });
