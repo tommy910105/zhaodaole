@@ -2431,11 +2431,27 @@ function imeLog(m) {
   b.textContent = IMEL.join('\n');
 }
 const zhuyin = s => /[\u3100-\u312F\u31A0-\u31BF\u02CA\u02C7\u02CB\u02D9]/.test(s || '');
+// 12/23 吳頡霖：先點了韓國、再搜尋日本，不要只在韓國裡面找 → 打的是地名，或在這個地區找不到但別區有，就改成全部地區一起找；
+// 反過來（先搜日本、再點韓國）沒有團時，拿掉搜尋框裡的地名
+const areaKey = () => [hot || '', cat, dest].join('|'), areaOn = () => !!hot || cat !== '全部' || dest !== '全部';
+const isPlace2 = w => { if (w.length < 2) return false; const x = nz(Q_SYN[w] || w); return !!AREA[w] || !!AREA[x] || HOT.some(h => nz(h[0]) === x) || PUB.tours.some(t => nz(t.dest || '').includes(x) || nz(t.category || '').includes(x)); };
+function areaFix() {
+  const q = $('#q').value.trim(), a = areaKey(), P = areaFix.p || { q: '', a: '全部' }, qNew = q !== P.q, aNew = a !== P.a && areaFix.p;
+  if (qNew && q && !(aNew && areaOn())) {
+    if (page !== 'home') page = 'home';
+    if (areaOn() && q.length >= 2) { const ws = qPar(q).rest.trim().split(/\s+/).filter(Boolean);
+      if (ws.some(isPlace2) || (ws.length && !PUB.tours.some(t => pass(t)))) { const o = [hot, cat, dest]; hot = null; cat = dest = '全部'; if (!ws.some(isPlace2) && !PUB.tours.some(t => pass(t))) [hot, cat, dest] = o; } }
+  } else if (!qNew && aNew && areaOn() && q && !PUB.tours.some(t => pass(t))) {
+    const ws = qPar(q).rest.trim().split(/\s+/).filter(isPlace2); if (ws.length) $('#q').value = ws.reduce((v, w) => v.replace(w, ' '), q).replace(/\s+/g, ' ').trim();
+  }
+  areaFix.p = { q: $('#q').value.trim(), a: areaKey() };
+}
 function setup() {
   if (PUB) { (PUB.tours || []).forEach(seatFix); (PUB.hid || []).forEach(seatFix); }
   if (window.__qIme || zhuyin(($('#q') || {}).value)) { imeLog('setup 跳過（選字中）'); return; }
   imeLog('setup');   // 注音還在選字：任何重畫（資料更新、關鍵字載入）都先等，選完字 compositionend 會再搜尋（吳頡霖 12/7：iPhone 打字只剩ㄅㄆㄇ）
   dropCN();
+  areaFix();
   qxUI();
   const T = PUB.tours;
   // 地區
