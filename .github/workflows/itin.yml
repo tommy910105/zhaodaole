@@ -57,6 +57,7 @@ jobs:
           git add itin
           git add series.json tools/series_report.md 2>/dev/null || true
           if [ -d t ]; then git add -A t; fi
+          git add -- '*.html' ':!index.html'
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git commit -q -m "每日行程文字版自動更新"
           for i in 1 2 3; do git pull --rebase -q && git push -q && exit 0; sleep 5; done
