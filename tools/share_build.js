@@ -17,7 +17,7 @@ function pickPic(ts, it, sig) {
   for (const e of sig.items) {
     if (e.r !== r || !(e.p || e.x) || SKIP.has(e.k) || (e.no || []).some(n => R.includes(n))) continue;
     const inT = e.a.some(a => T.includes(a)), inR = e.a.some(a => R.includes(a)); if (!inT && !inR) continue;
-    if (!inT && ONLY[e.k] && !ONLY[e.k].split(' ').includes(t.dest)) continue;
+    if (ONLY[e.k] && !ONLY[e.k].split(' ').includes(t.dest)) continue;
     if (e.k === 'zao' && !/樹冰/.test(T + R)) continue;   // 照片是樹冰
     if (e.k === 'shirahige' && !all(m => m >= 9 && m <= 11)) continue;   // 照片是紅葉
     if (e.k === 'shirakawago' && !all(m => m >= 3 && m <= 6)) continue;   // 照片是櫻花
