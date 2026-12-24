@@ -550,6 +550,8 @@ body[data-view=area] .panel{padding-top:8px}
 #hpk{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:32;max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px -12px rgba(0,0,0,.35);padding:14px 44px 14px 16px}
 #hpk[hidden]{display:none}#hpk b{display:block;font-size:17px;line-height:1.4}#hpk p{margin:2px 0 10px;font-size:15px;line-height:1.5;color:var(--mute)}
 #hpk .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}#hpk .btn{display:inline-flex}
+/* 12/24：滿團的日期 */
+.wlb{margin-top:-4px}.alt3{margin-top:10px}.alt3 b{font-size:15px}.alt3>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.alt3 button{border:1.5px solid var(--ok);background:var(--card);color:var(--ink);border-radius:12px;padding:6px 12px;min-height:44px;font:inherit;font-weight:700;line-height:1.25;cursor:pointer}.alt3 small{display:block;font-weight:600;color:var(--coral);font-size:13px}
 /* 12/23：回訪、30 秒看懂 */
 .back{margin:0 0 18px}.back .bkg{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.back .nrt{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;color:var(--ink);cursor:pointer;font:inherit}
 .back .nrt i{width:76px;height:76px;border-radius:10px;background:#f6eef1 center/cover no-repeat}.back .nrt b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:16px;line-height:1.35}.back .nrt span{display:block;font-size:14px;line-height:1.5;color:var(--mute)}
@@ -2735,7 +2737,7 @@ function render(keep) {
   });
   const filtered0 = !!(hot || hol || cat !== '全部' || dep !== '全部' || mon !== '全部' || theme !== '全部' || $('#q').value.trim() || $('#dFrom').value || $('#dTo').value || $('#fPrice').value);
   $('#count').innerHTML = (listMode ? (gs.length ? `${gs.length} 個行程` : '') : `${gs.length} 個行程・${rows.length} 個出發日` + (filtered0 ? ' <button class="shr" type="button" id="shareSearch">分享這個搜尋結果</button>' : ''))
-    + (gs.length ? `<div class="ltools">${listMode ? '' : `<span class="seg" role="group" aria-label="排序"><button type="button" data-sort="date" aria-pressed="${!byPrice}">出發日近的先</button><button type="button" data-sort="price" aria-pressed="${byPrice}">便宜的先</button></span>${anySeries ? `<span class="seg" role="group" aria-label="顯示方式"><button type="button" data-smode="theme" aria-pressed="${seriesMode === 'theme'}">主題瀏覽</button><button type="button" data-smode="all" aria-pressed="${seriesMode !== 'theme'}">全部團期</button></span>` : ''}`}<button type="button" class="pkb" data-pick="1" aria-pressed="${picking}">${picking ? '選好了' : '📋 多選傳給客人'}</button></div><p class="stleg"><b>日期怎麼看：</b><span>🟢 <i class="go">已成團</i>｜已達最低成團人數</span><span>🔵 <i class="ok">可報名</i>｜尚在招募旅客</span><span>⚪ <i class="wl">額滿候補</i>｜有名額釋出時可遞補</span></p>` : '');
+    + (gs.length ? `<div class="ltools">${listMode ? '' : `<span class="seg" role="group" aria-label="排序"><button type="button" data-sort="date" aria-pressed="${!byPrice}">出發日近的先</button><button type="button" data-sort="price" aria-pressed="${byPrice}">便宜的先</button></span>${anySeries ? `<span class="seg" role="group" aria-label="顯示方式"><button type="button" data-smode="theme" aria-pressed="${seriesMode === 'theme'}">主題瀏覽</button><button type="button" data-smode="all" aria-pressed="${seriesMode !== 'theme'}">全部團期</button></span>` : ''}`}<button type="button" class="pkb" data-pick="1" aria-pressed="${picking}">${picking ? '選好了' : '📋 多選傳給客人'}</button></div><p class="stleg"><b>日期怎麼看：</b><span>🟢 <i class="go">已成團</i>｜已達最低成團人數</span><span>🔵 <i class="ok">可報名</i>｜尚在招募旅客</span><span>⚪ <i class="wl">可候補</i>｜目前滿團，有人取消可遞補</span></p>` : '');
   saveHash();
   // 收藏裡已經沒有日期的行程（出發了或下架）
   const gone = listMode ? L.filter(it => !rows.some(t => itMatch(it, t))) : [];
@@ -2806,7 +2808,7 @@ function diffTokens(f) {
 function photoOf(t) { const PH = PUB.photos || {}; if (PH[t.dest]) return PH[t.dest]; const h = HOT.find(([n, fn]) => PH[n] && fn(t)); return h ? PH[h[0]] : ''; }
 // 出發日格子先回答「能不能報」：已成團／可報名／名額不多・請先問／額滿候補／額滿（細節在團頁）
 function statusOf(t) {
-  if (t.waitlist) return ['wl', '額滿候補', ''];
+  if (t.waitlist) return ['wl', '可候補', ''];   // 12/24 吳頡霖：格子寫「額滿候補」客人會不想報 → 寫「可候補」；目前滿團寫在圖例和團頁
   if (!t.bookable) return ['full', '額滿', ''];
   if (t.seats != null && t.seats <= 3 && t.hold > 0) return ['chk', '名額不多・請先問', `剩 ${t.seats} 位`];
   if (t.departed) return ['go', '已成團', t.seats != null ? `剩 ${t.seats} 位` : ''];   // 12/21 吳頡霖：只用三種說法：已成團（已達最低成團人數）／可報名（尚在招募）／額滿候補；不寫「一定出發」
@@ -2867,13 +2869,15 @@ function compareHtml(t) {
 // 12/21 吳頡霖：卡片先放的 4 個日期 → ① 最便宜還能報的 ② 已成團還能報的（近的先）③ 近期還能報的；額滿、候補放到「看全部」裡，最後依日期排
 // 12/22 吳頡霖：只放 4 個日期，客人會以為沒有他要的那天就關掉 → 8 個以內全部列出來；更多的分月份，每個月都看得到，點月份就列出那個月全部
 const sMon = {};
+// 12/24：還能報名的日期排前面，目前滿團的放最後一小區，不要一打開第一格就是滿的
+const splitWl = (a, st) => { const ok = a.filter(t => t.bookable && !t.waitlist), wl = a.filter(t => !(t.bookable && !t.waitlist)); return (ok.length ? `<div class="dates">${ok.map(st).join('')}</div>` : '') + (wl.length ? `<p class="mlab wlb">${ok.length ? '這幾天目前滿團，可以排候補' : '目前滿團，可以排候補'}</p><div class="dates">${wl.map(st).join('')}</div>` : ''); };
 function datesHtml(k, gv, st) {
-  if (gv.length <= 8) return `<div class="dates">${gv.map(st).join('')}</div>`;
+  if (gv.length <= 8) return splitWl(gv, st);
   const M = new Map(); gv.slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.price - b.price).forEach(t => { const m = t.date.slice(0, 7); if (!M.has(m)) M.set(m, []); M.get(m).push(t); });
   const ms = [...M.keys()], my = ms.length > 1 && ms[0].slice(0, 4) !== ms[ms.length - 1].slice(0, 4);
   const okOf = m => M.get(m).filter(t => t.bookable && !t.waitlist), cur = M.has(sMon[k]) ? sMon[k] : ms.find(m => okOf(m).length) || ms[0];
   return `<p class="mlab">共 ${gv.length} 個出發日，點月份看那個月全部日期</p><div class="mths" role="group" aria-label="選出發月份">${ms.map(m => { const o = okOf(m); return `<button type="button" data-smon="${esc(k)}" data-m="${m}" aria-pressed="${m === cur}"><b>${my && (m === ms[0] || m.slice(5) === '01') ? `<i>${m.slice(0, 4)}</i> ` : ''}${+m.slice(5)}月</b><small>${o.length ? Math.min(...o.map(t => t.price)).toLocaleString('en-US') + ' 起' : '候補'}</small><small>${M.get(m).length} 個日期</small></button>`; }).join('')}</div>
-      <div class="dates">${M.get(cur).map(st).join('')}</div>`;
+      ${splitWl(M.get(cur), st)}`;
 }
 function pickShow(gv, lim) {
   if (gv.length <= lim) return gv;
@@ -3181,12 +3185,12 @@ function openViewer(id, keepPdf) {
   // 右邊：報名資訊
   const vsum = `<div class="vsum"><span class="vst">${esc(t.dest)}・${t.days ? t.days + ' 天' : '天數待確認'}・${esc(depTxt(t.depart))}出發</span><b class="vtt">${esc(t.title)}</b>
     ${saveOf(t) ? `<span class="ol">${esc(offerLabel(t))}</span>` : ''}<div class="vpr"><b>${money(t.price)}<small>／人</small></b><span>${d.m}/${d.d}（週${d.w}）出發</span></div>${saveOf(t) ? `<span class="oo">${offerLine(t)}</span>` : ''}${(() => { const tp = tipOf(t); return `<span class="ntl">✓ 免小費${tp && tp.total ? `・這團約省 NT$${kNum(tp.total)}` : ''}</span>`; })()}
-    <div class="vsl"><span class="${statusOf(t)[0]}">${esc(statusOf(t)[1])}</span>${t.bookable && !t.waitlist ? `<span>還有 ${t.seats} 位</span>` : ''}${sib.length > 1 ? `<button type="button" class="vjump" data-jump="vwSib">其他 ${sib.length - 1} 個出發日 ↓</button>` : ''}</div></div>`;
+    <div class="vsl"><span class="${statusOf(t)[0]}">${esc(statusOf(t)[1])}</span>${t.bookable && !t.waitlist ? `<span>還有 ${t.seats} 位</span>` : ''}${sib.length > 1 ? `<button type="button" class="vjump" data-jump="vwSib">其他 ${sib.length - 1} 個出發日 ↓</button>` : ''}</div>${(() => { if (t.bookable && !t.waitlist) return ''; const m = dNum(t.date), o = sib.filter(x => x.id !== t.id && x.bookable && !x.waitlist && x.dest === t.dest && x.depart === t.depart && x.days === t.days).sort((a, b) => Math.abs(dNum(a.date) - m) - Math.abs(dNum(b.date) - m)).slice(0, 3).sort((a, b) => a.date < b.date ? -1 : 1); return o.length ? `<div class="alt3"><b>這幾天還能報名</b><div>${o.map(x => { const e = ymd(x.date); return `<button type="button" data-vid="${esc(x.id)}">${e.m}/${e.d}（${e.w}）<small>${money(x.price)}</small></button>`; }).join('')}</div></div>` : ''; })()}</div>`;
   $('#vwInfo').innerHTML = (HID_NOTE[t.hid] ? `<div class="hidnote">${HID_NOTE[t.hid]}</div>` : '') + vsum + `<div class="tags">${t.promos && t.promos.length ? t.promos.map(p => `<span class="hot">${esc(p)}</span>`).join('') : ''}<span>${esc(t.dest)}</span>${t.days ? `<span>${t.days} 天</span>` : ''}<span>${esc(t.airline)}</span>${t.feature ? `<span>${esc(t.feature)}</span>` : ''}${shiftTxt(t) ? `<span>${shiftTxt(t)}</span>` : ''}</div>
     <h3 id="vwT">${esc(t.title)}</h3>${t.pdf && t.pdf.url ? `<a class="pdfalt" href="${esc(t.pdf.url)}" target="_blank" rel="noopener">行程表沒顯示？點這裡在新視窗打開</a>` : ''}
     <div class="pbox" id="vwPbox">${saveOf(t) ? `<span class="ol">${esc(offerLabel(t))}</span>` : ''}<small>團費（${d.m}/${d.d} 出發）</small><div><span class="cur">TWD</span><b>${money(t.price).replace('NT$', '')}</b><small>／人</small></div>
       ${saveOf(t) ? `<span class="oo">${offerLine(t)}</span>` : ''}
-      <div class="seat">${t.waitlist ? '<b class="wl">額滿候補・有名額釋出時可遞補</b>' : !t.bookable ? '<b class="full">這團已額滿</b>' : `<b>可報名・還有 <em>${t.seats}</em> 個名額</b>`}</div>
+      <div class="seat">${t.waitlist ? '<b class="wl">可候補・目前滿團，有人取消可遞補</b>' : !t.bookable ? '<b class="full">這團已額滿</b>' : `<b>可報名・還有 <em>${t.seats}</em> 個名額</b>`}</div>
       <div class="pmeta">${t.departed ? `<span class="gp ok">✓ 已成團</span><span>（已達最低成團人數，目前 ${t.paid} 人報名）</span>` : `<span class="gp">再 ${need} 人成團</span><span>（目前 ${t.paid} 人報名，最低成團人數 ${t.minGroup || 15} 人）</span>`}</div>
       ${IS_ME && t.hold && (t.bookable || t.waitlist) ? `<p class="hold">【業務】另有 ${t.hold} 位保留中、尚未付訂，3 天內沒付訂就會釋出。</p>` : ''}${(t.bookable || t.waitlist) && (t.hold || (t.seats != null && t.seats <= 5)) ? `<p class="hold">💡 ${t.waitlist ? '有人取消就會依候補順序遞補，' : '名額變動很快、以付訂先後為準，'}想報名建議先 LINE 確認！</p>` : ''}</div>
     ${sib.length > 1 ? `<p class="lab2" id="vwSib">${picking ? '點日期勾選，可以選好幾個' : '其他出發日'}</p><div class="sib">${sib.map((x0, xi) => (sib.length > 6 && (!xi || sib[xi - 1].date.slice(0, 7) !== x0.date.slice(0, 7)) ? `<span class="smh">${+x0.date.slice(5, 7)}月</span>` : '') + (x => { const e = ymd(x.date); return `<button type="button" class="${x.id === t.id ? 'on' : ''} ${x.bookable ? '' : 'full'}${pick.has(x.id) ? ' pk' : ''}" data-vid="${esc(x.id)}">${e.m}/${e.d}${backOf(x) ? `<i>～${backOf(x).m}/${backOf(x).d}</i>` : ''}${tsk && (x.days !== t.days || x.airline !== t.airline) ? `<i class="sv">${x.days !== t.days ? x.days + '天' : ''}${x.airline !== t.airline ? ' ' + esc(String(x.airline).replace('航空', '')) : ''}</i>` : ''}<small>${money(x.price).replace('NT$', '$')}</small></button>`; })(x0)).join('')}</div>` : ''}
