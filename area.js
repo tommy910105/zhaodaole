@@ -14,8 +14,8 @@ var uniq=function(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})}
 var dc=function(s){return String(s).replace(/^\s*(高出|中出|北出|桃出|高雄出發|台中出發|台北出發)\s*[*＊~～\-－]?\s*/,'').replace(/[（(](高雄|台中|台北|桃園)(出發)?[）)]/g,'').trim()};
 var ttl=function(a,k){var multi=uniq(a.map(function(t){return t.depart})).length>1,c={},best=a[0].title,n=0;if(!k)return a[0].title;a.forEach(function(t){if(/｜/.test(t.title))return;var x=multi?dc(t.title):t.title;c[x]=(c[x]||0)+1;if(c[x]>n){n=c[x];best=x}});
  var r=rng(a.map(function(t){return t.days}));if(String(r).indexOf('～')<0)return best;return /\d+\s*[日天]/.test(best)?best.replace(/\d+(\s*[日天])/,r+'$1'):best.replace(/[一二三四五六七八九十]{1,2}(日|天)/,r+'$1')};
-var st=function(t){return t.waitlist?'<span class="lo">可候補</span>':t.seats!=null&&t.seats<=3&&t.hold>0?'<span class="lo">名額不多・請先問</span>':(t.departed?'<span class="go">已成團</span>':'可報名')+(t.seats!=null&&t.seats<=8?'・<span class="lo">剩 '+t.seats+' 位</span>':'')};
-var ds=function(a){return a.filter(function(t){return !t.waitlist}).concat(a.filter(function(t){return t.waitlist})).map(function(t){var d=new Date(t.date+'T00:00:00');return '<a href="/#t='+encodeURIComponent(t.id)+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b>（'+W[d.getDay()]+'）<small>'+money(t.price)+'・'+st(t)+'</small></a>'}).join('')};
+var st=function(t){return t.waitlist?'<span class="lo">可問名額</span>':t.seats!=null&&t.seats<=3&&t.hold>0?'<span class="lo">名額不多・請先問</span>':(t.departed?'<span class="go">已成團</span>':'可報名')+(t.seats!=null&&t.seats<=8?'・<span class="lo">剩 '+t.seats+' 位</span>':'')};
+var ds=function(a){return a.map(function(t){var d=new Date(t.date+'T00:00:00');return '<a href="/#t='+encodeURIComponent(t.id)+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b>（'+W[d.getDay()]+'）<small>'+money(t.price)+'・'+st(t)+'</small></a>'}).join('')};
 var G=[];
 Promise.all([fetch(API).then(function(r){return r.json()}),fetch('/series.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})]).then(function(z){var p=z[0];SER=z[1]||{};
  ALL=(p.tours||[]).filter(function(t){return !/中國|大陸/.test(t.category||'')});
