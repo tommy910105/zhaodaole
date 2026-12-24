@@ -550,6 +550,7 @@ body[data-view=area] .panel{padding-top:8px}
 #hpk{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:32;max-width:420px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 14px 40px -12px rgba(0,0,0,.35);padding:14px 44px 14px 16px}
 #hpk[hidden]{display:none}#hpk b{display:block;font-size:17px;line-height:1.4}#hpk p{margin:2px 0 10px;font-size:15px;line-height:1.5;color:var(--mute)}
 #hpk .x{position:absolute;right:4px;top:4px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:20px;cursor:pointer}#hpk .btn{display:inline-flex}
+#regs .hh{flex-wrap:nowrap}#regs .hh button{white-space:nowrap;flex:none}@media(max-width:380px){#regs .hh b{font-size:18px}}
 /* 12/24：行程頁最上面選出發日 */
 .topd{margin-top:10px;padding-top:12px;border-top:1px solid var(--line);min-width:0}.topd>b{font-size:16px}
 .tdm{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px -16px;padding:2px 16px}.tdm::-webkit-scrollbar{display:none}.tdm button{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 15px;min-height:44px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}.tdm button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}
@@ -1024,7 +1025,7 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
     <div class="qbar" id="qbar"></div>
     <section class="back" id="back" hidden aria-label="上次看的行程"></section>
     <section class="insp" id="insp" hidden aria-label="精選目的地"><div class="hh"><b>想出國走走？先看看這些地方</b><small>價格是每人最低團費・點照片看行程・每天自動更新</small></div><div class="ingrid" id="inGrid"></div></section>
-    <div class="regs" id="regs" hidden><div class="hh"><b>想去哪裡？先看看這些地方</b><button type="button" id="regAll">查看所有地區 ›</button></div><div class="hgrid dgrid" id="regGrid"></div></div>
+    <div class="regs" id="regs" hidden><div class="hh"><b>想去哪裡？先看看這些地方</b><button type="button" id="regAll">所有地區 ›</button></div><div class="hgrid dgrid" id="regGrid"></div></div>
     <div class="easy" id="easy" hidden aria-label="簡單找團">
       <div class="hh"><b>簡單找團</b><small>選一選，馬上知道有幾團</small></div>
       <div class="ezr"><p>📍 從哪裡出發</p><div class="chips" id="ezDep"></div></div>
