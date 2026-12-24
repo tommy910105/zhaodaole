@@ -2406,8 +2406,8 @@ function qHit(t, w) {
   const m2 = w.match(/^(\d{1,2})[\/\-.](\d{1,2})$/) || w.match(/^(\d{1,2})月(\d{1,2})日?$/) || w.match(/^(\d{2})(\d{2})$/); if (m2) return +t.date.slice(5, 7) === +m2[1] && +t.date.slice(8, 10) === +m2[2];
   const at = ATTR.find(([re]) => re.test(w)); if (at) return at[1](t);
   if (REGION[w]) return regionHit(t, w);
-  if (w.length >= 2 && !/^[a-z0-9]+$/.test(w) && kwOk(t, w) && kwStrip(nkwOf(t), w).includes(w)) return true;   // 行程表裡有寫
-  if (kwOk(t, w) && fuzzyKw(t, w)) return true;
+  if (w.length >= 2 && !/^[a-z0-9]+$/.test(w) && kwOk(t, w) && kwStrip(nkwOf(t), w).includes(w) && (isCN(t) || !cnWord(w))) return true;   // 行程表裡有寫
+  if (kwOk(t, w) && (isCN(t) || !cnWord(w)) && fuzzyKw(t, w)) return true;
   let h = HAY.get(t);
   if (!h) { const f = air => [t.dest, t.title, t.tourType, t.feature, air, t.id, t.category, depTxt(t.depart), themeOf(t).join(' '), (t.promos || []).join(' '), countriesOf(t), t.pdf ? t.pdf.name : ''].join(' ').replace(NZ_RE, c => NZ[c]).toLowerCase(); h = [f(''), f(t.airline)]; HAY.set(t, h); }
   return h[isPlace(w) ? 0 : 1].includes(w);
@@ -2612,6 +2612,7 @@ const _setup = setup; setup = function () { _setup(); openDeep(); if (!pvDone &&
 function filtered() {
   if (PK) return PUB.tours.filter(t => t.date >= todayStr && PK.has(groupKey(t))).concat((PUB.hid || []).filter(t => PKH.has(t.id)));
   if (page === 'fav' || page === 'recent') { const L = listOf(page); return PUB.tours.filter(t => t.date >= todayStr && L.some(it => itMatch(it, t))); }
+  if (cnHard()) return [];
   return PUB.tours.filter(t => pass(t));
 }
 let showAll = {};
@@ -2642,8 +2643,12 @@ const clusterTitle = g => { const c = {}, multi = new Set(g.map(x => depTxt(x.de
 const rngTxt = a => { const u = [...new Set(a.filter(x => x != null && x !== ''))].sort((x, y) => x - y); return !u.length ? '' : u.length === 1 ? String(u[0]) : u[0] + '～' + u[u.length - 1]; };
 // 12/22 吳頡霖：搜尋沒有結果不要是死路 → 一次放寬一個條件，看哪個有團；地名打錯找最像的；大陸行程只請客人用 LINE 詢問（不能打廣告）
 const CNQ = /江南|張家界|中國(?!國際|東方|南方)|大陸|北疆|南疆|新疆|哈爾濱|上海(?!.*轉機)|重慶|三峽|長江|北京|南京|九寨|雲南|桂林|西安|黃山|貴州|廈門|金廈|昆明|大連|蘇州|杭州|青島|山東|福建|成都|四川|雪鄉|絲路|內蒙|西藏|甘肅|甘青|青海|寧夏|陝西|山西|河南|河北|浙江|安徽|江西|廣東|廣西|廣州|深圳|珠海|海南島|三亞|遼寧|瀋陽|吉林|長白山|延吉|恩施|武漢|湖北|武夷|千島湖|稻城|香格里拉|湖南|鳳凰古城|敦煌|洛陽|麗江/;
+// 12/24 吳頡霖：搜「中國、上海、重慶…」只請客人私訊；行程表文字常寫「中國國際航空、上海轉機」，不能拿來當搜尋結果（會跑出兩百多個不相關的行程）
+// 航空公司、轉機、首爾江南、加拿大千島湖不算
+const cnWord = w => /中国|大陆|云南|厦门|广州|重庆|长江|贵州|苏州|张家界/.test(w) || CNQ.test(w.replace(/\S*(航空|轉機|航班)|不去(中國|大陸)|江南|千島湖/g, ' '));
+const cnHard = () => !IS_ME && !PK && page === 'home' && cnWord($('#q').value);
 const cnAsk = () => !IS_ME && CNQ.test($('#q').value);
-const cnCard = () => `<div class="empty"><b style="color:var(--ink);font-size:18px">這類行程請用 LINE 詢問</b><br>直接告訴我們想去的地方和日期，馬上幫你查。<br><br><a class="btn g" href="${esc(lineMsg('你好，我想詢問行程：' + $('#q').value.trim()))}" target="_blank" rel="noopener">💬 LINE 詢問</a></div>`;
+const cnCard = () => `<div class="empty"><b style="color:var(--ink);font-size:18px">這類行程請直接私訊頡霖</b><br>告訴我想去哪裡、幾月、幾個人，我馬上幫你查。<br><br><a class="btn g" href="${esc(lineMsg('你好，我想詢問行程：' + $('#q').value.trim()))}" target="_blank" rel="noopener">💬 LINE 私訊頡霖</a></div>`;
 const ALT_W = [[/關島|塞班|馬爾地夫|長灘島?|夏威夷|大溪地|科摩多|蘇美|斐濟/, ['帛琉', '峇里島', '富國島', '宿霧', '沖繩'], '海島'], [/五島|長崎|佐賀/, ['九州'], '九州'], [/梵諦岡|梵蒂岡/, ['義大利'], '義大利'], [/郵輪|遊輪/, ['河輪'], '河輪']];
 const nrVocab = () => { if (nrVocab.p === PUB) return nrVocab.v; const v = new Set(['藏王樹冰', '合掌村', '富士山', '環球影城', '迪士尼'].concat(FEAT)); PUB.tours.forEach(t => { [t.dest, t.tourType].concat(String(t.title).match(/[\u4e00-\u9fff]{2,6}/g) || []).forEach(x => x && x.length >= 2 && v.add(x)); }); nrVocab.p = PUB; return nrVocab.v = [...v]; };
 const nrLike = w => { if (!/^[\u4e00-\u9fff]{2,6}$/.test(w)) return ''; const ch = [...nz(w)];
@@ -2653,7 +2658,7 @@ const nrLike = w => { if (!/^[\u4e00-\u9fff]{2,6}$/.test(w)) return ''; const ch
   return ''; };
 let NRQ = [];
 function noRes() {
-  if (cnAsk()) return cnCard();
+  if (cnAsk() || cnHard()) return cnCard();
   const raw = $('#q').value.trim(), qp = qPar(raw), sq = qp.sq || {}, words = qp.rest.trim().split(/\s+/).filter(Boolean), pr = ($('#fPrice').value || '').split('-').map(Number), stt = $('#fStat').value;
   const ask = `<a class="btn g" href="${esc(lineMsg('你好，我想找行程：' + (raw || [hot, mlab(dest), mlab(mon, m => (+m.slice(5)) + '月'), dep].filter(x => x && x !== '全部').join(' ')) + '\n請幫我看看有沒有適合的日期'))}" target="_blank" rel="noopener">💬 LINE 請我們幫你找</a>`;
   const C = [];   // [代號, 顯示名稱, 條件, 拿掉的方法]
@@ -2747,7 +2752,7 @@ function render(keep) {
       || (byPrice ? minP(a[1]) - minP(b[1]) : cmp(A.date, B.date));
   });
   const filtered0 = !!(hot || hol || cat !== '全部' || dep !== '全部' || mon !== '全部' || theme !== '全部' || $('#q').value.trim() || $('#dFrom').value || $('#dTo').value || $('#fPrice').value);
-  $('#count').innerHTML = (listMode ? (gs.length ? `${gs.length} 個行程` : '') : `${gs.length} 個行程・${rows.length} 個出發日` + (filtered0 ? ' <button class="shr" type="button" id="shareSearch">分享這個搜尋結果</button>' : ''))
+  $('#count').innerHTML = cnHard() ? '' : (listMode ? (gs.length ? `${gs.length} 個行程` : '') : `${gs.length} 個行程・${rows.length} 個出發日` + (filtered0 ? ' <button class="shr" type="button" id="shareSearch">分享這個搜尋結果</button>' : ''))
     + (gs.length ? `<div class="ltools">${listMode ? '' : `<span class="seg" role="group" aria-label="排序"><button type="button" data-sort="date" aria-pressed="${!byPrice}">出發日近的先</button><button type="button" data-sort="price" aria-pressed="${byPrice}">便宜的先</button></span>${anySeries ? `<span class="seg" role="group" aria-label="顯示方式"><button type="button" data-smode="theme" aria-pressed="${seriesMode === 'theme'}">主題瀏覽</button><button type="button" data-smode="all" aria-pressed="${seriesMode !== 'theme'}">全部團期</button></span>` : ''}`}<button type="button" class="pkb" data-pick="1" aria-pressed="${picking}">${picking ? '選好了' : '📋 多選傳給客人'}</button></div><p class="stleg"><b>日期怎麼看：</b><span>🟢 <i class="go">已成團</i>｜已達最低成團人數</span><span>🔵 <i class="ok">可報名</i>｜尚在招募旅客</span><span>⚪ <i class="wl">可候補</i>｜目前滿團，有人取消可遞補</span></p>` : '');
   saveHash();
   // 收藏裡已經沒有日期的行程（出發了或下架）
