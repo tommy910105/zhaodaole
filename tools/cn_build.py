@@ -4,7 +4,7 @@
 import os, re, io, json, sys, time, hashlib, collections
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from itin_core import pymupdf, rows_of, parse_days
-V = 1
+V = 2
 SP = re.compile(r'[（(][^（）()]*[)）]')
 AIR = r'(?:CZ|MU|CA|HO|HU|JX|NX|CX|BR|CI|ZH|MF|3U|FM|SC)'
 PLACE = {'烏鎮': '江南', '江西': '江西', '山東': '山東', '黃山': '黃山', '松花季': '黃山', '上海賞花': '江南', '賞花': '', '快閃': '江南', '樂活': '江南'}
@@ -29,7 +29,7 @@ def _big5(c):
     try: c.encode('big5'); return True
     except UnicodeEncodeError: return False
 def S2T(s):   # 只換繁體沒有的簡體字，正常的字不動（整句轉會把「板」變「闆」）
-    s = s.replace('裏', '里').replace('啓', '啟')
+    s = s.replace('裏', '里').replace('啓', '啟').replace('准五', '準五').replace('✈', '')
     return ''.join(c if ord(c) < 0x4e00 or _big5(c) or not _cc else _cc.convert(c) for c in s)
 def tidy(s): return re.sub(r'(.{2,4})\1', r'\1', re.sub(r'\s+', ' ', s)).strip(' 　、,，~～-－→+＋)）')
 def split_spots(s):
@@ -38,7 +38,7 @@ def split_spots(s):
     for x in re.split(r'[、，,＋+《》〈〉;；：:☆★]|→|~|～', s):
         x = tidy(no_money(x)); x = re.sub(r'^(?:特別贈送|獨家贈送|贈送|特別安排|特别安排|獨家安排|車遊|漫步|遊覽|途經|遠觀|外觀|參觀|打卡|前往)+', '', x); x = re.split(r'[\-－]', x)[0].strip(' 「」『』"“”')
         x = re.sub(r'[「」『』“”"]', '', x)
-        if 2 <= len(x) <= 14 and x not in out and not re.search(r'入住|酒店|飯店|早餐|自理|不含|小時|公里|加價|視頻|體驗一次|單間|無法', x): out.append(x)
+        if 2 <= len(x) <= 14 and x not in out and not re.search(r'入住|酒店|飯店|早餐|自理|不含|小時|公里|加價|視頻|體驗一次|單間|無法|費|^網紅$|距離|公園含|米其林', x): out.append(x)
     return out
 def day_view(d):
     r = S2T(d['route'] or ''); d0 = S2T((d['desc'] or [''])[0])
@@ -46,7 +46,7 @@ def day_view(d):
     if r.count('】') > r.count('【') or r[:1] in '】）)' or head.count('【') > head.count('】'): full = head + r
     elif head and (head.startswith('【') or not r): full = r + head
     else: full = r
-    full = re.sub(r'推薦行程\s*[：:]|入住酒店.*$', '', full)
+    full = re.sub(r'機場\s*(?:→\s*)?[/／]', '機場／', re.sub(r'(?:推薦|建議)行程\s*[：:]?|(?:前往)?入住(?:酒店|飯店).*$', '', full))
     spots = []
     for b in re.findall(r'【([^【】]*)(?:】|$)', full):
         for x in split_spots(b):
@@ -55,8 +55,8 @@ def day_view(d):
     ti = re.sub(r'(機場|口岸)(?=[^\s→、~～)）])', r'\1 → ', ti); ti = re.sub(r'(?:搭乘)?(?:動車|高鐵)|途[經徑](?:遠觀)?|返回', ' → ', ti); ti = re.sub(r'[~～]+|特[別别](?:贈送|安排).*$', ' → ', ti)
     seen = []
     for x in re.split(r'→|\s{2,}', ti):
-        x = tidy(no_money(x)); x = re.sub(r'^(?:前往|搭乘|返回|途經|沿途|驅車前往|遊覽|高速|入住)+', '', x).strip()
-        if 2 <= len(x) <= 22 and (not seen or seen[-1] != x) and '】' not in x and '【' not in x: seen.append(x)
+        x = tidy(no_money(x)); x = re.sub(r'約$', '', x); x = re.sub(r'^(?:前往|搭乘|返回|途經|沿途|驅車前往|遊覽|高速|入住)+', '', x).strip()
+        if 2 <= len(x) <= 26 and x not in ('酒店', '飯店', '入住') and (not seen or seen[-1] != x) and '】' not in x and '【' not in x: seen.append(x)
     title = ' → '.join(seen[:6])
     if not title: title = tidy(no_money(SP.sub('', re.sub(r'【.*$', '', full))))[:36] or (spots[0] if spots else '')
     meal = {}
@@ -69,9 +69,20 @@ def read_pdf(path, want):
     doc = pymupdf.open(path); days = parse_days(doc, rows_of(doc))
     st = [i for i, d in enumerate(days) if d['n'] == 1]
     if st: days = days[st[-1]:]   # 前面的「第一天／第八天」是航班表，不是行程
-    if [d['n'] for d in days] != list(range(1, len(days) + 1)) or not days or (want and abs(len(days) - want) > 1): return None
-    out = [day_view(d) for d in days]
-    return out if sum(1 for x in out if x['t']) >= len(out) - 1 else None
+    if not days or days[0]['n'] != 1: return None
+    N = want or days[-1]['n']; by = {}
+    for d in days: by.setdefault(d['n'], d)
+    if max(by) > N or len(by) < N - 1 or [d['n'] for d in days] != sorted(by): return None   # 最多容許一天沒讀到
+    for n in sorted(by):   # 住宿欄後面黏到隔天的路線 → 還給隔天
+        ho = by[n].get('hotel') or ''; m = re.search(r'(?:或)?同(?:等)?級', ho); i = re.search(r'(?:推薦|建議)行程', ho); cut = m.end() if m else i.start() if i else len(ho); tail = ho[cut:].strip(' 　')
+        by[n]['hotel'] = ho[:cut]
+        if len(tail) > 5 and '【' in tail:
+            if n + 1 in by: by[n + 1]['route'] = tail + (by[n + 1]['route'] or '')
+            elif n < N: by[n + 1] = {'n': n + 1, 'route': tail, 'desc': [''], 'meals': {}, 'hotel': ''}
+    out = [day_view(by[n]) if n in by else {'t': '這天的內容請用 LINE 索取', 's': [], 'm': ['', '', ''], 'h': ''} for n in range(1, N + 1)]
+    for x in out:
+        if not x['t']: x['t'] = '、'.join(x['s'][:2]) or '行程請見行程表'
+    return out
 def build(tours, old, getpdf):
     G = {}; P = {}
     for t in tours:
