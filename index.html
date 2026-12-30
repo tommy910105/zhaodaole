@@ -2373,7 +2373,7 @@ function segCut(w, V) {
   const n = w.length, B = [{ c: 0, k: 0, t: [] }];
   for (let i = 0; i < n; i++) { const b = B[i]; const put = (j, c, tk) => { const x = { c: b.c + c, k: b.k + 1, t: b.t.concat([tk]) }; if (!B[j] || x.c > B[j].c || (x.c === B[j].c && x.k < B[j].k)) B[j] = x; };
     put(i + 1, 0, ['?', w[i]]);
-    for (let L = Math.min(8, n - i); L >= 1; L--) { const u = w.slice(i, i + L); if (L >= 2 && V.has(u)) put(i + L, L, ['w', u]); else if (SEG_FILL.includes(u)) put(i + L, L === 1 ? .4 : L - .1, ['f', u]); } }
+    for (let L = Math.min(8, n - i); L >= 1; L--) { const u = w.slice(i, i + L); if (L >= 2 && L < n && V.has(u)) put(i + L, L, ['w', u]); else if (SEG_FILL.includes(u)) put(i + L, L === 1 ? .4 : L - .1, ['f', u]); } }
   const t = B[n].t, words = t.filter(x => x[0] === 'w').map(x => x[1]), miss = t.filter(x => x[0] === '?').map(x => x[1]).join('');
   return { words, miss };
 }
@@ -2381,6 +2381,7 @@ function segVocab() {
   if (segVocab.p === PUB && segVocab.k === KW && segVocab.v) return segVocab.v;
   const v = new Set(), add = x => { x = nz(String(x || '').toLowerCase()); if (x.length >= 2 && x.length <= 8) v.add(x); };
   [...PLACE_W].forEach(add); [AREA, REGION, Q_SYN].forEach(o => Object.keys(o).forEach(add)); HOT.forEach(x => add(x[0])); FEAT.forEach(add); SYN_G.forEach(g => g.forEach(add)); AREA_C.forEach(([, c]) => c.split(' ').forEach(add));
+  '樂活 豪華 精彩 超值 尊爵 經典 快閃 無購物'.split(' ').forEach(add);
   PUB.tours.forEach(t => { String(t.dest || '').split(/[・＋+、\/\s]/).forEach(add); add(t.tourType); add(t.airline); });
   if (KW) Object.values(KW).forEach(s => String(s).split(/[^\u4e00-\u9fff]+/).forEach(x => x.length <= 6 && add(x)));
   segVocab.p = PUB; segVocab.k = KW; return segVocab.v = v;
@@ -2397,7 +2398,7 @@ function qPar(raw) {
   if (QP.p !== PUB || QP.k !== KW) { QP.clear(); QP.p = PUB; QP.k = KW; }   // 資料更新後，黏在一起的字要重新切
   const k = String(raw || ''); if (QP.has(k)) return QP.get(k);
   // 12/22：「2/3.4.5」「2/3、4、5」＝這幾天；「2/15-3/」還沒打完，先當成到 3 月底；頓號、逗號當空白
-  let s = qNorm(k), out = { rest: k, rng: null }, dl = null;
+  let s = qNorm(k).replace(/巴爾幹半島/g, '巴爾幹'), out = { rest: k, rng: null }, dl = null;
   s = s.replace(/([一二三四五六七八九十]{1,2})月([一二三四五六七八九十]{1,3})[日號号]/g, (x, a, b) => cnN(a) + '月' + cnN(b) + '日');
   const y4 = (a, b) => { const n = new Date(), y = n.getFullYear() + (a * 100 + b < (n.getMonth() + 1) * 100 + n.getDate() ? 1 : 0); return y + '-' + String(a).padStart(2, '0') + '-' + String(b).padStart(2, '0'); };
   const mdl = s.match(/(^|[^\d/.])(\d{1,2})[/月](\d{1,2})日?((?:\s*[.、,]\s*\d{1,2}日?(?![\d/月]))+)/);
