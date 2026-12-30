@@ -2084,9 +2084,10 @@ async function fetchHid(ids) {
 }
 let PUB = null, cat = '全部', dest = '全部', dep = '全部', mon = '全部', theme = '全部', hot = null, hol = '', demoState = null;
 // 熱門地區（照公司 App 的樣子：國家／熱門目的地／主題混在一起，點了就直接篩）
+const oj15 = t => /奧捷15/.test(t.title) || (t.tourType === '奧捷' && t.days >= 14);   // 12/30 吳頡霖：米蘭進出的奧捷 15 天沒什麼人報，不跟 10 天直飛放一起（放在「奧地利・義大利」；搜「奧捷15」「奧捷 米蘭」還是找得到）
 const HOT = [['韓國', t => t.category === '韓國'], ['日本', t => t.category === '日本'], ['越南', t => /河內|峴港|胡志明|富國|越南|中越|沙壩/.test(t.dest)],
   ['泰國', t => /曼谷|清邁|泰國|普吉/.test(t.dest)], ['芬蘭', t => /芬蘭/.test(t.dest)], ['羅浮敦', t => /羅浮敦|羅弗敦/.test(t.dest + t.tourType + t.title)],
-  ['巴爾幹', t => /巴爾幹/.test(t.dest + t.title)], ['瑞士', t => /瑞士/.test(t.dest + t.title)], ['奧捷', t => /奧捷|奧地利・捷克|捷克/.test(t.dest + t.title)],
+  ['巴爾幹', t => /巴爾幹/.test(t.dest + t.title)], ['瑞士', t => /瑞士/.test(t.dest + t.title)], ['奧捷', t => /奧捷|奧地利・捷克|捷克/.test(t.dest + t.title) && !oj15(t)],
   ['北海道', t => /北海道/.test(t.dest)], ['土耳其', t => /土耳其/.test(t.dest + t.title)], ['希臘', t => /希臘/.test(t.dest)]];   // 順序照吳頡霖指定；12/1 大陸不能打廣告，張家界、哈爾濱換北海道、土耳其
 // 12/7 吳頡霖：首頁先選大區（歐洲、韓國、日本、東南亞），點進去再選東京、北海道這種小地區；照片都從已確認過的景點圖庫挑
 const SUB_PH = {"東京":"photo-1681317474435-91e0f5065abf","九州":"photo-1698879435255-d04630241a43","大阪":"photo-1584505489290-96eb4e406d08","沖繩":"photo-1664888883235-dd2b4055ae26","名古屋":"photo-1646220811667-dbcc0e386291","山陰山陽":"photo-1504109586057-7a2ae83d1338","四國":"photo-1614651857189-9e8cefefaf51","仙台":"photo-1755083108214-53ba08b9c4b8","九州＋釜山":"photo-1698879435255-d04630241a43","首爾":"photo-1638964663550-e2123ac8900b","釜山":"photo-1672671187899-a10f547341f1","濟州":"photo-1579282276647-5ba2566d5914","峴港":"photo-1741138327956-dfa75763b50d","河內":"photo-1643029891412-92f9a81a8c16","清邁":"photo-1725107227991-9e3195edf9b1","清邁全覽":"photo-1725107227991-9e3195edf9b1","吉隆坡":"photo-1472017053394-b29fded587cd","曼谷":"photo-1613672803979-a6edfc5a179b","清＋曼":"photo-1613672803979-a6edfc5a179b","富國島":"photo-1732243395944-cb3ff9311091","汶萊":"photo-1705583855040-3c25b4a9eab9","新加坡":"photo-1525625293386-3f8f99389edd","沙巴":"photo-1663168074436-c6fc315bfd61","越南":"photo-1563354860-799d15199ac3","中越秘境":"photo-1563354860-799d15199ac3","宿霧":"photo-1751814202997-02e2992ca152","胡志明":"photo-1586004551686-d9c4fab26471","峇里島":"photo-1553902000-e036b7d05af5","檳城":"photo-1574674826492-cbcd09c5db3c","雪梨":"photo-1624138784614-87fd1b6528f8","克羅埃西亞":"photo-1654690678364-f353444cd302","布魯塞爾":"photo-1548092304-e0205cb0031b","歐洲河輪":"photo-1607247094164-32da5dce4faf","北歐・波羅的海":"photo-1724235425392-fe352694d4c8","西班牙・葡萄牙":"photo-1650964827770-421afa7960ac","紐西蘭":"photo-1672455354276-22f6628b0c78","北歐":"photo-1664825381616-5cb8397fd9b1","埃及":"photo-1600520611035-84157ad4084d","波蘭・波羅的海":"photo-1606992894456-799462dacd65","美加東":"photo-1533094602577-198d3beab8ea","肯亞":"photo-1519659528534-7fd733a832a0","義大利":"photo-1609858170613-7ba6b01a57d8","西歐":"photo-1431274172761-fca41d930114","英國":"photo-1681407979872-0a4cbde28391","祕魯":"photo-1587595431973-160d0d94add1","北義":"photo-1636382667057-0752bc8492a6","美西":"photo-1615551043360-33de8b5f410c","南法":"photo-1643914729809-4aa59fdc4c17","奧地利・義大利":"photo-1597086831879-756db15e81d3","冰島":"photo-1638292596909-5174a9f6ec11","德瑞":"photo-1467269204594-9661b134dd2b","冰島・英國":"photo-1564309288025-c391d89444eb","小東歐":"photo-1564511287568-54483b52a35e"};
@@ -2473,6 +2474,7 @@ const sqOk = (t, c) => !c || ((!c.per || (t.date >= c.per[0] && t.date <= c.per[
   && (!c.days || t.days === c.days) && (!c.noshop || themeOf(t).includes('無購物')) && (!c.go || t.departed) && (!c.hol || inHol(t, c.hol)) && (!c.direct || themeOf(t).includes('直飛')));
 // 搜尋：多個字用空白分開都要符合；「3月」「3/15」「0315」可以找日期
 function qHit(t, w) {
+  if (w === '奧捷' && oj15(t) && !/1[45]|十五|米蘭/.test($('#q').value)) return false;
   if (w === '郵輪' && qPar($('#q').value).rest.trim() === '郵輪') return /郵輪/.test([t.dest, t.tourType, t.title].join(' '));   // 只搜「遊輪」：不要跑出北越（下龍灣遊船）
   w = nz(Q_SYN[w] || w);
   const g = !synBusy && SYN_G.find(x => x.includes(w));
@@ -3282,7 +3284,7 @@ function quick30(t, it) {
 // 12/30 吳頡霖：看完「30 秒看懂」就能換團比較、把行程傳到 LINE 留著（原本都在頁面最下面，滑約 10 個畫面才看得到）
 function altPick(t) {
   const D = dNum(t.date), sk = seriesKeyOf(t) || groupKey(t), used = new Set([t.title]), out = [], hotP = x => x.departed ? 0 : x.paid >= 5 ? 12 : x.paid > 0 ? 25 : 75;   // 優先推已成團、有人報名的（吳頡霖）
-  const P = PUB.tours.filter(x => x.bookable && !x.waitlist && x.pdf && x.category === t.category && x.depart === t.depart && x.days && !/★|｜/.test(x.title) && (seriesKeyOf(x) || groupKey(x)) !== sk).map(x => ({ x, gap: Math.abs(dNum(x.date) - D), dd: Math.abs(x.days - t.days), dp: x.price - t.price, same: x.dest === t.dest }));
+  const P = PUB.tours.filter(x => x.bookable && !x.waitlist && !oj15(x) && x.pdf && x.category === t.category && x.depart === t.depart && x.days && !/★|｜/.test(x.title) && (seriesKeyOf(x) || groupKey(x)) !== sk).map(x => ({ x, gap: Math.abs(dNum(x.date) - D), dd: Math.abs(x.days - t.days), dp: x.price - t.price, same: x.dest === t.dest }));
   const take = (f, s, lab) => { const c = P.filter(v => !used.has(v.x.title) && f(v)).sort((a, b) => s(a) + hotP(a.x) - s(b) - hotP(b.x) || a.x.price - b.x.price)[0]; if (c) { used.add(c.x.title); out.push({ t: c.x, lab: lab(c) }); } };
   take(v => v.dp <= -t.price * .04 && v.dp >= -t.price * .5 && v.gap <= 45 && v.dd <= 4, v => (v.same ? 0 : 30) + v.gap + v.dd * 6 + Math.abs(v.dp) / t.price * 40, v => `便宜 ${money(-v.dp)}`);
   take(v => !v.same && Math.abs(v.dp) <= t.price * .12 && v.gap <= 30 && v.dd <= 3, v => v.gap + v.dd * 6 + Math.abs(v.dp) / t.price * 40, () => '價錢差不多，換個地方');
