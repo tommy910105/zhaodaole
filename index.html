@@ -1002,6 +1002,7 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
 #cnBody{flex:1;overflow-y:auto;overscroll-behavior:contain}.cnhero{height:min(46vw,300px);background:var(--soft) center/cover no-repeat;max-width:760px;margin:0 auto}.cnw{max-width:760px;margin:0 auto;padding:16px 16px 28px}.cnw h1{font-size:24px;line-height:1.35;margin:0;color:var(--ink)}.cnp{margin:4px 0;font-size:15px;color:var(--mute);line-height:1.6}.cnask{margin:8px 0 0;font-size:22px;font-weight:800;color:var(--link)}.cnw section{background:var(--card);border-radius:16px;padding:14px 16px;margin:14px 0;box-shadow:0 0 0 1px var(--line)}.cnw h3{font-size:17px;margin:0 0 8px}.cnw .chips{margin-bottom:16px;flex-wrap:wrap}.cnmo{margin:10px 0 6px;font-weight:700;font-size:15px}.cng{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:7px}.cng button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 0;font:inherit;cursor:pointer;min-height:52px}.cng b{display:block;font-size:17px}.cng small{font-size:13px;color:var(--mute)}.cng [aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff}.cng [aria-pressed=true] small{color:#fff}
 .cnd{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.cnd:first-of-type{border-top:0}.cnd>i{flex:none;width:58px;font-style:normal;font-weight:800;color:var(--link);font-size:15px;line-height:1.6}.cnd b{font-size:16px;line-height:1.5}.cnd p{margin:3px 0 0;font-size:15px;line-height:1.6}.cnd small{display:block;margin-top:5px;font-size:13.5px;line-height:1.6;color:var(--mute)}
 .cnbar{display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.cnbar span{flex:1;font-size:15px;font-weight:700}.cnbar .btn{flex:0 0 auto}
+.nrt>div:only-child{grid-column:1/-1;flex:1}
 </style>
 </head>
 <body>
@@ -2261,7 +2262,7 @@ const CITY_C = { 斯德哥爾摩: '瑞典', 哥本哈根: '丹麥', 奧斯陸: '
   里斯本: '葡萄牙', 雷克雅維克: '冰島', 曼徹斯特: '英國', 愛丁堡: '英國', 倫敦: '英國', 布魯塞爾: '比利時', 阿姆斯特丹: '荷蘭', 伊斯坦堡: '土耳其', 開羅: '埃及', 雪梨: '澳洲',
   墨爾本: '澳洲', 黃金海岸: '澳洲', 黃刀: '加拿大', 班夫: '加拿大', 蒙特婁: '加拿大', 尼加拉: '加拿大 美國', 華盛頓: '美國', 紐約: '美國', 洛杉磯: '美國', 舊金山: '美國',
   拉斯維加斯: '美國', 斯洛維尼: '斯洛維尼亞', 波士尼亞: '波士尼亞', 華沙: '波蘭', 克拉科夫: '波蘭', 杜拜: '阿聯' };
-const Q_SYN = { 峇厘島: '峇里島', 巴里島: '峇里島', 巴厘島: '峇里島', 峇里: '峇里島', 長江三峽: '三峽', 長江: '三峽', 長江遊輪: '三峽', 三峽遊輪: '三峽', 意大利: '義大利', 克羅地亞: '克羅埃西亞', 澳大利亞: '澳洲', 斯洛文尼亞: '斯洛維尼亞', 捷克共和國: '捷克', 奧地利亞: '奧地利', 英格蘭: '英國', 蘇格蘭: '英國', 星馬: '新馬', 羅弗敦: '羅浮敦', 秘魯: '祕魯', 漢城: '首爾', 濟洲: '濟州', 西葡: '葡萄牙', 葡西: '葡萄牙', 泰北: '清邁', 捷奧: '奧捷', 捷克奧地利: '奧捷', 奧地利捷克: '奧捷', 捷克奧地利團: '奧捷' };
+const Q_SYN = { 峇厘島: '峇里島', 巴里島: '峇里島', 巴厘島: '峇里島', 峇里: '峇里島', 長江三峽: '三峽', 長江: '三峽', 長江遊輪: '三峽', 三峽遊輪: '三峽', 意大利: '義大利', 克羅地亞: '克羅埃西亞', 澳大利亞: '澳洲', 斯洛文尼亞: '斯洛維尼亞', 捷克共和國: '捷克', 奧地利亞: '奧地利', 英格蘭: '英國', 蘇格蘭: '英國', 星馬: '新馬', 羅弗敦: '羅浮敦', 羅伏敦: '羅浮敦', 秘魯: '祕魯', 漢城: '首爾', 濟洲: '濟州', 西葡: '葡萄牙', 葡西: '葡萄牙', 泰北: '清邁', 捷奧: '奧捷', 捷克奧地利: '奧捷', 奧地利捷克: '奧捷', 捷克奧地利團: '奧捷' };
 // 搜「歐洲／東歐／中歐…」這種大區域：照行程到的國家判斷，不看行程表內文（北海道行程表寫「歐洲風情」不算）（吳頡霖 12/1）
 const REGION = (() => { const N = '挪威 瑞典 丹麥 芬蘭 冰島 北歐 波羅的海 愛沙尼亞 拉脫維亞 立陶宛', E = '奧地利 捷克 匈牙利 波蘭 斯洛伐克 羅馬尼亞 保加利亞 克羅埃西亞 斯洛維尼亞 波士尼亞 蒙特內哥羅 阿爾巴尼亞 北馬其頓 科索沃 塞爾維亞 巴爾幹 東歐 波羅的海 愛沙尼亞 拉脫維亞 立陶宛',
   C = '德國 奧地利 瑞士 捷克 匈牙利 波蘭 斯洛伐克 斯洛維尼亞 列支敦斯登', W = '荷蘭 德國 比利時 法國 盧森堡 西歐 荷比法', S = '義大利 西班牙 葡萄牙 希臘 馬爾他 北義 南法', U = '英國 愛爾蘭 冰島';
@@ -2304,7 +2305,7 @@ const KW_FALSE = { 迪士尼: ['韓國版迪士尼'], 宮崎: ['宮崎駿'], 京
   加拿大: ['加拿大等地', '加拿大後'], 瑞典: ['瑞典門'], 西班牙: ['西班牙廣場', '西班牙式'], 俄羅斯: ['白俄羅斯'], 德國: ['德國人建造'],
   英國: ['英國公園', '英國維多利亞', '英國劇作家', '英國人散步道', '最像英國'], 義大利: ['義大利共和國', '通稱義大利'] };
 // 國家名稱只在同一區的團裡比對行程表文字（12/2 吳頡霖：搜葡萄牙跑出馬來西亞＝麻六甲「葡萄牙廣場」；法國麵包、美國村、荷蘭紅屋同理）
-const CTRY_CAT = (() => { const m = {}; const put = (cat, s) => s.split(' ').forEach(c => m[c] = cat);
+const CTRY_CAT = (() => { const m = { 玻璃屋: '長程' };   /* 首爾行程表也有寫到玻璃屋 */ const put = (cat, s) => s.split(' ').forEach(c => m[c] = cat);
   put('日本', '日本'); put('韓國', '韓國');
   put('東南亞', '泰國 越南 新加坡 馬來西亞 菲律賓 印尼 柬埔寨 寮國 緬甸 汶萊 帛琉');
   put('長程', '美國 加拿大 墨西哥 澳洲 紐西蘭 土耳其 埃及 希臘 義大利 法國 英國 德國 瑞士 奧地利 捷克 匈牙利 荷蘭 比利時 盧森堡 西班牙 葡萄牙 挪威 瑞典 芬蘭 丹麥 冰島 波蘭 克羅埃西亞 斯洛維尼亞 斯洛伐克 羅馬尼亞 保加利亞 塞爾維亞 波士尼亞 蒙特內哥羅 阿爾巴尼亞 愛沙尼亞 拉脫維亞 立陶宛 摩洛哥 杜拜 秘魯 祕魯 印度 斯里蘭卡 尼泊爾 俄羅斯 愛爾蘭 蘇格蘭 肯亞 南非 巴西 阿根廷 智利');
@@ -2354,10 +2355,49 @@ const kwStrip = (s, w) => (KW_FALSE[w] || []).reduce((a, x) => a.split(x).join('
 // 12/11 吳頡霖：搜尋框直接打日期區間「2/3~2/5」「2/3-5」「0203-0205」「2月3日到2月5日」＝出發日在這幾天之間
 const QD = '(?:(\\d{1,2})[/.月](\\d{1,2})日?|(\\d{2})(\\d{2}))', QR = new RegExp(QD + '\\s*[~\\-到至]\\s*(?:' + QD + '|(\\d{1,2})日?)(?![\\d/.月])');
 const QP = new Map();
+// 12/30 客人實際搜過的寫法：「泰國2/2」「3/10義大利」「2027/02/04」「116/01/11」「39900」「3月份」
+const Q_ALIAS = [['奧捷匈', '奧捷 匈牙利'], ['奧義', '奧地利 義大利'], ['蘇杭', '蘇州 杭州'], ['波波', '波蘭 波羅的海'], ['法瑞義', '法國 瑞士 義大利'], ['法瑞', '法國 瑞士']];
+function qNorm(k) {
+  let s = k.normalize('NFKC').replace(/[—–]/g, '-').replace(/奥/g, '奧').replace(/[［］\[\]「」『』]/g, ' ').replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+  s = s.replace(/(^|\D)(?:20(?:2[6-9])|0?11[5-9])\s*[\/.\-年]\s*(\d{1,2})\s*[\/.\-月]\s*(\d{1,2})(?!\d)日?/g, '$1 $2/$3 ').replace(/(^|\D)202[6-9](\d{2})(\d{2})(?!\d)/g, (x, a, m, d) => a + ' ' + +m + '/' + +d + ' ').replace(/(^|\D)202[6-9]\s*[\/.\-年]\s*(1[0-2]|0?[1-9])(?!\d)\s*[月\/]?/g, (x, a, m) => a + ' ' + +m + '月 ');
+  s = s.replace(/(\d{1,2})\s*月份\s*(\d{1,2})\s*[日天]/g, ' $2天 $1月 ').replace(/月份/g, '月').replace(/(\d{1,2}\/\d{1,2})\s*出?發/g, '$1 ');
+  s = s.replace(/([\u4e00-\u9fff])(?=\d{1,2}\/\d)/g, (x, c) => /[月到至]/.test(c) ? c : c + ' ').replace(/(\d\/\d{1,2})(?=[\u4e00-\u9fff])/g, (x, a, i, all) => /[日到至]/.test(all[i + x.length]) ? a : a + ' ');
+  s = s.replace(/(\d{1,2}\/\d{1,2}\s*[~\-]\s*)([1-9])([0-3]\d)(?!\d)/, '$1$2/$3');
+  s = s.replace(/([\u4e00-\u9fff]{2,})(\d{1,2})\s*$/, (x, a, n) => /[月日年第]$/.test(a) ? x : +n >= 10 && +n <= 20 ? a + ' ' + n + '天' : a);   // 「奧捷15」＝15 天；「美國6」多半是還沒打完
+  Q_ALIAS.forEach(([a, b]) => { s = s.split(a).join(' ' + b + ' '); });
+  return /^\s*[遊游]輪\s*$/.test(s) ? '郵輪' : s;
+}
+// 黏在一起的詞切開：「釜山滑雪」→ 釜山 滑雪、「曼谷芭達雅」→ 曼谷 芭達雅。只有整個詞查不到任何團時才切，而且切完要真的有團
+const SEG_FILL = '半島 群島 旅遊 旅行 之旅 行程 跟團 好康 優惠 特價 便宜 深度 推薦 出發 三國 兩國 想去 想要 請問 有沒有 幫我 的 和 跟 及 與 或 去 玩 遊 團 嗎'.split(' ');
+function segCut(w, V) {
+  const n = w.length, B = [{ c: 0, k: 0, t: [] }];
+  for (let i = 0; i < n; i++) { const b = B[i]; const put = (j, c, tk) => { const x = { c: b.c + c, k: b.k + 1, t: b.t.concat([tk]) }; if (!B[j] || x.c > B[j].c || (x.c === B[j].c && x.k < B[j].k)) B[j] = x; };
+    put(i + 1, 0, ['?', w[i]]);
+    for (let L = Math.min(8, n - i); L >= 1; L--) { const u = w.slice(i, i + L); if (L >= 2 && V.has(u)) put(i + L, L, ['w', u]); else if (SEG_FILL.includes(u)) put(i + L, L === 1 ? .4 : L - .1, ['f', u]); } }
+  const t = B[n].t, words = t.filter(x => x[0] === 'w').map(x => x[1]), miss = t.filter(x => x[0] === '?').map(x => x[1]).join('');
+  return { words, miss };
+}
+function segVocab() {
+  if (segVocab.p === PUB && segVocab.k === KW && segVocab.v) return segVocab.v;
+  const v = new Set(), add = x => { x = nz(String(x || '').toLowerCase()); if (x.length >= 2 && x.length <= 8) v.add(x); };
+  [...PLACE_W].forEach(add); [AREA, REGION, Q_SYN].forEach(o => Object.keys(o).forEach(add)); HOT.forEach(x => add(x[0])); FEAT.forEach(add); SYN_G.forEach(g => g.forEach(add)); AREA_C.forEach(([, c]) => c.split(' ').forEach(add));
+  PUB.tours.forEach(t => { String(t.dest || '').split(/[・＋+、\/\s]/).forEach(add); add(t.tourType); add(t.airline); });
+  if (KW) Object.values(KW).forEach(s => String(s).split(/[^\u4e00-\u9fff]+/).forEach(x => x.length <= 6 && add(x)));
+  segVocab.p = PUB; segVocab.k = KW; return segVocab.v = v;
+}
+function segRest(rest) {
+  if (!PUB || !PUB.tours.length) return rest;
+  const T = PUB.tours;
+  return rest.split(/\s+/).filter(Boolean).map(w => {
+    if (!/^[\u4e00-\u9fff]{3,16}$/.test(w) || (!IS_ME && cnWord(w)) || T.some(t => qHit(t, w))) return w;
+    const { words, miss } = segCut(nz(w), segVocab()); if (!words.length || miss.length > words.join('').length * .5) return w;
+    return T.some(t => words.every(x => qHit(t, x))) ? words.join(' ') : w; }).join(' ');
+}
 function qPar(raw) {
+  if (QP.p !== PUB || QP.k !== KW) { QP.clear(); QP.p = PUB; QP.k = KW; }   // 資料更新後，黏在一起的字要重新切
   const k = String(raw || ''); if (QP.has(k)) return QP.get(k);
   // 12/22：「2/3.4.5」「2/3、4、5」＝這幾天；「2/15-3/」還沒打完，先當成到 3 月底；頓號、逗號當空白
-  let s = k.normalize('NFKC').replace(/[—–]/g, '-'), out = { rest: k, rng: null }, dl = null;
+  let s = qNorm(k), out = { rest: k, rng: null }, dl = null;
   s = s.replace(/([一二三四五六七八九十]{1,2})月([一二三四五六七八九十]{1,3})[日號号]/g, (x, a, b) => cnN(a) + '月' + cnN(b) + '日');
   const y4 = (a, b) => { const n = new Date(), y = n.getFullYear() + (a * 100 + b < (n.getMonth() + 1) * 100 + n.getDate() ? 1 : 0); return y + '-' + String(a).padStart(2, '0') + '-' + String(b).padStart(2, '0'); };
   const mdl = s.match(/(^|[^\d/.])(\d{1,2})[/月](\d{1,2})日?((?:\s*[.、,]\s*\d{1,2}日?(?![\d/月]))+)/);
@@ -2376,6 +2416,8 @@ function qPar(raw) {
   }
   else if (!dl) out.rest = s.replace(/\s*[~～\-－到至]\s*$/, '');   // 還在打「2/3~」先不要變成 0 筆
   sqStruct(out);
+  const ws = out.rest.split(/\s+/).filter(Boolean); if (ws.length > 1) { const x = ws.filter(w => !SQ_FILL.test(w)); if (x.length && x.length < ws.length) out.rest = x.join(' '); }   // 「土耳其 旅遊」
+  out.rest = segRest(out.rest);
   if (QP.size > 200) QP.clear(); QP.set(k, out); return out;
 }
 // 12/18：搜尋框打「高雄日本2月」「三萬內日本」「台中出發過年」「芬蘭已成團」「1月歐洲10天」「韓國不要購物」→ 拆成條件，跟用篩選一樣準
@@ -2386,6 +2428,7 @@ const SQ = [
   { re: /(台北|桃園)(出發)?/, f: m => ({ dep: '台北／桃園', lab: '台北／桃園出發' }) },
   { re: /(台中|高雄)(出發)?/, f: m => ({ dep: m[1], lab: m[1] + '出發' }) },
   { re: /([0-9]+(?:\.[0-9])?|[一二兩三四五六七八九十]{1,3})\s*萬\s*(?:元)?\s*(內|以內|以下|有找)?/, f: m => ({ max: cnN(m[1]) * 10000, lab: cnN(m[1]) + ' 萬以內' }) },
+  { re: /(^|[^\d\/])(?:NT)?\$?([1-9]\d{4,5})(?!\d)\s*(?:元|塊)?\s*(?:以內|以下|內|左右|有找)?/i, f: m => ({ max: +m[2], lab: (+m[2]).toLocaleString('en-US') + ' 元以內', pre: m[1] }) },   // 12/30：直接打團費「39900」
   // 12/24：國字月份、「三四月」「3-4月」「3、4月」、月初／月中／月底
   { re: /(^|[^\d/.月])([1-9]|1[0-2])月?\s*[~\-到至 ]\s*([1-9]|1[0-2])\s*月(?!\s*\d)/, f: m => { const a = +m[2], b = +m[3], L = []; for (let i = a; ; i = i % 12 + 1) { L.push(i); if (i === b || L.length > 11) break; } return { mon: L, lab: a + '～' + b + ' 月', pre: m[1] }; } },
   { re: /(一二|二三|三四|四五|五六|六七|七八|八九|九十)\s*月/, f: m => { const a = CN_NUM[m[1][0]]; return { mon: [a, a + 1], lab: a + '～' + (a + 1) + ' 月' }; } },
@@ -2411,7 +2454,7 @@ const SQ = [
   { re: /(直飛|不轉機)/, f: m => ({ direct: 1, lab: '直飛' }) },
 ];
 const SQ_REG = /(日本|韓國|東南亞|歐洲|北歐|東歐|西歐|中歐|南歐)/;
-const SQ_FILL = /^(出發|的|去|想去|想要|要|玩|遊|旅遊|旅行|行程|團|跟團|有沒有|嗎|呢|請問|找|推薦)+$/;
+const SQ_FILL = /^(出發|的|去|想去|想要|要|玩|遊|旅遊|旅行|行程|團|跟團|有沒有|嗎|呢|請問|找|推薦|深度|好康|優惠|特價|便宜)+$/;
 function sqStruct(out) {
   let s = ' ' + out.rest + ' '; const tags = [], c = {};
   for (let pass = 0; pass < 3; pass++) SQ.forEach(({ re, f }) => { const m = s.match(re); if (!m) return; const o = f(m); if (o.mon && c.mon) return; const pre = o.pre || ''; delete o.pre; Object.assign(c, o); tags.push({ lab: o.lab, src: m[0].slice(pre.length) }); s = s.slice(0, m.index + pre.length) + ' ' + s.slice(m.index + m[0].length); });
@@ -2424,6 +2467,7 @@ const sqOk = (t, c) => !c || ((!c.per || (t.date >= c.per[0] && t.date <= c.per[
   && (!c.days || t.days === c.days) && (!c.noshop || themeOf(t).includes('無購物')) && (!c.go || t.departed) && (!c.hol || inHol(t, c.hol)) && (!c.direct || themeOf(t).includes('直飛')));
 // 搜尋：多個字用空白分開都要符合；「3月」「3/15」「0315」可以找日期
 function qHit(t, w) {
+  if (w === '郵輪' && qPar($('#q').value).rest.trim() === '郵輪') return /郵輪/.test([t.dest, t.tourType, t.title].join(' '));   // 只搜「遊輪」：不要跑出北越（下龍灣遊船）
   w = nz(Q_SYN[w] || w);
   const g = !synBusy && SYN_G.find(x => x.includes(w));
   if (g) { synBusy = true; try { return g.some(a => qHit(t, a)); } finally { synBusy = false; } }
@@ -2640,6 +2684,7 @@ const _setup = setup; setup = function () { _setup(); openDeep(); if (!pvDone &&
 function filtered() {
   if (PK) return PUB.tours.filter(t => t.date >= todayStr && PK.has(groupKey(t))).concat((PUB.hid || []).filter(t => PKH.has(t.id)));
   if (page === 'fav' || page === 'recent') { const L = listOf(page); return PUB.tours.filter(t => t.date >= todayStr && L.some(it => itMatch(it, t))); }
+  const code = qCode(); if (code) return PUB.tours.filter(t => t.id === code);
   if (cnHard() || frAsk()) return [];
   return PUB.tours.filter(t => pass(t));
 }
@@ -2670,13 +2715,14 @@ const clusterTitle = g => { const c = {}, multi = new Set(g.map(x => depTxt(x.de
   return /\d+\s*[日天]/.test(best) ? best.replace(/\d+(\s*[日天])/, r + '$1') : best.replace(/[一二三四五六七八九十]{1,2}(日|天)/, r + '$1'); };
 const rngTxt = a => { const u = [...new Set(a.filter(x => x != null && x !== ''))].sort((x, y) => x - y); return !u.length ? '' : u.length === 1 ? String(u[0]) : u[0] + '～' + u[u.length - 1]; };
 // 12/22 吳頡霖：搜尋沒有結果不要是死路 → 一次放寬一個條件，看哪個有團；地名打錯找最像的；大陸行程只請客人用 LINE 詢問（不能打廣告）
-const CNQ = /江南|張家界|中國(?!國際|東方|南方)|大陸|北疆|南疆|新疆|哈爾濱|上海(?!.*轉機)|重慶|三峽|長江|北京|南京|九寨|雲南|桂林|西安|黃山|貴州|廈門|金廈|昆明|大連|蘇州|杭州|青島|山東|福建|成都|四川|雪鄉|絲路|內蒙|西藏|甘肅|甘青|青海|寧夏|陝西|山西|河南|河北|浙江|安徽|江西|廣東|廣西|廣州|深圳|珠海|海南島|三亞|遼寧|瀋陽|吉林|長白山|延吉|恩施|武漢|湖北|武夷|千島湖|稻城|香格里拉|湖南|鳳凰古城|敦煌|洛陽|麗江|烏鎮|拈花灣|昆大麗|大理(?!石)|喀納斯|漠河|北極村|胡楊林|西雙版納|亞丁|梵淨山|潮汕|鼓浪嶼/;
+const CNQ = /江南|張家界|中國(?!國際|東方|南方)|大陸|北疆|南疆|新疆|哈爾濱|上海(?!.*轉機)|重慶|三峽|長江|北京|南京|九寨|雲南|桂林|西安|黃山|貴州|廈門|金廈|昆明|大連|蘇州|杭州|青島|山東|福建|成都|四川|雪鄉|絲路|內蒙|西藏|甘肅|甘青|青海|寧夏|陝西|山西|河南|河北|浙江|安徽|江西|廣東|廣西|廣州|深圳|珠海|海南島|三亞|遼寧|瀋陽|吉林|長白山|延吉|恩施|武漢|湖北|武夷|千島湖|稻城|香格里拉|湖南|鳳凰古城|敦煌|洛陽|麗江|烏鎮|蘇杭|拈花灣|昆大麗|大理(?!石)|喀納斯|漠河|北極村|胡楊林|西雙版納|亞丁|梵淨山|潮汕|鼓浪嶼/;
 // 12/24 吳頡霖：搜「中國、上海、重慶…」只請客人私訊；行程表文字常寫「中國國際航空、上海轉機」，不能拿來當搜尋結果（會跑出兩百多個不相關的行程）
 // 航空公司、轉機、首爾江南、加拿大千島湖不算
 const cnWord = w => /中国|大陆|云南|厦门|广州|重庆|长江|贵州|苏州|张家界/.test(w) || CNQ.test(w.replace(/\S*(航空|轉機|航班)|不去(中國|大陸)|江南|千島湖/g, ' '));
 const cnHard = () => !IS_ME && !PK && page === 'home' && cnWord($('#q').value);
-const frAsk = () => !PK && page === 'home' && /自由行|機加酒|自助旅行|自助遊/.test($('#q').value);
-const frCard = () => `<div class="empty"><b style="color:var(--ink);font-size:18px">網站上列的都是跟團行程</b><br>想問自由行、機加酒，直接私訊頡霖。<br>告訴我想去哪裡、日期、幾個人。<br><br><a class="btn g" href="${esc(lineMsg('你好，我想詢問：' + $('#q').value.trim()))}" target="_blank" rel="noopener">💬 LINE 私訊頡霖</a></div>`;
+const twAsk = () => /^\s*(國內|國旅|台灣|臺灣)\s*(旅遊|旅行|團|行程)?\s*$|^\s*[一二兩三][日天]遊\s*$/.test($('#q').value);   // 12/30：搜「國內」「一日遊」不要跑出日本、希臘
+const frAsk = () => !PK && page === 'home' && (/自由行|機加酒|自助旅行|自助遊/.test($('#q').value) || twAsk());
+const frCard = () => twAsk() ? `<div class="empty"><b style="color:var(--ink);font-size:18px">網站上列的都是出國行程</b><br>想問國內旅遊或一日遊，直接私訊頡霖。<br><br><a class="btn g" href="${esc(lineMsg('你好，我想詢問國內旅遊：' + $('#q').value.trim()))}" target="_blank" rel="noopener">💬 LINE 私訊頡霖</a></div>` : `<div class="empty"><b style="color:var(--ink);font-size:18px">網站上列的都是跟團行程</b><br>想問自由行、機加酒，直接私訊頡霖。<br>告訴我想去哪裡、日期、幾個人。<br><br><a class="btn g" href="${esc(lineMsg('你好，我想詢問：' + $('#q').value.trim()))}" target="_blank" rel="noopener">💬 LINE 私訊頡霖</a></div>`;
 const cnAsk = () => !IS_ME && CNQ.test($('#q').value);
 const cnCard = () => `<div class="empty"><b style="color:var(--ink);font-size:18px">這類行程請直接私訊頡霖</b><br>告訴我想去哪裡、幾月、幾個人，我馬上幫你查。<br><br><a class="btn g" href="${esc(lineMsg('你好，我想詢問行程：' + $('#q').value.trim()))}" target="_blank" rel="noopener">💬 LINE 私訊頡霖</a></div>`;
 // ===== 12/30 吳頡霖：大陸行程讓客人看，但不顯示價錢 =====
@@ -2692,19 +2738,26 @@ const cnAll = g => cnDeps(g).flatMap(d => g.dp[d].map(x => [d].concat(x)));
 const cnMsg = (g, d, day) => lineMsg(`你好，我想詢問大陸行程：${cnName(g)}${d ? `\n${d}出發${day ? ' ' + cnMd(day) : ''}` : ''}\n請問團費和名額？`);
 const CN_SYN = { 雲南: '昆大麗 昆明 大理 麗江', 江南: '上海 蘇州 杭州 南京 浙江', 新疆: '北疆 南疆 喀納斯', '廣東・珠海': '廣州 珠海 廣珠 廣東', '廈門・金門': '廈門 金廈 鼓浪嶼 福建', 九寨溝: '四川 成都', 絲路: '甘肅 青海 敦煌 甘青', 哈爾濱: '東北 黑龍江 漠河', 長江三峽: '三峽 長江 重慶 湖北', 張家界: '湖南 鳳凰古城', 黃山: '安徽', 桂林: '廣西 陽朔', 山東: '青島', 西安: '陝西', 長白山: '吉林 東北', 四川: '成都 稻城' };
 function cnFind() {
-  const qp = qPar($('#q').value), sq = qp.sq || {}, ws = nz(qp.rest).split(/\s+/).map(w => w.replace(/^(中國大陸|中國|大陸)/, '').replace(/(行程|旅遊|旅行|跟團|團)$/, '')).filter(Boolean);
+  const qp = qPar($('#q').value), sq = qp.sq || {}; let ws = nz(qp.rest).split(/\s+/).map(w => w.replace(/^(中國大陸|中國|大陸)/, '').replace(/(行程|旅遊|旅行|跟團|團)$/, '')).filter(Boolean);
   const mons = sq.mon ? [].concat(sq.mon) : mon !== '全部' ? [+mon.slice(5, 7)] : null, dp = (sq.dep || (dep !== '全部' ? dep : '')).split('／').pop(), dOk = x => (!dp || x[0] === dp || (dp === '桃園' && x[0] === '松山')) && (!mons || mons.includes(+x[1].slice(5, 7))) && (!qp.rng || (x[1] >= qp.rng[0] && x[1] <= qp.rng[1] && (!qp.dl || qp.dl.includes(x[1]))));
-  const hit = CN.g.map((g, i) => [g, i]).filter(([g]) => { const h = nz([g.t, g.p, CN_SYN[g.p] || '', (g.s || []).join(' ')].join(' ')); return ws.every(w => h.includes(w)) && (!sq.days || g.n === sq.days) && cnAll(g).some(dOk); });
-  return { hit, ws };
+  const hay = g => nz([g.t, g.p, CN_SYN[g.p] || '', (g.s || []).join(' ')].join(' '));
+  // 12/30：「張家界2/15」的日期、「重慶和長江三峽」黏在一起的地名
+  let md = null; ws = ws.filter(w => { const m = w.match(/^(\d{1,2})[\/月](\d{1,2})日?$/); if (m) md = m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'); return !m; });
+  ws = ws.flatMap(w => { if (CN.g.some(g => hay(g).includes(w))) return [w]; const c = segCut(w, CN.v || (CN.v = new Set(CN.g.flatMap(g => hay(g).split(/[\s・、]+/)).concat(CN.g.map(g => nz(g.p)), ['櫻花', '賞櫻']).filter(x => x.length >= 2 && x.length <= 6)))); return c.words.length ? c.words : [w]; }).map(w => w === '賞櫻' ? '櫻花' : w);
+  const all = CN.g.map((g, i) => [g, i]), find = (f, dt) => all.filter(([g]) => f(hay(g)) && (!sq.days || g.n === sq.days) && cnAll(g).some(x => dOk(x) && (!dt || !md || x[1].slice(5) === md)));
+  const and = h => ws.every(w => h.includes(w)), or = h => ws.some(w => h.includes(w)); let hit = find(and, 1), note = '';
+  if (!hit.length && md) { hit = find(and); if (hit.length) note = `${+md.slice(0, 2)}/${+md.slice(3)} 沒有出發，先看看其他日期`; }
+  if (!hit.length && ws.length > 1) { hit = find(or, 1); if (!hit.length) hit = find(or); if (hit.length) note = '沒有完全符合的，這些比較接近'; }
+  return { hit, ws, note, md };
 }
 function cnCardHtml(g, i) {
   const ph = cnPh(g), all = cnAll(g), ms = [...new Set(all.map(x => x[1].slice(0, 7)))].sort().map(m => +m.slice(5) + '月');
   return `<article class="card cnc">${ph ? `<button class="cimg" type="button" data-cn="${i}" aria-label="看 ${esc(cnName(g))}" style="background:var(--soft) center/cover no-repeat url('${esc(phUrl(ph, 800))}')"></button>` : ''}<div class="cnb"><h2>${esc(cnName(g))}</h2><div class="tags"><span>${g.n} 天</span><span>${esc(cnDeps(g).join('、'))}出發</span><span>${new Set(all.map(x => x[0] + x[1])).size} 個出發日</span></div>${(g.s || []).length ? `<p class="cns">✦ ${esc(g.s.slice(0, 5).join('・'))}</p>` : ''}<p class="cnm">${esc(ms.length > 7 ? ms[0] + '～' + ms[ms.length - 1] : ms.join('、'))}有出發日</p><div class="cnr"><b>團費請私訊</b><button type="button" class="btn" data-cn="${i}">看行程、選日期 ›</button></div></div></article>`;
 }
 function cnList() {
-  const { hit, ws } = cnFind(), ask = `<a class="btn g" data-ev="line" href="${esc(lineMsg('你好，我想詢問大陸行程：' + $('#q').value.trim()))}" target="_blank" rel="noopener">💬 LINE 詢問</a>`, L = hit.length ? hit : ws.length ? [] : CN.g.map((g, i) => [g, i]);
+  const { hit, ws, note } = cnFind(), ask = `<a class="btn g" data-ev="line" href="${esc(lineMsg('你好，我想詢問大陸行程：' + $('#q').value.trim()))}" target="_blank" rel="noopener">💬 LINE 詢問</a>`, L = hit.length ? hit : ws.length ? [] : CN.g.map((g, i) => [g, i]);
   const pc = [...new Set(CN.g.map(g => g.p))], now = $('#q').value.trim();
-  return `<div class="cnh"><h2>大陸行程</h2><p>${L.length ? `${L.length} 個行程・團費和名額請用 LINE 詢問` : '目前沒有符合的行程，可以直接問，或看看其他地方'}</p>${L.length ? '' : ask}<div class="chips">${[['大陸', '全部']].concat(pc.map(p => [p.split('・')[0], p])).map(([q, l]) => `<button type="button" class="chip" data-cnq="${esc(q)}" aria-pressed="${now === q}">${esc(l)}</button>`).join('')}</div></div>` + L.map(([g, i]) => cnCardHtml(g, i)).join('');
+  return `<div class="cnh${L.length ? '' : ' cn0'}"><h2>大陸行程</h2>${note ? `<p><b>${esc(note)}</b></p>` : ''}<p>${L.length ? `${L.length} 個行程・團費和名額請用 LINE 詢問` : '目前沒有符合的行程，可以直接問，或看看其他地方'}</p>${L.length ? '' : ask}<div class="chips">${[['大陸', '全部']].concat(pc.map(p => [p.split('・')[0], p])).map(([q, l]) => `<button type="button" class="chip" data-cnq="${esc(q)}" aria-pressed="${now === q}">${esc(l)}</button>`).join('')}</div></div>` + L.map(([g, i]) => cnCardHtml(g, i)).join('');
 }
 function cnTile() {
   const el = $('#cnTile'); if (!el) return; if (IS_ME || !CN || !CN.g.length) { el.innerHTML = ''; return; }
@@ -2747,7 +2800,17 @@ const nrLike = w => { if (!/^[\u4e00-\u9fff]{2,6}$/.test(w)) return ''; const ch
   if (ch.length === 2) { const y = ch[1] + ch[0]; if (nrVocab().includes(y)) return y; }   // 字打反（捷奧）
   return ''; };
 let NRQ = [];
+// 12/30：貼團號、或把整段「請給我行程表…團號 XXX」貼進來 → 直接找到那一團（額滿、結團的也找得到）
+const qCode = () => { const m = !PK && page === 'home' && String($('#q').value).normalize('NFKC').toUpperCase().match(/(?:^|[^A-Z0-9])([A-Z]{3}\d[A-Z0-9]{2}\d{4}[A-Z]\d)(?![A-Z0-9])/); return m ? m[1] : ''; };
+const codeSt = {};
+function codeCard(id) {
+  const t = tById(id); if (!t && !codeSt[id]) { codeSt[id] = 1; fetchHid([id]).then(() => { codeSt[id] = 2; if (qCode() === id) render(); }); }
+  const ask = `<a class="btn g" href="${esc(lineMsg('你好，我想詢問這一團：' + id))}" target="_blank" rel="noopener">💬 LINE 詢問這一團</a>`;
+  if (t) { const d = ymd(t.date); return `<div class="empty nr"><h3>找到這一團了</h3><p>團號 ${esc(id)}</p><div class="nrg"><button type="button" class="nrt" data-id="${esc(id)}" data-near="1">${destPh(t.dest) ? `<i style="background-image:url('${phUrl(destPh(t.dest), 240)}')"></i>` : ''}<div><b>${esc(String(t.title).replace(/★結團★｜?/, ''))}</b><span>${d.m}/${d.d}（${d.w}）${esc(depTxt(t.depart))}出發${t.days ? '・' + t.days + ' 天' : ''}</span><span>${esc(HID_NOTE[t.hid] ? '點開看這團的說明' : '點開看完整行程')}</span></div></button></div>${ask}</div>`; }
+  return codeSt[id] === 2 ? `<div class="empty"><b style="color:var(--ink);font-size:18px">網站上找不到這一團</b><br>團號 ${esc(id)} 可能已經結束或更改了，我幫你查最新狀況。<br><br>${ask}</div>` : '<p class="loadmsg">正在找這一團…</p>';
+}
 function noRes() {
+  { const id = qCode(); if (id) return codeCard(id); }
   if (cnAsk() || cnHard()) return CN && CN.g.length ? cnList() : (loadCN(), cnCard());
   if (frAsk()) return frCard();
   const raw = $('#q').value.trim(), qp = qPar(raw), sq = qp.sq || {}, words = qp.rest.trim().split(/\s+/).filter(Boolean), pr = ($('#fPrice').value || '').split('-').map(Number), stt = $('#fStat').value;
@@ -2775,12 +2838,15 @@ function noRes() {
     if (isDate(c)) { const a = qp.rng ? qp.rng[0] : (() => { const m = c[1].match(/^(\d{1,2})[\/\-.月](\d{1,2})/) || c[1].match(/^(\d{2})(\d{2})/); return m ? rows.map(t => t.date).filter(d => d.slice(5) >= m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'))[0] || rows[0].date : rows[0].date; })(), b = qp.rng ? qp.rng[1] : a, far = t => t.date < a ? dNum(a) - dNum(t.date) : t.date > b ? dNum(t.date) - dNum(b) : 0; rows = rows.slice().sort((x, y) => far(x) - far(y)); }
     NRQ.push({ c, rows }); });
   const rank = c => isDate(c) ? 0 : /^(sqmon|sqdays|sqper|sqcov|sqhol|mon|dt|hol)$/.test(c[0]) ? 1 : /^(sqmax|price|sqgo|sqnoshop|sqdirect|stt|theme)$/.test(c[0]) ? 2 : /dep$/.test(c[0]) ? 3 : 5;
-  NRQ.sort((a, b) => rank(a.c) - rank(b.c));
+  NRQ.sort((a, b) => rank(a.c) - rank(b.c) || (a.c[0][0] === 'w' && b.c[0][0] === 'w' ? b.c[0].slice(1) - a.c[0].slice(1) : 0));   // 都是地名時，先保留客人打在前面的
   // 只剩地名沒找到 → 找最像的名稱、同類型目的地
   const bad = words.filter(w => !/^\d/.test(w) && !pool.some(t => qHit(t, w.toLowerCase())));
   let fix = '';
   bad.forEach(w => { if (fix) return; const l = nrLike(w); if (l) { fix = raw.replace(w, l); const others = C.filter(c => c[1] !== w); const rows = pool.filter(t => qHit(t, l.toLowerCase()) && others.every(o => o[2](t))); if (rows.length) { best = rows; note = `沒有「${esc(w)}」，你是不是要找「${esc(l)}」？`; } } });
   if (!best) bad.forEach(w => { if (best) return; const a = ALT_W.find(x => x[0].test(w)); if (a) { const rows = a[1].map(d => pool.filter(t => qHit(t, d.toLowerCase()))).filter(x => x.length); if (rows.length) { best = []; const mx = Math.max(...rows.map(x => x.length)); for (let i = 0; i < mx; i++) rows.forEach(x => x[i] && best.push(x[i])); note = `目前沒有「${esc(w)}」的團，這些${a[2]}行程可以看看：`; } } });
+  // 12/30：不是沒有，是額滿了（搜玻璃屋）→ 直接說額滿，讓客人問候補
+  const full = best ? [] : PUB.tours.filter(t => !t.bookable && t.date >= todayStr && C.length && C.every(c => c[2](t)));
+  if (full.length) { best = full; note = `「${esc(C.map(c => c[1]).join('、'))}」目前額滿了，可以用 LINE 問候補或新的日期：`; }
   const chips = NRQ.slice(0, 4).map((x, i) => `<button type="button" class="chip" data-nr="${i}">不限${esc(isDate(x.c) ? '日期' : x.c[1])}<small>${x.rows.length} 個出發日</small></button>`).join('');
   if (!best && NRQ.length) { best = NRQ[0].rows; note = isDate(NRQ[0].c) ? `「${esc(NRQ[0].c[1])}」沒有團，最接近的日期有這些：` : `找不到同時符合的團。不限「${esc(NRQ[0].c[1])}」的話有這些：`; }
   const seen = new Set(), top = []; for (const t of best || []) { const k = seriesKeyOf(t) || groupKey(t); if (seen.has(k)) continue; seen.add(k); top.push(t); if (top.length >= 6) break; }
@@ -2831,7 +2897,9 @@ function render(keep) {
   const cmp = (x, y) => x < y ? -1 : x > y ? 1 : 0;
   // 12/14：有打搜尋字時，行程名稱／目的地本身就符合的排前面，只是「行程表裡有寫到」的排後面（搜長江三峽不要先跑出北疆）
   const qws = listMode ? [] : qPar($('#q').value).rest.trim().split(/\s+/).filter(Boolean).map(w => Q_SYN[w] || w);
-  const weak = t => qws.length && !qws.every(w => /^\d/.test(w) || (KW_FALSE[w] || []).reduce((h, x) => h.split(x).join('｜'), [t.title, t.dest, t.tourType, t.feature, t.category, countriesOf(t)].join(' ')).toLowerCase().includes(w.toLowerCase())) ? 1 : 0;
+  // 12/30：名稱、目的地就寫這個國家的排最前面（搜芬蘭先出芬蘭，不是北歐 15 日），行程有經過的排第二，行程表有寫到的最後
+  const wkIn = (w, h) => { const x = nz(w).toLowerCase(); return (KW_FALSE[w] || []).reduce((s, y) => s.split(y).join('｜'), nz(h)).toLowerCase().includes(x); };
+  const weak = t => !qws.length ? 0 : /長程/.test(t.category || '') && qws.every(w => /^\d/.test(w) || wkIn(w, [t.title, t.dest, t.tourType, t.feature, t.pdf ? t.pdf.name : ''].join(' '))) ? 0 : qws.every(w => /^\d/.test(w) || wkIn(w, [t.title, t.dest, t.tourType, t.feature, t.category, countriesOf(t)].join(' '))) ? /長程/.test(t.category || '') ? 1 : 0 : 2;
   let gs = [...groups.entries()].sort((a, b) => {
     if (listMode) return lIdx(a[1]) - lIdx(b[1]) || cmp(a[1][0].date, b[1][0].date);
     const wk = weak(a[1][0]) - weak(b[1][0]); if (wk) return wk;
@@ -2843,7 +2911,7 @@ function render(keep) {
       || (byPrice ? minP(a[1]) - minP(b[1]) : cmp(A.date, B.date));
   });
   const filtered0 = !!(hot || hol || cat !== '全部' || dep !== '全部' || mon !== '全部' || theme !== '全部' || $('#q').value.trim() || $('#dFrom').value || $('#dTo').value || $('#fPrice').value);
-  $('#count').innerHTML = cnHard() || frAsk() ? '' : (listMode ? (gs.length ? `${gs.length} 個行程` : '') : `${gs.length} 個行程・${rows.length} 個出發日` + (filtered0 ? ' <button class="shr" type="button" id="shareSearch">分享這個搜尋結果</button>' : ''))
+  $('#count').innerHTML = cnHard() || frAsk() || (qCode() && !gs.length) ? '' : (listMode ? (gs.length ? `${gs.length} 個行程` : '') : `${gs.length} 個行程・${rows.length} 個出發日` + (filtered0 ? ' <button class="shr" type="button" id="shareSearch">分享這個搜尋結果</button>' : ''))
     + (gs.length ? `<div class="ltools">${listMode ? '' : `<span class="seg" role="group" aria-label="排序"><button type="button" data-sort="date" aria-pressed="${!byPrice}">出發日近的先</button><button type="button" data-sort="price" aria-pressed="${byPrice}">便宜的先</button></span>${anySeries ? `<span class="seg" role="group" aria-label="顯示方式"><button type="button" data-smode="theme" aria-pressed="${seriesMode === 'theme'}">主題瀏覽</button><button type="button" data-smode="all" aria-pressed="${seriesMode !== 'theme'}">全部團期</button></span>` : ''}`}<button type="button" class="pkb" data-pick="1" aria-pressed="${picking}">${picking ? '選好了' : '📋 多選傳給客人'}</button></div><p class="stleg"><b>日期怎麼看：</b><span>🟢 <i class="go">已成團</i>｜已達最低成團人數</span><span>🔵 <i class="ok">可報名</i>｜尚在招募旅客</span><span>🟠 <i class="wl">可問名額</i>｜有人先保留、還沒付訂，有機會空出來</span></p>` : '');
   saveHash();
   // 收藏裡已經沒有日期的行程（出發了或下架）
@@ -3630,7 +3698,7 @@ $('#q').addEventListener('compositionstart', () => { qComposing = true; window._
 function meCode() { const v = $('#q').value.normalize('NFKC').replace(/\s+/g, '').toLowerCase(); if (v !== '#me' && v !== '#me-off') return false;   // 中文鍵盤打出的全形＃也算
   const on = v === '#me'; store.set('zdl-me', on ? 1 : 0); IS_ME = on; if (on) setTimeout(meCN, 0); document.documentElement.classList.toggle('me', on); if (!on && picking) setPicking(false); const mf = document.querySelector('link[rel=manifest]'); if (mf) mf.href = '/manifest' + (on ? '-me' : '') + '.webmanifest';
   $('#q').value = ''; $('#q').blur(); qxUI(); setup(); showToast(on ? '已開啟業務模式（多選傳給客人）' : '已關閉業務模式'); return true; }
-$('#q').addEventListener('compositionend', () => { qComposing = false; window.__qIme = false; qxUI(); clearTimeout(qT); qT = setTimeout(setup, 200); });
+$('#q').addEventListener('compositionend', () => { qComposing = false; window.__qIme = false; qxUI(); clearTimeout(qT); qT = setTimeout(setup, 200); logQ(); });
 $('#q').addEventListener('blur', () => { if (window.__qIme) { qComposing = false; window.__qIme = false; qxUI(); setup(); } });   // 保險：選字中途關鍵盤也要解鎖
 $('#q').addEventListener('focus', ensureKw);
 // 搜尋框有字時顯示「✕ 清除」，客人不用自己一個字一個字刪
@@ -3652,7 +3720,9 @@ function resetHome() {
 }
 $('#brandHome').addEventListener('click', e => { if (e.target.closest('a')) return; ev('logoHome'); resetHome(); });
 $('#brandHome').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); resetHome(); } });
-$('#q').addEventListener('input', e => { if (e.isComposing || qComposing || zhuyin(e.target.value)) return; if (meCode()) return; ensureKw(); clearTimeout(qT); qT = setTimeout(setup, 200); clearTimeout(qE); qE = setTimeout(() => { const v = $('#q').value.trim(); if (v) ev('search', null, v); }, 1500); });
+$('#q').addEventListener('input', e => { if (e.isComposing || qComposing || zhuyin(e.target.value)) return; if (meCode()) return; ensureKw(); clearTimeout(qT); qT = setTimeout(setup, 200); logQ(); });
+// 12/30：還在選注音的不記；選完字才記。查不到的另外記一筆，之後好找問題
+function logQ() { clearTimeout(qE); qE = setTimeout(() => { const v = $('#q').value.trim(); if (!v || v === logQ.v) return; if (qComposing || zhuyin(v)) return logQ(); logQ.v = v; ev('search', null, v); if ((document.querySelector('#list .empty') && !tById(qCode())) || document.querySelector('#list .cn0')) ev('zero', null, v); }, 1500); }
 ['#fStat', '#fPrice'].forEach(s => $(s).addEventListener('change', setup));
 // 出發日區間：像訂房網站，選了最早出發日，第二格就從那天開始選（吳頡霖 12/1）
 const addDays = (v, n) => { const d = new Date(v + 'T00:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
