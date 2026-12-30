@@ -3611,7 +3611,7 @@ function stateStr() {
   const q = $('#q').value.trim(); if (q) o.q = q; if ($('#dFrom').value) o.f = $('#dFrom').value; if ($('#dTo').value) o.u = $('#dTo').value; if ($('#fPrice').value) o.r = $('#fPrice').value;
   return new URLSearchParams(o).toString();
 }
-function saveHash() { if (vwId || !deepDone) return; const st = stateStr(); try { history.replaceState(history.state, '', location.pathname + location.search + (st ? '#s=' + st.replace(/&/g, '~') : '')); } catch (e) {} }
+function saveHash() { if (vwId || !deepDone) return; const st = stateStr(), pb = $('#pkBan'); if (pb && pb.dataset.st !== undefined && pb.dataset.st !== st) pb.remove(); try { history.replaceState(history.state, '', location.pathname + location.search + (st ? '#s=' + st.replace(/&/g, '~') : '')); } catch (e) {} }
 function loadHash() {
   const m = location.hash.match(/^#s=(.*)$/); if (!m) return false;
   const o = Object.fromEntries(new URLSearchParams(decodeURIComponent(m[1]).replace(/~/g, '&')));
@@ -3624,11 +3624,20 @@ document.addEventListener('click', async e => { if (e.target.id !== 'shareSearch
   const lo = rows.length ? Math.min(...rows.map(t => t.price)) : 0, ng = new Set(rows.map(groupKey)).size;
   const txt = [`【找到了旅遊】${nm}`, `🔎 ${ng} 個行程、${rows.length} 個出發日${lo ? `，團費 ${money(lo)} 起` : ''}`, `👉 點這裡看：${u}`, `想報名或問問題，LINE 找吳頡霖：${CONFIG.LINE_ID}`].join('\n');
   try { if (navigator.share && isMobile) { await navigator.share({ text: txt }); return; } await navigator.clipboard.writeText(txt); e.target.textContent = '已複製 ✓'; } catch (err) { prompt('複製這段文字：', txt); } });
+// 12/30 吳頡霖：客人點「搜尋結果」的連結進來，第一個畫面看起來像首頁、看不到行程 → 直接跳到行程，上面寫清楚是哪裡的
+function landS() {
+  try { const nv = performance.getEntriesByType('navigation')[0]; if (nv && nv.type !== 'navigate') return; } catch (e) {}
+  const rows = filtered(); if (!rows.length || $('#pkBan')) return;
+  const nm = [hot, dest !== '全部' ? mlab(dest) : '', cat !== '全部' && !hot ? cat : '', mon !== '全部' ? mlab(mon, m => (+m.slice(5)) + '月') : '', $('#q').value.trim()].filter(Boolean).join('・') || '為您整理的行程';
+  $('#list').insertAdjacentHTML('beforebegin', `<div class="pkb" id="pkBan" data-st="${esc(stateStr())}" style="scroll-margin-top:12px"><b>${esc(nm)}：${rows.length} 個出發日</b><span>往下滑看行程，點出發日就能看完整行程表、團費和還剩幾位</span></div>`);
+  let moved = false; const stop = () => { moved = true; }; ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(k => addEventListener(k, stop, { once: true, passive: true }));
+  [60, 500, 1500].forEach(ms => setTimeout(() => { const b = $('#pkBan'); if (b && !moved && !vwId) b.scrollIntoView({ block: 'start' }); }, ms));
+}
 let deepDone = false;
 function openDeep() {
   if (deepDone || !PUB || openDeep._pending) return;
   dropCN();
-  if (loadHash()) { if ($("#q").value.trim()) ensureKw(); deepDone = true; setup(); return; }
+  if (loadHash()) { if ($("#q").value.trim()) ensureKw(); deepDone = true; setup(); landS(); return; }
   deepDone = true;
   const mp = location.hash.match(/^#p=([^&]+)/);
   if (mp) { const ids = decodeURIComponent(mp[1]).split(','), miss = ids.filter(id => !tById(id));
