@@ -1003,6 +1003,11 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
 .cnd{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.cnd:first-of-type{border-top:0}.cnd>i{flex:none;width:58px;font-style:normal;font-weight:800;color:var(--link);font-size:15px;line-height:1.6}.cnd b{font-size:16px;line-height:1.5}.cnd p{margin:3px 0 0;font-size:15px;line-height:1.6}.cnd small{display:block;margin-top:5px;font-size:13.5px;line-height:1.6;color:var(--mute)}
 .cnbar{display:flex;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}.cnbar span{flex:1;font-size:15px;font-weight:700}.cnbar .btn{flex:0 0 auto}
 .nrt>div:only-child{grid-column:1/-1;flex:1}
+.keepl{display:flex;align-items:center;justify-content:center;gap:4px 10px;flex-wrap:wrap;width:100%;box-sizing:border-box;margin:0 0 14px;padding:12px 14px;border:2px solid #06a94d;border-radius:14px;background:var(--card);color:light-dark(#067a39,#5fe39a);font-weight:800;font-size:17px;text-decoration:none;text-align:center;line-height:1.35}
+.keepl small{flex-basis:100%;font-size:14px;font-weight:500;color:var(--mute)}
+.alt3{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px 4px;margin:0 0 16px}.alt3 h4{margin:0 0 4px;font-size:18px}
+.alt3 button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;font:inherit;color:var(--ink);cursor:pointer}.alt3 h4+button{border-top:0}
+.alt3 .al{grid-column:1/-1;font-size:15px;font-weight:800;color:var(--link)}.alt3 b{font-size:17px;line-height:1.35;font-weight:700}.alt3 .ap{color:var(--price);font-weight:900;font-size:17px;white-space:nowrap}.alt3 .am{grid-column:1/-1;font-size:15px;color:var(--mute)}.alt3 .am em{font-style:normal;font-weight:800;color:light-dark(#067a39,#5fe39a)}.altx{margin:14px 0 0}
 </style>
 </head>
 <body>
@@ -3274,6 +3279,19 @@ function quick30(t, it) {
   if (sg.length >= 3) R.push(['📍', '會去 ' + sg.slice(0, 5).join('、')]);
   return R.length < 3 ? '' : `<section class="q30" aria-label="30 秒看懂這團"><h4>30 秒看懂這團</h4><ul>${R.map(([i, x]) => `<li><i aria-hidden="true">${i}</i><span>${esc(x)}</span></li>`).join('')}</ul></section>`;
 }
+// 12/30 吳頡霖：看完「30 秒看懂」就能換團比較、把行程傳到 LINE 留著（原本都在頁面最下面，滑約 10 個畫面才看得到）
+function altPick(t) {
+  const D = dNum(t.date), sk = seriesKeyOf(t) || groupKey(t), used = new Set([t.title]), out = [], hotP = x => x.departed ? 0 : x.paid >= 5 ? 12 : x.paid > 0 ? 25 : 75;   // 優先推已成團、有人報名的（吳頡霖）
+  const P = PUB.tours.filter(x => x.bookable && !x.waitlist && x.pdf && x.category === t.category && x.depart === t.depart && x.days && !/★|｜/.test(x.title) && (seriesKeyOf(x) || groupKey(x)) !== sk).map(x => ({ x, gap: Math.abs(dNum(x.date) - D), dd: Math.abs(x.days - t.days), dp: x.price - t.price, same: x.dest === t.dest }));
+  const take = (f, s, lab) => { const c = P.filter(v => !used.has(v.x.title) && f(v)).sort((a, b) => s(a) + hotP(a.x) - s(b) - hotP(b.x) || a.x.price - b.x.price)[0]; if (c) { used.add(c.x.title); out.push({ t: c.x, lab: lab(c) }); } };
+  take(v => v.dp <= -t.price * .04 && v.dp >= -t.price * .5 && v.gap <= 45 && v.dd <= 4, v => (v.same ? 0 : 30) + v.gap + v.dd * 6 + Math.abs(v.dp) / t.price * 40, v => `便宜 ${money(-v.dp)}`);
+  take(v => !v.same && Math.abs(v.dp) <= t.price * .12 && v.gap <= 30 && v.dd <= 3, v => v.gap + v.dd * 6 + Math.abs(v.dp) / t.price * 40, () => '價錢差不多，換個地方');
+  take(v => v.same && v.gap <= 60, v => v.gap + v.dd * 2, v => v.x.days === t.days ? `一樣去${t.dest}，玩法不同` : `一樣去${t.dest}，${v.x.days > t.days ? '多玩' : '少'} ${v.dd} 天`);
+  return out;
+}
+const keepHtml = t => `<a class="keepl" data-keep="1" href="${esc(shareLine(t))}" target="_blank" rel="noopener">傳到 LINE 留著，或給家人看<small>打開 LINE 後，選自己或家人的聊天室</small></a>`;
+const altName = s => String(s).replace(/\s*(?:CA\s*國航|HO\s*吉祥|吉祥\s*HO|國航(?:\s*CA)?)\s*/g, ' ').replace(/\]\s+布魯塞爾$/, ']').trim();
+function altHtml(t) { const a = altPick(t); return a.length < 2 ? '' : `<section class="alt3" aria-label="其他可以參考的行程"><h4>還在考慮？也看看這 ${a.length} 團</h4>${a.map(({ t: x, lab }) => { const d = ymd(x.date); return `<button type="button" data-vid="${esc(x.id)}" data-alt="${esc(lab)}"><span class="al">${esc(lab)}</span><b>${esc(altName(x.title))}</b><span class="ap">${money(x.price)}</span><span class="am">${x.days} 天・${d.m}/${d.d}（${d.w}）出發・${x.departed ? '<em>已成團</em>' : x.paid > 0 ? `<em>已有 ${x.paid} 人報名</em>` : esc(statusOf(x)[1])}</span></button>`; }).join('')}</section>`; }
 function itinHtml(t, it, tab) {
   const fb = photoOf(t), tabs = [['day', '每日行程'], it.flights && it.flights.rows.length ? ['flt', '航班'] : null, (it.incl.length || it.excl.length || it.single) ? ['fee', '費用說明'] : null, it.optional && it.optional.items.length ? ['opt', '自費項目'] : null, t.pdf && t.pdf.url ? ['pdf', '行程表 PDF'] : null].filter(Boolean);
   let body = '';
@@ -3303,12 +3321,12 @@ function itinHtml(t, it, tab) {
     const src = pdfEmbed(t.pdf);
     body = `<div class="ipdf"><iframe src="${esc(src)}" title="${esc(t.title)} 行程表" allow="fullscreen"></iframe></div><p class="inote"><a href="${esc(t.pdf.url)}" target="_blank" rel="noopener" style="color:var(--link);font-weight:700">看不到？點這裡在新視窗打開行程表</a></p>`;
   }
-  return `<div class="itx-w">${tab === 'day' ? quick30(t, it) : ''}<div class="itabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-itab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div>${body}
+  return `<div class="itx-w">${tab === 'day' ? quick30(t, it) + keepHtml(t) + altHtml(t) : ''}<div class="itabs" role="tablist">${tabs.map(([k, l]) => `<button type="button" role="tab" data-itab="${k}" aria-selected="${k === tab}">${l}</button>`).join('')}</div>${body}
     ${tab === 'day' ? '<p class="inote">每日行程、餐食、住宿文字直接取自公司行程表 PDF；照片為示意圖。實際行程以行程表與行前說明會資料為準。</p>' : ''}</div>`;
 }
 async function showItin(t) {
   const it = await itinOk(t); if (!it || vwId !== t.id) return;
-  IT_CUR = { t, it }; const box = $('#vwPdf'); box.classList.add('itx'); box.innerHTML = itinHtml(t, it, 'day');
+  IT_CUR = { t, it }; { const ax = $('#vwInfo .altx'); if (ax) ax.remove(); } const box = $('#vwPdf'); box.classList.add('itx'); box.innerHTML = itinHtml(t, it, 'day');
   $('#vwTools').innerHTML = `<span><b>🗺 每日行程</b></span><span style="display:flex;gap:14px"><button type="button" id="vwDown" class="vonly">團費細節 ↓</button>${t.pdf && t.pdf.url ? `<a href="${esc(t.pdf.url)}" target="_blank" rel="noopener">PDF 行程表</a>` : ''}</span>`;
 }
 document.addEventListener('click', e => {
@@ -3385,6 +3403,7 @@ function openViewer(id, keepPdf) {
     ${sib.length > 1 ? `<p class="lab2 sibh${picking ? ' pkg' : ''}" id="vwSib">${picking ? '點日期勾選，可以選好幾個' : '其他出發日'}</p><div class="sib${picking ? ' pkg' : ''}">${sib.map((x0, xi) => (sib.length > 6 && (!xi || sib[xi - 1].date.slice(0, 7) !== x0.date.slice(0, 7)) ? `<span class="smh">${+x0.date.slice(5, 7)}月</span>` : '') + (x => { const e = ymd(x.date); return `<button type="button" class="${x.id === t.id ? 'on' : ''} ${x.bookable ? '' : 'full'}${pick.has(x.id) ? ' pk' : ''}" data-vid="${esc(x.id)}">${e.m}/${e.d}${backOf(x) ? `<i>～${backOf(x).m}/${backOf(x).d}</i>` : ''}${tsk && (x.days !== t.days || x.airline !== t.airline) ? `<i class="sv">${x.days !== t.days ? x.days + '天' : ''}${x.airline !== t.airline ? ' ' + esc(String(x.airline).replace('航空', '')) : ''}</i>` : ''}<small>${money(x.price).replace('NT$', '$')}</small></button>`; })(x0)).join('')}</div>` : ''}
     ${t.bookable || t.waitlist ? `<div class="pax" id="vwPax"><b>要去幾位？</b>${[['a', '大人'], ['c', '小孩']].map(([k, l]) => `<span class="pxr"><span>${l}</span><button type="button" data-px="${k}-" aria-label="${l}少一位">−</button><em id="px${k}">${PAX[k]}</em><button type="button" data-px="${k}+" aria-label="${l}多一位">＋</button></span>`).join('')}<small id="pxSum"></small></div>` : ''}
     <a class="btn g big lnk" data-ev="line" data-form="1" data-msg="${esc(msg)}" href="${esc(lineMsg(msg + paxTxt() + BK_FORM))}" target="_blank" rel="noopener">${t.waitlist ? '💬 LINE 問名額（很有機會）' : t.bookable ? '💬 LINE 詢問這一團' : '💬 LINE 詢問候補'}<small class="lnsub">免費諮詢，不用先報名</small></a><a class="btn big telb" href="tel:${esc(CONFIG.PHONE)}">📞 直接打電話問 ${esc(CONFIG.PHONE)}</a>
+    ${IT_CUR && IT_CUR.t && IT_CUR.t.id === t.id ? '' : `<div class="altx">${keepHtml(t)}${altHtml(t)}</div>`}
     <details class="perk"><summary><b>✓ 免小費・團費包含・🎁 每位都送</b><span>網卡等贈品、刷卡分期 0 利率${esun(t) ? '、玉山卡每人折 1,000' : ''}</span></summary><div class="perkb">
       ${(() => { const tp = tipOf(t); return `<div class="tipfree"><b>✓ 免小費，團費以外不用再付小費</b>${tp && tp.total ? `<span>一般旅行社${tp.area}的領隊、導遊、司機小費，常見每人每天約 ${tp.txt}。這團 ${t.days} 天，等於幫你省下約 <b>NT$${kNum(tp.total)}</b>／人（${tp.txt} × ${t.days} 天${tp.cur !== 'TWD' ? `，匯率約 ${TIP_RATE[tp.cur]}` : ''}）。</span>` : ''}</div>`; })()}
       <div class="incl"><b>團費已包含</b><div>${INCL.map(x => `<span>✓ ${x}</span>`).join('')}${noShop(t) ? '<span>✓ 全程無購物站</span>' : ''}</div></div>
@@ -3760,7 +3779,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#cal')
 $('#qbar').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (!b) return; openFs(); const el = document.getElementById(b.dataset.go) || $('.' + b.dataset.go); if (el) setTimeout(() => el.scrollIntoView({ block: 'center' }), 50); });
 $('#recMore').addEventListener('click', () => renderRec(true));
 document.addEventListener('click', e => { const a = e.target.closest('a[href]'); if (!a) return; const h = a.getAttribute('href') || '', t = vwId ? tById(vwId) : null;
-  if (/line\.me\/R\/share/.test(h)) ev('share', t); else if (/line\.me|lin\.ee|^line:/.test(h)) { ev('line', t, a.closest('#vw') ? '團頁' : '首頁'); flushEv(); } else if (/^tel:/.test(h)) { ev('phone', t); flushEv(); } }, true);
+  if (a.dataset.keep) { ev('keep', t); flushEv(); } else if (/line\.me\/R\/share/.test(h)) ev('share', t); else if (/line\.me|lin\.ee|^line:/.test(h)) { ev('line', t, a.closest('#vw') ? '團頁' : '首頁'); flushEv(); } else if (/^tel:/.test(h)) { ev('phone', t); flushEv(); } }, true);
 $('#recs').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) { ev('rec', tById(b.dataset.id)); openViewer(b.dataset.id); } });
 $('#fSort').addEventListener('change', render);
 $('#count').addEventListener('click', e => { const m = e.target.closest('[data-smode]'); if (m) { seriesMode = m.dataset.smode; ev('filter', null, '顯示:' + m.textContent); render(); return; } const b = e.target.closest('[data-sort]'); if (!b) return; $('#fSort').value = b.dataset.sort; ev('sort', null, b.textContent); render(); });
@@ -3773,6 +3792,7 @@ $('#fSeat').addEventListener('change', setup);
 let loadedAt = 0;
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && CONFIG.API_URL && Date.now() - loadedAt > 10 * 60e3) load(false); });
 $('#vwX').addEventListener('click', () => closeViewer());
+$('#vw').addEventListener('click', e => { const b = e.target.closest('[data-alt]'); if (!b) return; e.stopPropagation(); ev('alt', tById(b.dataset.vid), b.dataset.alt); openViewer(b.dataset.vid); $('.vbody').scrollTop = 0; }, true);
 $('#vwInfo').addEventListener('click', async e => { if (e.target.id !== 'vwCopy') return; const t = tById(vwId); if (!t) return; const u = tourUrl(t);
   const txt = shareText(t);   // 連結寫在文字裡（只傳網址的話，LINE 只會收到一行網址）
   try { if (navigator.share && isMobile) { await navigator.share({ text: txt }); return; } await navigator.clipboard.writeText(txt); e.target.textContent = '已複製 ✓'; } catch (err) { prompt('複製這段文字：', txt); } });
