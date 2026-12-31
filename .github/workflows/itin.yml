@@ -39,6 +39,12 @@ jobs:
           API_URL: https://script.google.com/macros/s/AKfycbwsW3FBWyJ-yZiw6OrHiQSr2edNOTff7XGFr_6hNVi038vHfvYbj422yn2ewPud1sb2Jw/exec
           OUT: itin
         run: python tools/series_build.py
+      - name: 搜尋資料（只收每天真的會去的景點，不收注意事項）
+        continue-on-error: true
+        env:
+          API_URL: https://script.google.com/macros/s/AKfycbwsW3FBWyJ-yZiw6OrHiQSr2edNOTff7XGFr_6hNVi038vHfvYbj422yn2ewPud1sb2Jw/exec
+          OUT: itin
+        run: python tools/search_build.py
       - name: 封面備援（Google 沒有縮圖的行程表，自己轉第一頁）
         continue-on-error: true
         env:
@@ -62,6 +68,7 @@ jobs:
           git add itin
           git add series.json tools/series_report.md 2>/dev/null || true
           git add cn.json cn-it.json 2>/dev/null || true
+          git add sx.json 2>/dev/null || true
           if [ -d t ]; then git add -A t; fi
           git add -- '*.html' ':!index.html'
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
