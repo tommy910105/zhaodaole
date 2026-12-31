@@ -889,6 +889,7 @@ body:not([data-view=home]) .hsearch{padding-top:14px;padding-bottom:16px}
 body[data-view=fav] .hsearch,body[data-view=recent] .hsearch{display:none}
 .hsearch .sbar{gap:10px}
 .hsearch .search{background:var(--card);border:0;border-radius:16px;padding:6px 6px 6px 16px;box-shadow:0 10px 24px -14px rgba(60,0,20,.7)}
+.hsearch{position:relative}.qsug{position:absolute;left:16px;right:16px;margin-top:6px;z-index:60;background:var(--card,#fff);color:var(--ink);border-radius:16px;padding:12px 12px 8px;box-shadow:0 14px 34px -10px rgba(40,0,15,.45);text-align:left}.qsug[hidden]{display:none}.qsug p{margin:0 0 8px;font-size:13px;color:var(--mute,#666)}.qsug button{border:1.5px solid var(--line,#ddd);background:var(--bg,#faf7f5);color:var(--ink);border-radius:999px;padding:9px 15px;margin:0 7px 8px 0;font-size:16px;font-weight:700;min-height:42px;cursor:pointer}.qsug button:active{background:#fbe9ed;border-color:#c23a58}
 .hsearch .search>svg{display:none}
 .hsearch .search input{color:var(--ink)}
 .qgo{flex:none;border:0;background:var(--red);color:#fff;border-radius:12px;width:52px;min-height:46px;display:grid;place-items:center;cursor:pointer}
@@ -1028,6 +1029,7 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
         <label class="search"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="q" type="text" enterkeyhint="search" autocomplete="off" placeholder="目的地、日期（2/3~2/5）、關鍵字" aria-label="搜尋目的地、日期、關鍵字"><button type="button" class="qx" id="qx" hidden aria-label="清除搜尋">✕ 清除</button><button type="button" class="qgo" id="qGo" aria-label="搜尋"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></label>
         <button class="fbtn" id="fBtn" type="button" aria-label="篩選條件"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><em id="fN" hidden></em></button>
       </div>
+      <div class="qsug" id="qSug" hidden role="listbox" aria-label="點一下就搜尋"></div>
       <div class="quick" id="quick" aria-label="快速篩選"></div>
   </div>
 </header>
@@ -1107,7 +1109,7 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
       <p>綜合旅行社 品保北2738號</p>
       <p>交觀綜字 台北總公司222700號</p>
       <p>統一編號 00161819 │ 負責人 艾施鴻</p>
-      <p>LINE 官方帳號：<a id="lineId" href="https://lin.ee/x6VSrWYN" target="_blank" rel="noopener">@268kpsha</a></p>
+      <p>LINE 官方帳號：<a id="lineId" href="https://lin.ee/x6VSrWYN" target="_blank" rel="noopener">@tommytravel</a></p>
       <p>電話：<a id="telA" href="tel:0965018909">0965018909</a></p>
       <p>傳真：04-23101102</p>
       <p class="fnote">團費與名額會隨時變動，報名前請以 LINE 客服確認為準。</p>
@@ -1980,7 +1982,8 @@ if (typeof module !== 'undefined') module.exports = TourCore;
 /* ===== 設定 ===== */
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwsW3FBWyJ-yZiw6OrHiQSr2edNOTff7XGFr_6hNVi038vHfvYbj422yn2ewPud1sb2Jw/exec',                 // 部署 Apps Script 網頁應用程式後，把網址貼這裡；留空 = 示範模式
-  LINE_ID: '@268kpsha',
+  LINE_ID: '@tommytravel',   // 12/31 吳頡霖買了專屬 ID，畫面上都寫這個
+  LINE_OA: '@268kpsha',      // 同一個帳號的原始 ID，永遠不會失效 → 按鈕連結繼續用這個
   LINE_URL: 'https://lin.ee/x6VSrWYN',
   PHONE: '0965018909',
   STALE_HOURS: 24              // 動態超過幾小時沒更新就提醒「可能不是最新」（一天更新 3～4 次，電腦關機時不更新）
@@ -2046,7 +2049,7 @@ const ME_PIC = (document.getElementById('mePic') || {}).src || '';
 // Android 內建瀏覽器用 intent 指定 LINE App 開；iPhone 內建瀏覽器用 line:// 開；其他用 line.me。全部直接開聊天、訊息先打好（沒加好友也能傳）
 const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Barcelona/i.test(navigator.userAgent), IS_AND = /Android/i.test(navigator.userAgent);
 const lineMsg = t => { if (!isMobile) return CONFIG.LINE_URL;
-  const p = 'oaMessage/' + encodeURIComponent(CONFIG.LINE_ID) + '/?' + encodeURIComponent(t), u = 'https://line.me/R/' + p;
+  const p = 'oaMessage/' + encodeURIComponent(CONFIG.LINE_OA) + '/?' + encodeURIComponent(t), u = 'https://line.me/R/' + p;
   if (!IN_APP) return u;
   return IS_AND ? 'intent://line.me/R/' + p + '#Intent;scheme=https;package=jp.naver.line.android;S.browser_fallback_url=' + encodeURIComponent(u) + ';end' : 'line://' + p; };
 const HOME_MSG = '您好，我想詢問行程';
@@ -2268,7 +2271,7 @@ const CITY_C = { 斯德哥爾摩: '瑞典', 哥本哈根: '丹麥', 奧斯陸: '
   里斯本: '葡萄牙', 雷克雅維克: '冰島', 曼徹斯特: '英國', 愛丁堡: '英國', 倫敦: '英國', 布魯塞爾: '比利時', 阿姆斯特丹: '荷蘭', 伊斯坦堡: '土耳其', 開羅: '埃及', 雪梨: '澳洲',
   墨爾本: '澳洲', 黃金海岸: '澳洲', 黃刀: '加拿大', 班夫: '加拿大', 蒙特婁: '加拿大', 尼加拉: '加拿大 美國', 華盛頓: '美國', 紐約: '美國', 洛杉磯: '美國', 舊金山: '美國',
   拉斯維加斯: '美國', 斯洛維尼: '斯洛維尼亞', 波士尼亞: '波士尼亞', 華沙: '波蘭', 克拉科夫: '波蘭', 杜拜: '阿聯' };
-const Q_SYN = { 峇厘島: '峇里島', 巴里島: '峇里島', 巴厘島: '峇里島', 峇里: '峇里島', 長江三峽: '三峽', 長江: '三峽', 長江遊輪: '三峽', 三峽遊輪: '三峽', 意大利: '義大利', 克羅地亞: '克羅埃西亞', 澳大利亞: '澳洲', 斯洛文尼亞: '斯洛維尼亞', 捷克共和國: '捷克', 奧地利亞: '奧地利', 英格蘭: '英國', 蘇格蘭: '英國', 星馬: '新馬', 羅弗敦: '羅浮敦', 羅伏敦: '羅浮敦', 秘魯: '祕魯', 漢城: '首爾', 濟洲: '濟州', 西葡: '葡萄牙', 葡西: '葡萄牙', 泰北: '清邁', 捷奧: '奧捷', 捷克奧地利: '奧捷', 奧地利捷克: '奧捷', 捷克奧地利團: '奧捷' };
+const Q_SYN = { 不進購物站: '無購物', 無購物站: '無購物', 不購物: '無購物', 不進店: '無購物', 富士河口湖: '河口湖', 龐貝古城: '龐貝', 凡爾賽宮: '凡爾賽', 樂天: '樂天世界', 峇厘島: '峇里島', 巴里島: '峇里島', 巴厘島: '峇里島', 峇里: '峇里島', 長江三峽: '三峽', 長江: '三峽', 長江遊輪: '三峽', 三峽遊輪: '三峽', 意大利: '義大利', 克羅地亞: '克羅埃西亞', 澳大利亞: '澳洲', 斯洛文尼亞: '斯洛維尼亞', 捷克共和國: '捷克', 奧地利亞: '奧地利', 英格蘭: '英國', 蘇格蘭: '英國', 星馬: '新馬', 羅弗敦: '羅浮敦', 羅伏敦: '羅浮敦', 秘魯: '祕魯', 漢城: '首爾', 濟洲: '濟州', 西葡: '葡萄牙', 葡西: '葡萄牙', 泰北: '清邁', 捷奧: '奧捷', 捷克奧地利: '奧捷', 奧地利捷克: '奧捷', 捷克奧地利團: '奧捷' };
 // 搜「歐洲／東歐／中歐…」這種大區域：照行程到的國家判斷，不看行程表內文（北海道行程表寫「歐洲風情」不算）（吳頡霖 12/1）
 const REGION = (() => { const N = '挪威 瑞典 丹麥 芬蘭 冰島 北歐 波羅的海 愛沙尼亞 拉脫維亞 立陶宛', E = '奧地利 捷克 匈牙利 波蘭 斯洛伐克 羅馬尼亞 保加利亞 克羅埃西亞 斯洛維尼亞 波士尼亞 蒙特內哥羅 阿爾巴尼亞 北馬其頓 科索沃 塞爾維亞 巴爾幹 東歐 波羅的海 愛沙尼亞 拉脫維亞 立陶宛',
   C = '德國 奧地利 瑞士 捷克 匈牙利 波蘭 斯洛伐克 斯洛維尼亞 列支敦斯登', W = '荷蘭 德國 比利時 法國 盧森堡 西歐 荷比法', S = '義大利 西班牙 葡萄牙 希臘 馬爾他 北義 南法', U = '英國 愛爾蘭 冰島';
@@ -2292,20 +2295,26 @@ let destSet = null, destOf = null;
 const isPlace = w => { if (PUB && destOf !== PUB) { destSet = new Set(PUB.tours.map(t => t.dest)); destOf = PUB; } return PLACE_W.has(w) || !!(destSet && destSet.has(w)); };
 // 行程表裡的景點（Apps Script 每天讀 PDF 文字整理好）：客人第一次打字才下載，存在手機一天
 let KW = null, kwBusy = false;
+// 12/31：改讀 sx.json（每天早上從「每日行程」整理，只有真的會去的景點；以前整份 PDF 連注意事項都算，搜下龍灣會跑出峴港）
 function ensureKw() {
-  if (KW || kwBusy) return; const c = store.get('zdl-kw');
-  if (c && c.kw && Date.now() - c.at < 86400000) { KW = c.kw; return; }
-  if (!CONFIG.API_URL) { KW = (window.DEMO_KW || {}); return; }
-  kwBusy = true;
-  fetch(CONFIG.API_URL + '?kw=1').then(r => r.json()).then(j => { KW = j.kw || {}; store.set('zdl-kw', { at: Date.now(), kw: KW }); if ($('#q').value.trim()) setup(); }).catch(() => {}).finally(() => { kwBusy = false; });
+  if (KW || kwBusy) return; kwBusy = true; try { localStorage.removeItem('zdl-kw'); } catch (e) {}
+  const done = k => { KW = k; if (PUB && $('#q').value.trim()) setup(); };
+  fetch('sx.json?d=' + todayStr, { cache: 'default' }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(j => {
+    KWO = j.o || {}; for (const k in KWO) KWO[k] = nz(KWO[k]); done(j.t || {}); const J = new Set(String(j.junk || '').split(' '));
+    // 今天剛上的行程表還沒整理到 → 先用 PDF 的字頂著（拿掉注意事項的字）
+    if (!CONFIG.API_URL || !PUB || !PUB.tours.some(t => t.bookable && t.pdf && t.pdf.fileId && !KW[t.pdf.fileId])) return;
+    return fetch(CONFIG.API_URL + '?kw=1').then(r => r.json()).then(a => { const k = a.kw || {}, add = {}; let n = 0; for (const id in k) if (!KW[id]) { add[id] = String(k[id]).split(' ').filter(w => !J.has(w)).join(' '); n++; } if (n) done(Object.assign({}, KW, add)); }).catch(() => {});
+  }).catch(() => { if (!CONFIG.API_URL) { KW = window.DEMO_KW || {}; return; } return fetch(CONFIG.API_URL + '?kw=1').then(r => r.json()).then(j => done(j.kw || {})).catch(() => {}); }).finally(() => { kwBusy = false; });
 }
+let KWO = {}; const optOf = t => (t.pdf && t.pdf.fileId && KWO[t.pdf.fileId]) || '';
 const kwOf = t => (KW && t.pdf && t.pdf.fileId && KW[t.pdf.fileId]) || '';
 // 搜尋很常呼叫：行程表詞、行程欄位整理過一次就記住（不然每打一個字要卡 1～2 秒）
 const NKW = new Map(); let nkwSrc = null;
 const nkwOf = t => { const id = t.pdf && t.pdf.fileId; if (!id || !KW || !KW[id]) return ''; if (nkwSrc !== KW) { NKW.clear(); nkwSrc = KW; } let v = NKW.get(id); if (v === undefined) { v = nz(KW[id]); NKW.set(id, v); } return v; };
 const HAY = new WeakMap();
 // 行程表裡「名字剛好包含地名」的詞不算：搜宮崎（九州）不要跑出寫了「宮崎駿」的東北團（吳頡霖 12/1）
-const KW_FALSE = { 迪士尼: ['韓國版迪士尼'], 宮崎: ['宮崎駿'], 京都: ['東京都', '小京都'], 三峽: ['小三峽'],   // 12/11：搜京都混進東京團（東京都廳、東京都內）
+const KW_FALSE = { 尼斯: ['威尼斯', '尼斯湖'], 威尼斯: ['小威尼斯', '水上威尼斯', '威尼斯之稱', '的威尼斯', '威尼斯人'], 巴黎: ['小巴黎', '巴黎埃菲爾', '巴黎的', '東方巴黎'], 羅馬: ['羅馬尼亞', '古羅馬', '羅馬式', '羅馬帝國', '羅馬時', '羅馬人', '羅馬皇帝', '羅馬風', '羅馬遺'], 馬賽: ['馬賽克', '馬賽人', '馬賽馬', '賽馬場', '馬賽村'], 會安: ['小會安'], 雅典: ['雅典娜'], 倫敦: ['倫敦聖保羅', '倫敦貝果'], 大皇宮: ['三大皇宮'], 慕尼黑: ['慕尼黑啤酒', '慕尼黑市集'], 東北: ['東北方', '東北部', '東北角', '東北亞', '東北邊'],
+  迪士尼: ['韓國版迪士尼'], 宮崎: ['宮崎駿'], 京都: ['東京都', '小京都'], 三峽: ['小三峽'],   // 12/11：搜京都混進東京團（東京都廳、東京都內）
   // 12/2 全站比對：同一區裡行程表會撞名的寫法（不是真的去那個國家）
   希臘: ['希臘古典', '希臘風格', '希臘人口中', '小希臘', '歷經希臘'], 寮國: ['臨寮國'], 泰國: ['泰國和美國'], 埃及: ['埃及市集', '埃及與近東', '古埃及'], 奧地利: ['鄰近奧地利', '臨奧地利'],
   加拿大: ['加拿大等地', '加拿大後'], 瑞典: ['瑞典門'], 西班牙: ['西班牙廣場', '西班牙式'], 俄羅斯: ['白俄羅斯'], 德國: ['德國人建造'],
@@ -2321,7 +2330,10 @@ const NOKW = new Set();
 const noKw = w => { if (!NOKW.size) Object.keys(CTRY_CAT).filter(c => !/寮國|緬甸|盧森堡|斯里蘭卡/.test(c)).concat(['香港', '澳門', '台灣', '北馬其頓', '科索沃'], AREA_C.map(([, c]) => c.split(' ')).flat().filter(c => /利|亞|國|臘|其|蘭|牙|典|威|麥|埃及|捷克|印尼|越南/.test(c) && c.length <= 6)).forEach(c => NOKW.add(nz(c))); return NOKW.has(w); };
 const kwOk = (t, w) => !noKw(w) && kwOkC(t, w);
 // 12/31：越南每份行程表的注意事項都寫到「下龍灣」，搜下龍灣會跑出峴港、富國島 → 只認北越、北越全覽、北中南越（看過行程表，沙壩、中越秘境也沒去）
-const kwOkC = (t, w) => /^下龍/.test(w) ? /北越|北中南越/.test(t.title) : /^巴亭/.test(w) ? /北越|北中南越|沙壩|中越秘境/.test(t.title) : !CTRY_CAT[w] || (t.category || '').includes(CTRY_CAT[w]);
+// 12/31 全站比對 430 個地名：「釜山威尼斯」「韓版聖托里尼」「小吳哥窟」這種比喻不算 → 這些地名只在真的可能去的地區找
+const ONLY = [[/^(威尼斯|羅馬|巴黎|雅典|聖托里尼|紐約|洛杉磯|舊金山|倫敦|尼斯|尼斯湖|慕尼黑|里斯本|亞歷山大|馬賽|黑森林|藍山|比薩|金字塔|米蘭|維也納|布拉格|阿姆斯特丹|佛羅倫斯|柏林|海德堡|獅子)$/, /長程/], [/^凡爾賽宮?$/, /長程/, /法|西歐|巴黎/], [/^(鎌倉|小樽|東北|石垣島|日光|函館|札幌|輕井澤|富士山)$/, /日本/], [/^(長城|西湖|外灘|故宮|兵馬俑|漓江|洱海)$/, /中國|大陸/], [/^(吳哥窟|夏威夷|倫敦)$/, /長程/, /柬埔寨|夏威夷|英國/]];
+const onlyOk = (t, w) => { const o = ONLY.find(([re]) => re.test(w)); return !o || (o[1].test(t.category || '') && (!o[2] || o[2].test(t.dest + t.title))); };
+const kwOkC = (t, w) => !onlyOk(t, w) ? false : /^下龍/.test(w) ? /北越|北中南越/.test(t.title) : /^巴亭/.test(w) ? /北越|北中南越|沙壩|中越秘境/.test(t.title) : !CTRY_CAT[w] || (t.category || '').includes(CTRY_CAT[w]);
 // 異體字當成同一個字（露臺＝露台）；打的字中間少了幾個也找得到（森林露台 → 森林精靈露台）（吳頡霖 12/1）
 // 12/23：客人常打錯的同音字也算（福崗→福岡、北海到→北海道、九洲→九州）
 const NZ = { 崗: '岡', 罡: '岡', 到: '道', 洲: '州', 板: '阪', 坂: '阪', 奥: '奧', 蠟: '臘', 臺: '台', 峯: '峰', 裏: '里', 裡: '里', 温: '溫', 沢: '澤', 滝: '瀧', 浜: '濱', 竜: '龍', 国: '國', 楽: '樂', 嶽: '岳', 祕: '秘', 蔵: '藏', 桜: '櫻', 黒: '黑', 広: '廣', 関: '關', 県: '縣', 塩: '鹽', 豊: '豐', 鉄: '鐵', 気: '氣', 游: '遊', 佔: '占', 穀: '谷', 巖: '岩', 巌: '岩', 峡: '峽', 浅: '淺', 満: '滿', 条: '條', 駅: '站', 内: '內', 舖: '鋪', 陜: '陝', 歴: '歷', 参: '參', 産: '產', 売: '賣', 径: '徑', 孥: '拏', 渓: '溪', 観: '觀', 渋: '澀', 険: '險', 剣: '劍', 栄: '榮', 圧: '壓', 斎: '齋', 徳: '德' };
@@ -2336,7 +2348,7 @@ const SYN_G = [['琉森', '盧森', '盧塞恩'], ['羅浮敦', '羅弗敦'], ['
   // 12/2 全站比對補的譯名（行程表的寫法 ↔ 客人常打的寫法）
   ['布萊德湖', '布雷德湖'], ['以弗所', '艾菲索斯', '以佛所'], ['金三角', '黃金三角'], ['由布院', '湯布院'], ['巴塞隆納', '巴賽隆納', '巴塞隆拿'],
   ['庫倫洛夫', '克倫洛夫', '克魯姆洛夫'], ['札格雷布', '薩格勒布'], ['盧比安納', '盧布爾雅那'], ['斯普利特', '史普利特'], ['托雷多', '托萊多'],
-  ['格拉納達', '格拉那達', '格瑞那達'], ['米克諾斯', '麥克諾斯'], ['少女峰', '處女峰'], ['冰河列車', '冰川列車'], ['吉隆坡', '吉隆玻'], ['馬六甲', '麻六甲'], ['檳城', '檳榔嶼'], ['梵諦岡', '梵蒂岡']];
+  ['格拉納達', '格拉那達', '格瑞那達'], ['米克諾斯', '麥克諾斯'], ['少女峰', '處女峰'], ['冰河列車', '冰川列車'], ['吉隆坡', '吉隆玻'], ['馬六甲', '麻六甲'], ['檳城', '檳榔嶼'], ['梵諦岡', '梵蒂岡'], ['聖家堂', '聖家族', '聖家贖罪']];
 // 城市 → 城市裡的景點（單向，只在同一區的團比對）：搜「福岡」也要找到只寫太宰府、門司港的九州團
 // 12/2 吳頡霖：KKJ77G0124A5 有去福岡卻搜不到 → 全站比對後補上（景點名稱會跟別國撞名的不放，例：松島、貢多拉、大皇宮、祇園）
 const AREA = (() => {
@@ -2475,6 +2487,7 @@ const sqOk = (t, c) => !c || ((!c.per || (t.date >= c.per[0] && t.date <= c.per[
   && (!c.days || t.days === c.days) && (!c.noshop || themeOf(t).includes('無購物')) && (!c.go || t.departed) && (!c.hol || inHol(t, c.hol)) && (!c.direct || themeOf(t).includes('直飛')));
 // 搜尋：多個字用空白分開都要符合；「3月」「3/15」「0315」可以找日期
 function qHit(t, w) {
+  if (w === '歐洲') return /長程/.test(t.category || '') && !/雪梨|澳洲|紐西蘭|美西|美加|祕魯|秘魯|肯亞|埃及/.test(t.dest + t.title);
   if (w === '奧捷' && oj15(t) && !/1[45]|十五|米蘭/.test($('#q').value)) return false;
   if (w === '郵輪' && qPar($('#q').value).rest.trim() === '郵輪') return /郵輪/.test([t.dest, t.tourType, t.title].join(' '));   // 只搜「遊輪」：不要跑出北越（下龍灣遊船）
   w = nz(Q_SYN[w] || w);
@@ -2490,7 +2503,8 @@ function qHit(t, w) {
   if (kwOk(t, w) && (isCN(t) || !cnWord(w)) && fuzzyKw(t, w)) return true;
   let h = HAY.get(t);
   if (!h) { const f = air => [t.dest, t.title, t.tourType, t.feature, air, t.id, t.category, depTxt(t.depart), themeOf(t).join(' '), (t.promos || []).join(' '), countriesOf(t), t.pdf ? t.pdf.name : ''].join(' ').replace(NZ_RE, c => NZ[c]).toLowerCase(); h = [f(''), f(t.airline)]; HAY.set(t, h); }
-  return h[isPlace(w) ? 0 : 1].includes(w);
+  if (optOf(t) && onlyOk(t, w) && w.length >= 2 && !noKw(w) && (isCN(t) || !cnWord(w)) && kwStrip(optOf(t), w).includes(w)) return true;   // 自費才會去的（龐貝、凡爾賽宮…），卡片上會寫「可以自費去」
+  return onlyOk(t, w) && kwStrip(h[isPlace(w) ? 0 : 1], w).includes(w);
 }
 const countBy = (rows, f) => { const c = {}; rows.forEach(t => [].concat(f(t)).forEach(k => { if (k) c[k] = (c[k] || 0) + 1; })); return c; };
 const a2can = () => { try { return A2.can; } catch (e) { return false; } };
@@ -2726,7 +2740,7 @@ const clusterTitle = g => { const c = {}, multi = new Set(g.map(x => depTxt(x.de
   return /\dD\dN/.test(best) ? best.replace(/\dD\dN/, r + '日') : /\d+\s*[日天]/.test(best) ? best.replace(/\d+(\s*[日天])/, r + '$1') : best.replace(/[一二三四五六七八九十]{1,2}(日|天)/, r + '$1'); };
 const rngTxt = a => { const u = [...new Set(a.filter(x => x != null && x !== ''))].sort((x, y) => x - y); return !u.length ? '' : u.length === 1 ? String(u[0]) : u[0] + '～' + u[u.length - 1]; };
 // 12/22 吳頡霖：搜尋沒有結果不要是死路 → 一次放寬一個條件，看哪個有團；地名打錯找最像的；大陸行程只請客人用 LINE 詢問（不能打廣告）
-const CNQ = /江南|張家界|中國(?!國際|東方|南方)|大陸|北疆|南疆|新疆|哈爾濱|上海(?!.*轉機)|重慶|三峽|長江|北京|南京|九寨|雲南|桂林|西安|黃山|貴州|廈門|金廈|昆明|大連|蘇州|杭州|青島|山東|福建|成都|四川|雪鄉|絲路|內蒙|西藏|甘肅|甘青|青海|寧夏|陝西|山西|河南|河北|浙江|安徽|江西|廣東|廣西|廣州|深圳|珠海|海南島|三亞|遼寧|瀋陽|吉林|長白山|延吉|恩施|武漢|湖北|武夷|千島湖|稻城|香格里拉|湖南|鳳凰古城|敦煌|洛陽|麗江|烏鎮|蘇杭|拈花灣|昆大麗|大理(?!石)|喀納斯|漠河|北極村|胡楊林|西雙版納|亞丁|梵淨山|潮汕|鼓浪嶼/;
+const CNQ = /江南|張家界|中國(?!國際|東方|南方)|大陸|北疆|南疆|新疆|哈爾濱|上海(?!.*轉機)|重慶|三峽|長江|北京|南京|九寨|雲南|桂林|西安|黃山|貴州|廈門|金廈|昆明|大連|蘇州|杭州|青島|山東|福建|成都|四川|雪鄉|絲路|內蒙|西藏|甘肅|甘青|青海|寧夏|陝西|山西|河南|河北|浙江|安徽|江西|廣東|廣西|廣州|深圳|珠海|海南島|三亞|遼寧|瀋陽|吉林|長白山|延吉|恩施|武漢|湖北|武夷|千島湖|稻城|香格里拉|湖南|鳳凰古城|敦煌|洛陽|麗江|烏鎮|蘇杭|拈花灣|昆大麗|大理(?!石)|喀納斯|漠河|北極村|胡楊林|西雙版納|亞丁|梵淨山|潮汕|鼓浪嶼|兵馬俑|漓江|陽朔|布達拉宮|拉薩|外灘|洱海|玉龍雪山|莫高窟|黃果樹|千戶苗寨|荔波|天門山|芙蓉鎮|萬里長城|故宮|冰雪大世界|華山(?!岸)|龍門石窟|德天瀑布|泰山|周庄|西塘|西湖|長城/;
 // 12/24 吳頡霖：搜「中國、上海、重慶…」只請客人私訊；行程表文字常寫「中國國際航空、上海轉機」，不能拿來當搜尋結果（會跑出兩百多個不相關的行程）
 // 航空公司、轉機、首爾江南、加拿大千島湖不算
 const cnWord = w => /中国|大陆|云南|厦门|广州|重庆|长江|贵州|苏州|张家界/.test(w) || CNQ.test(w.replace(/\S*(航空|轉機|航班)|不去(中國|大陸)|江南|千島湖/g, ' '));
@@ -2747,11 +2761,11 @@ const cnPh = g => { if (/南寧|西雙版納|香格里拉|潮汕|瀘沽湖$|漠�
 const cnKey = g => g.t + '-' + g.n, cnName = g => `${g.t} ${g.n} 日`, cnMd = d => +d.slice(5, 7) + '/' + +d.slice(8), cnDeps = g => Object.keys(g.dp);
 const cnAll = g => cnDeps(g).flatMap(d => g.dp[d].map(x => [d].concat(x)));
 const cnMsg = (g, d, day) => lineMsg(`你好，我想詢問大陸行程：${cnName(g)}${d ? `\n${d}出發${day ? ' ' + cnMd(day) : ''}` : ''}\n請問團費和名額？`);
-const CN_SYN = { 雲南: '昆大麗 昆明 大理 麗江', 江南: '上海 蘇州 杭州 南京 浙江', 新疆: '北疆 南疆 喀納斯', '廣東・珠海': '廣州 珠海 廣珠 廣東', '廈門・金門': '廈門 金廈 鼓浪嶼 福建', 九寨溝: '四川 成都', 絲路: '甘肅 青海 敦煌 甘青', 哈爾濱: '東北 黑龍江 漠河', 長江三峽: '三峽 長江 重慶 湖北', 張家界: '湖南 鳳凰古城', 黃山: '安徽', 桂林: '廣西 陽朔', 山東: '青島', 西安: '陝西', 長白山: '吉林 東北', 四川: '成都 稻城' };
+const CN_SYN = { 雲南: '昆大麗 昆明 大理 麗江', 江南: '上海 蘇州 杭州 南京 浙江', 新疆: '北疆 南疆 喀納斯', 西藏: '拉薩 布達拉宮', '廣東・珠海': '廣州 珠海 廣珠 廣東', '廈門・金門': '廈門 金廈 鼓浪嶼 福建', 九寨溝: '四川 成都', 絲路: '甘肅 青海 敦煌 甘青', 哈爾濱: '東北 黑龍江 漠河', 長江三峽: '三峽 長江 重慶 湖北', 張家界: '湖南 鳳凰古城', 黃山: '安徽', 桂林: '廣西 陽朔', 山東: '青島', 西安: '陝西', 長白山: '吉林 東北', 四川: '成都 稻城' };
 function cnFind() {
   const qp = qPar($('#q').value), sq = qp.sq || {}; let ws = nz(qp.rest).split(/\s+/).map(w => w.replace(/^(中國大陸|中國|大陸)/, '').replace(/(行程|旅遊|旅行|跟團|團)$/, '')).filter(Boolean);
   const mons = sq.mon ? [].concat(sq.mon) : mon !== '全部' ? [+mon.slice(5, 7)] : null, dp = (sq.dep || (dep !== '全部' ? dep : '')).split('／').pop(), dOk = x => (!dp || x[0] === dp || (dp === '桃園' && x[0] === '松山')) && (!mons || mons.includes(+x[1].slice(5, 7))) && (!qp.rng || (x[1] >= qp.rng[0] && x[1] <= qp.rng[1] && (!qp.dl || qp.dl.includes(x[1]))));
-  const hay = g => nz([g.t, g.p, CN_SYN[g.p] || '', (g.s || []).join(' ')].join(' '));
+  const hay = g => nz([g.t, g.p, CN_SYN[g.p] || '', (g.s || []).join(' '), g.k || ''].join(' '));
   // 12/30：「張家界2/15」的日期、「重慶和長江三峽」黏在一起的地名
   let md = null; ws = ws.filter(w => { const m = w.match(/^(\d{1,2})[\/月](\d{1,2})日?$/); if (m) md = m[1].padStart(2, '0') + '-' + m[2].padStart(2, '0'); return !m; });
   ws = ws.flatMap(w => { if (CN.g.some(g => hay(g).includes(w))) return [w]; const c = segCut(w, CN.v || (CN.v = new Set(CN.g.flatMap(g => hay(g).split(/[\s・、]+/)).concat(CN.g.map(g => nz(g.p)), ['櫻花', '賞櫻']).filter(x => x.length >= 2 && x.length <= 6)))); return c.words.length ? c.words : [w]; }).map(w => w === '賞櫻' ? '櫻花' : w);
@@ -2960,7 +2974,7 @@ function render(keep) {
     html += `<article class="card" id="cg${gi}">${cov}<div class="ch">${dm}<div class="cht"><h2>${esc(titleFix(g, isS ? (k.startsWith('S|') ? seriesTitle(g) : clusterTitle(g)) : f.title))}</h2><div class="tags">${byPrice && !listMode ? `<span class="dtag">${esc(f.dest)}</span>` : ''}${isS ? `<span>${rngTxt(g.map(x => x.days)) || '?'} 天</span><span>${esc([...new Set(g.map(x => depTxt(x.depart)).filter(Boolean))].join('、'))}出發</span><span>${esc(sAirs.join('・'))}</span>` : `${f.days ? `<span>${f.days} 天</span>` : '<span>天數待確認</span>'}<span>${esc(f.airline)}</span>${f.feature ? `<span>${esc(f.feature)}</span>` : ''}${shiftTxt(f) ? `<span>${shiftTxt(f)}</span>` : ''}${f.depart ? `<span>${esc(depTxt(f.depart))}出發</span>` : ''}`}${promos.map(p => `<span>${esc(p)}</span>`).join('')}${noShop(f) ? '<span class="tns">✓ 無購物</span>' : ''}${g.some(x => x.departed && x.bookable) ? '<span class="tgo">✓ 有已成團日期</span>' : ''}${themeOf(f).includes('直飛') ? '<span class="tdir">✈ 直飛</span>' : ''}${esun(f) ? '<span class="tesun">💳 玉山卡每人折 1,000</span>' : ''}</div></div>
       ${ok === 'all' ? `<div class="from offer"><div><span class="ol">${esc(offerLabel(g[0]))}</span><b>${money(minOk(g))}<small>起／人</small></b><span class="oo">${offerLine(g.find(x => x.price === minOk(g)) || g[0])}</span></div>`
         : `<div class="from">${ok === 'some' ? `<span class="ol">部分日期${/早鳥/.test(offerLabel(g.find(saveOf))) ? '早鳥' : '促銷'}</span>` : ''}<small>團費</small><b>${money(minOk(g))}</b><small>起</small>`}<button type="button" class="favb" data-fav="${esc(f.id)}" aria-pressed="false" aria-label="收藏這個行程">♡</button></div></div>
-      ${via.length ? `<p class="via">📍 這個行程有到${via.map(esc).join('、')}</p>` : ''}${(() => { const hay = [f.title, f.dest, f.tourType, f.feature, countriesOf(f)].join(' '); const inPdf = qw.filter(w => w.length >= 2 && !hay.includes(w) && !noKw(nz(w)) && kwOf(f).includes(w)), own = /贈.*(環球|迪士尼)/.test(f.title + (f.pdf ? f.pdf.name : '')), pay = own ? [] : inPdf.filter(w => /迪士尼|環球/.test(w)), oth = inPdf.filter(w => !pay.includes(w)); return (pay.length ? `<p class="via pay">🎡 可以自費去「${pay.map(esc).join('、')}」，團費不含門票</p>` : '') + (oth.length ? `<p class="via">📄 行程表裡有寫到「${oth.map(esc).join('、')}」</p>` : ''); })()}
+      ${via.length ? `<p class="via">📍 這個行程有到${via.map(esc).join('、')}</p>` : ''}${(() => { const hay = [f.title, f.dest, f.tourType, f.feature, countriesOf(f)].join(' '); const inPdf = qw.filter(w => w.length >= 2 && !hay.includes(w) && !noKw(nz(w)) && (nz(kwOf(f)).includes(nz(w)) || optOf(f).includes(nz(w)))), own = /贈.*(環球|迪士尼)/.test(f.title + (f.pdf ? f.pdf.name : '')), pay = own ? [] : inPdf.filter(w => /迪士尼|環球/.test(w) || !nz(kwOf(f)).includes(nz(w))), oth = inPdf.filter(w => !pay.includes(w)); return (pay.length ? `<p class="via pay">🎡 可以自費去「${pay.map(esc).join('、')}」，團費不含門票</p>` : '') + (oth.length ? `<p class="via">📄 行程表裡有寫到「${oth.map(esc).join('、')}」</p>` : ''); })()}
       ${df ? `<p class="diff"><b>這團的不同：</b>${df.map(esc).join('・')}</p>` : ft.length ? `<p class="feat">✦ ${ft.map(esc).join('・')}</p>` : ''}
       ${isS && sDs.join() === '9,10' && /豪華奧捷/.test(f.title) ? '<p class="shint">💡 9 天比 10 天少一天布拉格，其他景點大致相同</p>' : ''}
       ${isS ? `<p class="snote">共 ${g.length} 個出發日・${sDs.length > 1 ? '天數、' : ''}航空、出發日不同，景點也可能不同，點日期就看那一團的完整行程</p>${sDeps.length > 1 ? `<div class="sair" role="group" aria-label="選出發地">${[['', '全部出發地'], ...sDeps.map(d => [d, depTxt(d) + '・' + money(Math.min(...g.filter(x => x.depart === d).map(x => x.price))).replace('NT$', '$') + ' 起'])].map(([d, l]) => `<button type="button" data-sdep="${esc(k)}" data-p="${esc(d)}" aria-pressed="${(sDep[k] || '') === d}">${esc(l)}</button>`).join('')}</div>` : ''}${sDs.length > 1 ? `<div class="sair" role="group" aria-label="選天數">${[[0, '全部天數'], ...sDs.map(d => [d, d + ' 天・' + money(Math.min(...g.filter(x => x.days === d).map(x => x.price))).replace('NT$', '$') + ' 起'])].map(([d, l]) => `<button type="button" data-sdays="${esc(k)}" data-d="${d}" aria-pressed="${(sDays[k] || 0) === d}">${esc(l)}</button>`).join('')}</div>` : ''}${sAirs.length > 1 ? `<div class="sair" role="group" aria-label="選航空">${[['', '全部航空'], ...sAirs.map(a => [a, a])].map(([a, l]) => `<button type="button" data-sair="${esc(k)}" data-a="${esc(a)}" aria-pressed="${(sAir[k] || '') === a}">${esc(l)}</button>`).join('')}</div>` : ''}` : ''}
@@ -3740,6 +3754,43 @@ function meCode() { const v = $('#q').value.normalize('NFKC').replace(/\s+/g, ''
 $('#q').addEventListener('compositionend', () => { qComposing = false; window.__qIme = false; qxUI(); clearTimeout(qT); qT = setTimeout(setup, 200); logQ(); });
 $('#q').addEventListener('blur', () => { if (window.__qIme) { qComposing = false; window.__qIme = false; qxUI(); setup(); } });   // 保險：選字中途關鍵盤也要解鎖
 $('#q').addEventListener('focus', ensureKw);
+// 12/31 吳頡霖：iPhone 加到主畫面後，注音的選字列常常不見（iPhone 系統問題，每個網站都會），客人只打得出ㄅㄆㄇ → 搜尋框下面自己放可以點的地名
+// 點一下搜尋框：常搜的地方；打注音（ㄖ、ㄠㄐ、奧ㄐㄧㄝ）或打一半（奧、北海）：對得到的地名
+const PLZ = '日本:ㄖ,ㄅㄣ 韓國:ㄏㄢ,ㄍㄨㄛ 東京:ㄉㄨㄥ,ㄐㄧㄥ 大阪:ㄉㄚ,ㄅㄢ 京都:ㄐㄧㄥ,ㄉㄨ 北海道:ㄅㄟ,ㄏㄞ,ㄉㄠ 九州:ㄐㄧㄡ,ㄓㄡ 福岡:ㄈㄨ,ㄍㄤ 熊本:ㄒㄩㄥ,ㄅㄣ 宮崎:ㄍㄨㄥ,ㄑㄧ 鹿兒島:ㄌㄨ,ㄦ,ㄉㄠ 沖繩:ㄔㄨㄥ,ㄕㄥ 那霸:ㄋㄚ,ㄅㄚ 名古屋:ㄇㄧㄥ,ㄍㄨ,ㄨ 合掌村:ㄏㄜ,ㄓㄤ,ㄘㄨㄣ 立山黑部:ㄌㄧ,ㄕㄢ,ㄏㄟ,ㄅㄨ 四國:ㄙ,ㄍㄨㄛ 仙台:ㄒㄧㄢ,ㄊㄞ 東北:ㄉㄨㄥ,ㄅㄟ 銀山溫泉:ㄧㄣ,ㄕㄢ,ㄨㄣ,ㄑㄩㄢ 藏王樹冰:ㄗㄤ,ㄨㄤ,ㄕㄨ,ㄅㄧㄥ 山陰山陽:ㄕㄢ,ㄧㄣ,ㄕㄢ,ㄧㄤ 函館:ㄏㄢ,ㄍㄨㄢ 札幌:ㄓㄚ,ㄏㄨㄤ 富士山:ㄈㄨ,ㄕ,ㄕㄢ 箱根:ㄒㄧㄤ,ㄍㄣ 輕井澤:ㄑㄧㄥ,ㄐㄧㄥ,ㄗㄜ 日光:ㄖ,ㄍㄨㄤ 首爾:ㄕㄡ,ㄦ 釜山:ㄈㄨ,ㄕㄢ 濟州:ㄐㄧ,ㄓㄡ 慶州:ㄑㄧㄥ,ㄓㄡ 大邱:ㄉㄚ,ㄑㄧㄡ 滑雪:ㄏㄨㄚ,ㄒㄩㄝ 越南:ㄩㄝ,ㄋㄢ 河內:ㄏㄜ,ㄋㄟ 下龍灣:ㄒㄧㄚ,ㄌㄨㄥ,ㄨㄢ 沙壩:ㄕㄚ,ㄅㄚ 峴港:ㄒㄧㄢ,ㄍㄤ 會安:ㄏㄨㄟ,ㄢ 富國島:ㄈㄨ,ㄍㄨㄛ,ㄉㄠ 胡志明:ㄏㄨ,ㄓ,ㄇㄧㄥ 北越:ㄅㄟ,ㄩㄝ 中越:ㄓㄨㄥ,ㄩㄝ 南越:ㄋㄢ,ㄩㄝ 泰國:ㄊㄞ,ㄍㄨㄛ 曼谷:ㄇㄢ,ㄍㄨ 清邁:ㄑㄧㄥ,ㄇㄞ 芭達雅:ㄅㄚ,ㄉㄚ,ㄧㄚ 普吉:ㄆㄨ,ㄐㄧ 新加坡:ㄒㄧㄣ,ㄐㄧㄚ,ㄆㄛ 馬來西亞:ㄇㄚ,ㄌㄞ,ㄒㄧ,ㄧㄚ 吉隆坡:ㄐㄧ,ㄌㄨㄥ,ㄆㄛ 馬六甲:ㄇㄚ,ㄌㄧㄡ,ㄐㄧㄚ 沙巴:ㄕㄚ,ㄅㄚ 汶萊:ㄨㄣ,ㄌㄞ 印尼:ㄧㄣ,ㄋㄧ 峇里島:ㄅㄚ,ㄌㄧ,ㄉㄠ 泗水:ㄙ,ㄕㄨㄟ 菲律賓:ㄈㄟ,ㄌㄩ,ㄅㄧㄣ 宿霧:ㄙㄨ,ㄨ 長灘島:ㄔㄤ,ㄊㄢ,ㄉㄠ 帛琉:ㄅㄛ,ㄌㄧㄡ 關島:ㄍㄨㄢ,ㄉㄠ 柬埔寨:ㄐㄧㄢ,ㄆㄨ,ㄓㄞ 吳哥窟:ㄨ,ㄍㄜ,ㄎㄨ 歐洲:ㄡ,ㄓㄡ 奧捷:ㄠ,ㄐㄧㄝ 奧地利:ㄠ,ㄉㄧ,ㄌㄧ 捷克:ㄐㄧㄝ,ㄎㄜ 布拉格:ㄅㄨ,ㄌㄚ,ㄍㄜ 維也納:ㄨㄟ,ㄧㄝ,ㄋㄚ 哈修塔特:ㄏㄚ,ㄒㄧㄡ,ㄊㄚ,ㄊㄜ 匈牙利:ㄒㄩㄥ,ㄧㄚ,ㄌㄧ 布達佩斯:ㄅㄨ,ㄉㄚ,ㄆㄟ,ㄙ 小東歐:ㄒㄧㄠ,ㄉㄨㄥ,ㄡ 東歐:ㄉㄨㄥ,ㄡ 西歐:ㄒㄧ,ㄡ 德國:ㄉㄜ,ㄍㄨㄛ 德瑞:ㄉㄜ,ㄖㄨㄟ 瑞士:ㄖㄨㄟ,ㄕ 少女峰:ㄕㄠ,ㄋㄩ,ㄈㄥ 法國:ㄈㄚ,ㄍㄨㄛ 巴黎:ㄅㄚ,ㄌㄧ 南法:ㄋㄢ,ㄈㄚ 北法:ㄅㄟ,ㄈㄚ 荷比法:ㄏㄜ,ㄅㄧ,ㄈㄚ 荷蘭:ㄏㄜ,ㄌㄢ 比利時:ㄅㄧ,ㄌㄧ,ㄕ 義大利:ㄧ,ㄉㄚ,ㄌㄧ 米蘭:ㄇㄧ,ㄌㄢ 威尼斯:ㄨㄟ,ㄋㄧ,ㄙ 羅馬:ㄌㄨㄛ,ㄇㄚ 梵諦岡:ㄈㄢ,ㄉㄧ,ㄍㄤ 多洛米堤:ㄉㄨㄛ,ㄌㄨㄛ,ㄇㄧ,ㄉㄧ 英國:ㄧㄥ,ㄍㄨㄛ 冰島:ㄅㄧㄥ,ㄉㄠ 北歐:ㄅㄟ,ㄡ 芬蘭:ㄈㄣ,ㄌㄢ 挪威:ㄋㄨㄛ,ㄨㄟ 瑞典:ㄖㄨㄟ,ㄉㄧㄢ 丹麥:ㄉㄢ,ㄇㄞ 羅浮敦:ㄌㄨㄛ,ㄈㄨ,ㄉㄨㄣ 極光:ㄐㄧ,ㄍㄨㄤ 破冰船:ㄆㄛ,ㄅㄧㄥ,ㄔㄨㄢ 玻璃屋:ㄅㄛ,ㄌㄧ,ㄨ 波蘭:ㄅㄛ,ㄌㄢ 波羅的海:ㄅㄛ,ㄌㄨㄛ,ㄉㄜ,ㄏㄞ 巴爾幹:ㄅㄚ,ㄦ,ㄍㄢ 克羅埃西亞:ㄎㄜ,ㄌㄨㄛ,ㄞ,ㄒㄧ,ㄧㄚ 斯洛維尼亞:ㄙ,ㄌㄨㄛ,ㄨㄟ,ㄋㄧ,ㄧㄚ 希臘:ㄒㄧ,ㄌㄚ 聖托里尼:ㄕㄥ,ㄊㄨㄛ,ㄌㄧ,ㄋㄧ 土耳其:ㄊㄨ,ㄦ,ㄑㄧ 熱氣球:ㄖㄜ,ㄑㄧ,ㄑㄧㄡ 西班牙:ㄒㄧ,ㄅㄢ,ㄧㄚ 葡萄牙:ㄆㄨ,ㄊㄠ,ㄧㄚ 西葡:ㄒㄧ,ㄆㄨ 埃及:ㄞ,ㄐㄧ 肯亞:ㄎㄣ,ㄧㄚ 河輪:ㄏㄜ,ㄌㄨㄣ 美國:ㄇㄟ,ㄍㄨㄛ 美西:ㄇㄟ,ㄒㄧ 美加:ㄇㄟ,ㄐㄧㄚ 加拿大:ㄐㄧㄚ,ㄋㄚ,ㄉㄚ 紐西蘭:ㄋㄧㄡ,ㄒㄧ,ㄌㄢ 澳洲:ㄠ,ㄓㄡ 雪梨:ㄒㄩㄝ,ㄌㄧ 秘魯:ㄇㄧ,ㄌㄨ 張家界:ㄓㄤ,ㄐㄧㄚ,ㄐㄧㄝ 桂林:ㄍㄨㄟ,ㄌㄧㄣ 江南:ㄐㄧㄤ,ㄋㄢ 上海:ㄕㄤ,ㄏㄞ 蘇州:ㄙㄨ,ㄓㄡ 杭州:ㄏㄤ,ㄓㄡ 南京:ㄋㄢ,ㄐㄧㄥ 黃山:ㄏㄨㄤ,ㄕㄢ 北京:ㄅㄟ,ㄐㄧㄥ 哈爾濱:ㄏㄚ,ㄦ,ㄅㄧㄣ 雪鄉:ㄒㄩㄝ,ㄒㄧㄤ 西安:ㄒㄧ,ㄢ 四川:ㄙ,ㄔㄨㄢ 九寨溝:ㄐㄧㄡ,ㄓㄞ,ㄍㄡ 重慶:ㄔㄨㄥ,ㄑㄧㄥ 長江三峽:ㄔㄤ,ㄐㄧㄤ,ㄙㄢ,ㄒㄧㄚ 貴州:ㄍㄨㄟ,ㄓㄡ 雲南:ㄩㄣ,ㄋㄢ 昆明:ㄎㄨㄣ,ㄇㄧㄥ 麗江:ㄌㄧ,ㄐㄧㄤ 西藏:ㄒㄧ,ㄗㄤ 新疆:ㄒㄧㄣ,ㄐㄧㄤ 北疆:ㄅㄟ,ㄐㄧㄤ 絲路:ㄙ,ㄌㄨ 廣州:ㄍㄨㄤ,ㄓㄡ 廈門:ㄕㄚ,ㄇㄣ 江西:ㄐㄧㄤ,ㄒㄧ 山東:ㄕㄢ,ㄉㄨㄥ 香港:ㄒㄧㄤ,ㄍㄤ 澳門:ㄠ,ㄇㄣ 賞櫻:ㄕㄤ,ㄧㄥ 賞楓:ㄕㄤ,ㄈㄥ 樹冰:ㄕㄨ,ㄅㄧㄥ 溫泉:ㄨㄣ,ㄑㄩㄢ 花季:ㄏㄨㄚ,ㄐㄧ 聖誕市集:ㄕㄥ,ㄉㄢ,ㄕ,ㄐㄧ 迪士尼:ㄉㄧ,ㄕ,ㄋㄧ 環球影城:ㄏㄨㄢ,ㄑㄧㄡ,ㄧㄥ,ㄔㄥ 樂高:ㄌㄜ,ㄍㄠ 親子:ㄑㄧㄣ,ㄗ 無購物:ㄨ,ㄍㄡ,ㄨ 春節:ㄔㄨㄣ,ㄐㄧㄝ 高雄出發:ㄍㄠ,ㄒㄩㄥ,ㄔㄨ,ㄈㄚ 台中出發:ㄊㄞ,ㄓㄨㄥ,ㄔㄨ,ㄈㄚ'.split(' ').map(x => { const [w, z] = x.split(':'); return { w, c: [...w], z: z.split(',') }; });
+const HOTW = ['日本', '韓國', '北海道', '東京', '奧捷', '土耳其', '瑞士', '芬蘭', '峴港', '河內', '江南', '張家界'];
+const iosApp = navigator.standalone === true || (/iPhone|iPad/.test(navigator.userAgent) && matchMedia('(display-mode: standalone)').matches);
+const zySoft = s => s.replace(/ㄥ/g, 'ㄣ').replace(/ㄓ/g, 'ㄗ').replace(/ㄔ/g, 'ㄘ').replace(/ㄕ/g, 'ㄙ');
+function zyHit(p, u, soft) {   // u：客人打的字，注音可以只打開頭（ㄠㄐ＝奧捷）
+  const Z = soft ? p.z.map(zySoft) : p.z, f = (i, k) => { if (k >= u.length) return true; if (i >= p.c.length) return false;
+    if (!/[\u3100-\u312F]/.test(u[k])) return nz(u[k]) === nz(p.c[i]) && f(i + 1, k + 1);
+    for (let n = Z[i].length; n >= 1; n--) { let ok = true; for (let x = 0; x < n; x++) if (u[k + x] !== Z[i][x]) { ok = false; break; } if (ok && f(i + 1, k + n)) return true; } return false; };
+  return f(0, 0); }
+function sugOf(v) {
+  if (!v.trim()) return { pre: '', t: '常搜的地方，點一下就搜尋', ws: HOTW };
+  if (zhuyin(v)) {
+    const mo = v.match(/^(.*?)(\d{1,2})\s*ㄩ[ㄝˋ\s]*$/); if (mo) return { pre: mo[1], t: '點一下就搜尋', ws: [+mo[2] + '月'] };
+    const m = v.match(/^(.*?)([\u4e00-\u9fff]{0,4}\s?[\u3100-\u312F][\u3100-\u312F\u02CA\u02C7\u02CB\u02D9\s\u2004-\u200a]*)$/); if (!m) return null;
+    const go = (pre, tail) => { for (const soft of [false, true]) { let s = tail.replace(/[^\u4e00-\u9fff\u3100-\u312F]/g, ''); if (!s) return null; if (soft) s = zySoft(s); const u = [...s], ws = PLZ.filter(p => zyHit(p, u, soft)).map(p => p.w); if (ws.length) return { pre, t: '你要找的是？點一下就搜尋', ws }; } return null; };
+    const z = m[2].match(/^([\u4e00-\u9fff]*)\s?(.*)$/); let g = go(m[1], m[2]) || (z[1] ? go(m[1] + z[1] + ' ', z[2]) : null);
+    for (let s = m[2]; !g && s.length > 1;) { s = s.slice(0, -1); g = go(m[1], s); }   // 打錯或多打 → 從後面少看幾個字
+    return g;
+  }
+  const m = v.match(/^(.*?)([\u4e00-\u9fff]{1,4})$/); if (!m) return null; const x = nz(m[2]);
+  if (PLZ.some(p => nz(p.w) === x)) return null; const ws = PLZ.filter(p => nz(p.w).startsWith(x)).map(p => p.w); return ws.length ? { pre: m[1], t: '點一下就搜尋', ws } : null;
+}
+let sugT = null, sugP = '';
+function sugHide() { clearTimeout(sugT); const b = $('#qSug'); if (b && !b.hidden) b.hidden = true; }
+function sugShow() { const b = $('#qSug'), q = $('#q'); if (!b || document.activeElement !== q) return; const s = sugOf(q.value); if (!s) { b.hidden = true; return; }
+  sugP = s.pre; b.innerHTML = '<p>' + s.t + '</p>' + s.ws.slice(0, 12).map(w => `<button type="button" role="option" data-w="${w}">${w}</button>`).join(''); b.hidden = false; }
+const sugSoon = ms => { clearTimeout(sugT); sugT = setTimeout(sugShow, ms); };
+$('#q').addEventListener('focus', () => sugSoon(150));
+$('#q').addEventListener('click', () => sugSoon(150));
+$('#q').addEventListener('input', e => sugSoon(zhuyin(e.target.value) ? (iosApp ? 250 : 900) : 250));   // 一般瀏覽器選字列正常，等停一下才出來，不打擾
+$('#q').addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== $('#q')) sugHide(); }, 350));
+$('#qSug').addEventListener('mousedown', e => e.preventDefault());
+$('#qSug').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (!b) return; const v = (sugP.trim() ? sugP.trim() + ' ' : '') + b.dataset.w, raw = zhuyin($('#q').value) ? '注音' : ''; $('#q').blur(); sugHide(); qComposing = false; window.__qIme = false;
+  setTimeout(() => { $('#q').value = v; ensureKw(); setup(); logQ.v = v; ev('search', null, v + '（點提示' + (raw ? '・原本打注音' : '') + '）'); const c = $('#count'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }); }, 60); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (document.activeElement === $('#q')) $('#q').blur(); sugHide(); } });   // 注音打到一半跳去 LINE 再回來，選字列會壞掉 → 離開前先收掉
 // 搜尋框有字時顯示「✕ 清除」，客人不用自己一個字一個字刪
 function qxUI() { const b = document.getElementById('qx'); const v = $('#q').value; if (b) b.hidden = !v || zhuyin(v); }
 $('#q').addEventListener('input', e => { if (e.isComposing || qComposing || zhuyin(e.target.value)) return; qxUI(); });   // 選字中不要讓「✕ 清除」跑出來：搜尋框突然變窄，iPhone 會把注音直接打斷
@@ -3748,7 +3799,7 @@ const ZY = { 日本: 'ㄖㄅㄣ', 韓國: 'ㄏㄢㄍㄨㄛ', 東京: 'ㄉㄨㄥ�
 const zyFix = v => v.replace(/[\u3100-\u312F\u31A0-\u31BF\u02CA\u02C7\u02CB\u02D9\s\u2004]*[\u3100-\u312F][\u3100-\u312F\u31A0-\u31BF\u02CA\u02C7\u02CB\u02D9\s\u2004]*/g, x => { const z = x.replace(/[^\u3100-\u312F]/g, ''), c = z.length >= 2 ? Object.keys(ZY).filter(k => ZY[k].startsWith(z)) : []; return c.length === 1 || c.some(k => ZY[k] === z) ? ' ' + (c.find(k => ZY[k] === z) || c[0]) + ' ' : ' '; }).replace(/\s+/g, ' ').trim();
 $('#qGo').addEventListener('click', () => { clearTimeout(qT); $('#q').blur(); if (zhuyin($('#q').value)) { $('#q').value = zyFix($('#q').value); qComposing = false; window.__qIme = false; } setup(); const c = $('#count'); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && !qComposing && e.keyCode !== 229) { e.preventDefault(); $('#qGo').click(); } });   // 12/10 改成 type=text（iPhone 主畫面 App 的注音選字列不見），鍵盤「搜尋」鍵照樣能用
-$('#qx').addEventListener('click', () => { $('#q').value = ''; qxUI(); setup(); $('#q').focus(); });
+$('#qx').addEventListener('click', () => { $('#q').value = ''; qxUI(); setup(); $('#q').focus(); sugSoon(150); });
 // 點左上角 logo／店名：全部清空回首頁（吳頡霖 12/1：客人搜完不知道要刪字，會卡住）
 function resetHome() {
   homeAll = false;
@@ -3875,7 +3926,7 @@ function favToast(on) { showToast(on ? '♥ 已收藏，按下面「收藏」就
 $('#tabLine').href = lineMsg(HOME_MSG);
 // 手機桌面圖示（App 模式）沒有重新整理鍵，iPhone 又會把頁面留在背景 → 離開超過 10 分鐘再回來，就自動重新載入，才會看到最新版（12/4 吳頡霖：桌面圖示還是舊版）
 (() => { if (!(matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)) return; let hidAt = 0;
-  document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = Date.now(); else if (hidAt && Date.now() - hidAt > 10 * 60 * 1000) location.reload(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) hidAt = Date.now(); else if (hidAt && Date.now() - hidAt > (iosApp && page === 'home' && !$('#q').value && !$('#vw').classList.contains('open') && !picking && scrollY < 700 ? 15 * 1000 : 10 * 60 * 1000)) location.reload(); });   // 12/31：iPhone 主畫面 App 切出去再回來，注音選字列會壞，停在首頁時就順便重新載入
   addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 })();
 // 按了 LINE 1.8 秒後還停在網站上（沒跳過去）→ 跳出備用方法：再試一次／複製 LINE ID／打電話（12/3）
