@@ -15,7 +15,7 @@ var dc=function(s){return String(s).replace(/^\s*(高出|中出|北出|桃出|�
 var ttl=function(a,k){var multi=uniq(a.map(function(t){return t.depart})).length>1,c={},best=a[0].title,n=0;if(!k)return a[0].title;a.forEach(function(t){if(/｜/.test(t.title))return;var x=multi?dc(t.title):t.title;c[x]=(c[x]||0)+1;if(c[x]>n){n=c[x];best=x}});
  var r=rng(a.map(function(t){return t.days}));if(String(r).indexOf('～')<0)return best;return /\d+\s*[日天]/.test(best)?best.replace(/\d+(\s*[日天])/,r+'$1'):best.replace(/[一二三四五六七八九十]{1,2}(日|天)/,r+'$1')};
 var st=function(t){return t.waitlist?'<span class="lo">可問名額</span>':t.seats!=null&&t.seats<=3&&t.hold>0?'<span class="lo">名額不多・請先問</span>':(t.departed?'<span class="go">已成團</span>':'可報名')+(t.seats!=null&&t.seats<=8?'・<span class="lo">剩 '+t.seats+' 位</span>':'')};
-var ds=function(a){return a.map(function(t){var d=new Date(t.date+'T00:00:00');return '<a href="/#t='+encodeURIComponent(t.id)+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b>（'+W[d.getDay()]+'）<small>'+money(t.price)+'・'+st(t)+'</small></a>'}).join('')};
+var ds=function(a,g){var mx=g&&uniq(g.map(function(t){return t.days})).length>1;return a.map(function(t){var d=new Date(t.date+'T00:00:00');return '<a href="/#t='+encodeURIComponent(t.id)+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b>（'+W[d.getDay()]+'）<small>'+(mx&&t.days?t.days+' 天・':'')+money(t.price)+'・'+st(t)+'</small></a>'}).join('')};
 var G=[];
 Promise.all([fetch(API).then(function(r){return r.json()}),fetch('/series.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}})]).then(function(z){var p=z[0];SER=z[1]||{};
  ALL=(p.tours||[]).filter(function(t){return !/中國|大陸/.test(t.category||'')});
@@ -26,11 +26,11 @@ Promise.all([fetch(API).then(function(r){return r.json()}),fetch('/series.json',
  order.forEach(function(k,gi){var a=g[k],f=a[0],s=/^[SC]\|/.test(k),ok=a.filter(function(t){return !t.waitlist}),mn=Math.min.apply(null,(ok.length?ok:a).map(function(t){return t.price}));G[gi]=a;
   h+='<article class="card"><h2>'+esc(ttl(a,s))+'</h2><div class="tg"><span>'+rng(a.map(function(t){return t.days}))+' 天</span><span>'+esc(uniq(a.map(function(t){return t.airline})).join('・'))+'</span><span>'+esc(uniq(a.map(function(t){return dep(t.depart)})).join('、'))+'出發</span>'+(noShop(f)?'<span class="ns">✓ 無購物</span>':'')+'<span class="ns">✓ 免小費</span></div>';
   h+='<p class="pr">團費 <b>'+money(mn)+'</b> 起／人</p>';
-  if(a.length<=8)h+='<div class="ds">'+ds(a)+'</div>';
+  if(a.length<=8)h+='<div class="ds">'+ds(a,a)+'</div>';
   else{var ms=uniq(a.map(function(t){return t.date.slice(0,7)})),c=(ok[0]||f).date.slice(0,7);
-   h+='<p class="ml">共 '+a.length+' 個出發日，點月份看那個月全部日期</p><div class="ms">'+ms.map(function(v){return '<button type="button" data-g="'+gi+'" data-v="'+v+'" aria-pressed="'+(v===c)+'">'+(+v.slice(5))+'月<small>'+a.filter(function(t){return t.date.slice(0,7)===v}).length+' 個日期</small></button>'}).join('')+'</div><div class="ds">'+ds(a.filter(function(t){return t.date.slice(0,7)===c}))+'</div>'}
+   h+='<p class="ml">共 '+a.length+' 個出發日，點月份看那個月全部日期</p><div class="ms">'+ms.map(function(v){return '<button type="button" data-g="'+gi+'" data-v="'+v+'" aria-pressed="'+(v===c)+'">'+(+v.slice(5))+'月<small>'+a.filter(function(t){return t.date.slice(0,7)===v}).length+' 個日期</small></button>'}).join('')+'</div><div class="ds">'+ds(a.filter(function(t){return t.date.slice(0,7)===c}),a)+'</div>'}
   h+='</article>'});
  el.innerHTML=h;
- el.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;[].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b)});b.parentNode.nextElementSibling.innerHTML=ds(G[+b.dataset.g].filter(function(t){return t.date.slice(0,7)===b.dataset.v}))};
+ el.onclick=function(e){var b=e.target.closest&&e.target.closest('[data-v]');if(!b)return;[].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b)});b.parentNode.nextElementSibling.innerHTML=ds(G[+b.dataset.g].filter(function(t){return t.date.slice(0,7)===b.dataset.v}),G[+b.dataset.g])};
 }).catch(function(){if(el.querySelector&&el.querySelector('.card'))return;el.innerHTML='<p class="ld">行程暫時載不出來，<a href="'+esc(el.dataset.all)+'">到主網站看</a>或 <a href="https://lin.ee/x6VSrWYN">LINE 問我</a>。</p>'});
 })();
