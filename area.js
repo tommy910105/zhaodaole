@@ -9,11 +9,11 @@ var noShop=function(t){return /長程/.test(t.category||'')&&!/土耳其/.test((
 var TT=/^(精彩|豪華|超值|樂活|經典|特惠|全覽|歡樂|快閃|高:精彩|精彩Ｎ)$/,SER={},ALL=[];
 var gk=function(t){return [t.category,t.dest,t.tourType,t.feature,t.airline,t.pdf?'':t.days,t.depart,t.pdf?t.pdf.name:''].join('|')};
 var q=function(t){return '「'+t.tourType+'」'};
-var sk=function(t){if(t.tourType&&!/結團/.test(t.tourType)&&(String(t.title).indexOf(q(t))>=0||(!t.pdf&&/｜/.test(t.title)&&!TT.test(t.tourType)&&ALL.some(function(x){return x.dest===t.dest&&x.tourType===t.tourType&&String(x.title).indexOf(q(t))>=0}))))return 'S|'+t.category+'|'+t.dest+'|'+t.tourType;return t.pdf&&SER[t.pdf.name]?'C|'+SER[t.pdf.name]:null};
+var sk=function(t){if(t.tourType&&!/結團/.test(t.tourType)&&(String(t.title).indexOf(q(t))>=0||(!t.pdf&&/｜/.test(t.title)&&!TT.test(t.tourType)&&ALL.some(function(x){return x.dest===t.dest&&x.tourType===t.tourType&&String(x.title).indexOf(q(t))>=0}))))return 'S|'+t.category+'|'+t.dest+'|'+t.tourType;return t.pdf?'C|'+(SER[t.pdf.name]||[t.dest,t.tourType,t.pdf.name].join('|')):null};
 var uniq=function(a){return a.filter(function(x,i){return x&&a.indexOf(x)===i})},rng=function(a){a=uniq(a).sort(function(x,y){return x-y});return a.length>1?a[0]+'～'+a[a.length-1]:a[0]||''};
 var dc=function(s){return String(s).replace(/^\s*(高出|中出|北出|桃出|高雄出發|台中出發|台北出發)\s*[*＊~～\-－]?\s*/,'').replace(/[（(](高雄|台中|台北|桃園)(出發)?[）)]/g,'').trim()};
 var ttl=function(a,k){var multi=uniq(a.map(function(t){return t.depart})).length>1,c={},best=a[0].title,n=0;if(!k)return a[0].title;a.forEach(function(t){if(/｜/.test(t.title))return;var x=multi?dc(t.title):t.title;c[x]=(c[x]||0)+1;if(c[x]>n){n=c[x];best=x}});
- var r=rng(a.map(function(t){return t.days}));if(String(r).indexOf('～')<0)return best;return /\d+\s*[日天]/.test(best)?best.replace(/\d+(\s*[日天])/,r+'$1'):best.replace(/[一二三四五六七八九十]{1,2}(日|天)/,r+'$1')};
+ var r=rng(a.map(function(t){return t.days}));if(String(r).indexOf('～')<0)return best;if(/\dD\dN/.test(best))return best.replace(/\dD\dN/,r+'日');return /\d+\s*[日天]/.test(best)?best.replace(/\d+(\s*[日天])/,r+'$1'):best.replace(/[一二三四五六七八九十]{1,2}(日|天)/,r+'$1')};
 var st=function(t){return t.waitlist?'<span class="lo">可問名額</span>':t.seats!=null&&t.seats<=3&&t.hold>0?'<span class="lo">名額不多・請先問</span>':(t.departed?'<span class="go">已成團</span>':'可報名')+(t.seats!=null&&t.seats<=8?'・<span class="lo">剩 '+t.seats+' 位</span>':'')};
 var ds=function(a,g){var mx=g&&uniq(g.map(function(t){return t.days})).length>1;return a.map(function(t){var d=new Date(t.date+'T00:00:00');return '<a href="/#t='+encodeURIComponent(t.id)+'"><b>'+(d.getMonth()+1)+'/'+d.getDate()+'</b>（'+W[d.getDay()]+'）<small>'+(mx&&t.days?t.days+' 天・':'')+money(t.price)+'・'+st(t)+'</small></a>'}).join('')};
 var G=[];
