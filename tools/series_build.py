@@ -4,7 +4,8 @@
 #   ・天數一樣、景點 85% 以上相同 → 合併（名稱不同的要 95%）
 #   ・差 1 天、多出來的景點 ≤ 2 個（多半是轉機、航班跨日）→ 合併
 #   ・沒有行程表可比：名稱（去掉航空代碼、出發地、日期限定）完全一樣、天數一樣 → 合併
-#   ・多一天真的多玩、等級不同、名稱景點都不同 → 不合併
+#   ・12/31 吳頡霖（連自己都漏看）：同目的地、同團型、同等級、名稱一樣 → 天數差 2 天以內就合併，進出點、景點差一點也合併（卡片上每個日期會標天數和差別）
+#   ・等級不同、名稱不同、天數差 3 天以上 → 不合併
 # 人工規則：tools/series_rules.json  {"split": [["行程表A.pdf","行程表B.pdf"]], "join": [["行程表C.pdf","行程表D.pdf"]]}
 # 輸出：series.json（行程表檔名 → 系列編號）、tools/series_report.md（合併名單＋這次新合併的）
 import json, os, re, sys, datetime
@@ -48,6 +49,14 @@ def norm(name):
     n = re.sub(r'台中|高雄|台北|桃園|高出|進出', '', n)   # 出發地寫在名稱裡（台中東京進出～、6.高雄東京～）
     return re.sub(r'[\s\[\]［］*＊.\-－_~～]', '', n)
 
+def norm2(name):
+    # 12/31：比「是不是同一個行程」用：再拿掉航空公司、限定日期、6D4N（航空、出發地不同本來就放同一張卡）
+    n = re.sub(r'^\s*(\([^)]*\)|（[^）]*）)?\s*限?[\d.~～、\s]*(過年)?(限定)?\s*[_=]', '', name)
+    n = re.sub(r'^\s*(\([^)]*\)|（[^）]*）)?\s*\d+\s*[.．]\s*', '', n)
+    n = re.sub(r'\dD\dN', '', n).replace('泰精彩', '精彩泰國')
+    n = re.sub(r'(越南旅遊|越捷|星宇|台灣虎|太陽富國|泰越捷|泰亞|亞洲|華|亞|酷)航空?|越旅|泰越捷|越捷|星宇|台灣虎航|太陽富國|台南出發|直飛', '', n)
+    return norm(n)
+
 def main():
     tours = load_tours()
     rules = {}
@@ -60,13 +69,13 @@ def main():
         name = pdf.get('name')
         if not name or not t.get('bookable', True) and not t.get('hid'): continue
         dest = re.sub(r'^[中高]／|＝.*$', '', str(t.get('dest') or ''))
-        p = prods.setdefault(name, dict(name=name, fid=pdf.get('fileId') or '', dest=dest, tt=str(t.get('tourType') or ''), keys=set(), days=set(), air=set()))
+        p = prods.setdefault(name, dict(name=name, fid=pdf.get('fileId') or '', cn=bool(re.search('大陸|中國', str(t.get('category') or ''))), dest=dest, tt=str(t.get('tourType') or ''), keys=set(), days=set(), air=set()))
         p['keys'].add((dest, str(t.get('tourType') or '')))   # 同一份行程表可能出現在好幾個團型
         if t.get('days'): p['days'].add(int(t['days']))
         if t.get('airline'): p['air'].add(t['airline'])
     groups = defaultdict(list)
     for p in prods.values():
-        p['S'], p['D'] = sights(p['fid']); p['tier'] = tuple(sorted(set(TIER.findall(p['name'])))); p['nm'] = norm(p['name'])
+        p['S'], p['D'] = sights(p['fid']); p['tier'] = tuple(sorted(set(TIER.findall(p['name'])))); p['nm'] = norm(p['name']); p['n2'] = norm2(p['name'])
         for k in p['keys']: groups[k].append(p)
     par = {n: n for n in prods}
     def F(x):
@@ -93,7 +102,18 @@ def main():
                             r = f'景點相同 {jac:.0%}，差 1 天（多半是轉機／航班）'
                 elif a['nm'] and a['nm'] == b['nm'] and a['days'] == b['days']:
                     r = '名稱、天數相同（只差航空／出發地／限定日期）'
+                if not r and not a['cn'] and not b['cn'] and a['n2'] and a['n2'] == b['n2'] and abs(da - db) <= 2 and '河輪' not in a['name']:
+                    r = '名稱相同，天數、進出點不同'   # 河輪：多瑙河、萊茵河的檔名一樣，不能合
                 if r: par[F(a['name'])] = F(b['name']); why[(a['name'], b['name'])] = r
+    # 12/31：同目的地、名稱等級一樣，只是動態的團型代碼寫法不同（賞櫻／豪賞櫻）→ 也放同一張卡
+    byn = defaultdict(list)
+    for p in prods.values():
+        if not p['cn'] and p['n2'] and '河輪' not in p['name'] and '結團' not in p['dest']: byn[(p['dest'], p['tier'], p['n2'])].append(p)
+    for ps in byn.values():
+        for a in ps:
+            for b in ps:
+                if a is b or F(a['name']) == F(b['name']) or frozenset((a['name'], b['name'])) in split: continue
+                if abs(max(a['days'] or {a['D'] or 0}) - max(b['days'] or {b['D'] or 0})) <= 2: par[F(a['name'])] = F(b['name']); why[(a['name'], b['name'])] = '名稱相同，只是團型代碼不同'
     for a, b in rules.get('join', []):
         if a in par and b in par: par[F(a)] = F(b); why[(a, b)] = '人工指定合併'
     cl = defaultdict(list)
