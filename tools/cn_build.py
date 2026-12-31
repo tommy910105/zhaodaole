@@ -83,6 +83,12 @@ def read_pdf(path, want):
     for x in out:
         if not x['t']: x['t'] = '、'.join(x['s'][:2]) or '行程請見行程表'
     return out
+# 客人常搜的景點：行程表裡（路線、景點）真的有寫才列，給網站搜尋用
+KNOWN = '外灘 西湖 烏鎮 周庄 西塘 拈花灣 迪士尼 黃果樹 千戶苗寨 荔波 梵淨山 鎮遠 天門山 芙蓉鎮 鳳凰古城 袁家界 漓江 陽朔 龍脊梯田 兵馬俑 華山 龍門石窟 少林寺 洱海 玉龍雪山 香格里拉 瀘沽湖 大理古城 麗江古城 布達拉宮 羊卓雍措 納木措 莫高窟 鳴沙山 青海湖 茶卡鹽湖 張掖 嘉峪關 長城 故宮 頤和園 天壇 冰雪大世界 雪鄉 北極村 喀納斯 天山天池 賽里木湖 吐魯番 那拉提 禾木 鼓浪嶼 土樓 武夷山 黃龍 都江堰 樂山大佛 峨眉山 稻城 亞丁 熊貓 三峽大壩 洪崖洞 武隆 德天瀑布 趵突泉 泰山 蓬萊 婺源 廬山 景德鎮 三清山 長隆 廣州塔 小蠻腰 長白山 天池'.split()
+def known(g, it):
+    txt = ''.join(x['t'] + '，' + '，'.join(x['s']) + '，' for h in {x[2] for r in g['dp'].values() for x in r if x[2]} for x in (it.get(h) or []))
+    txt = re.sub(r'(香格里拉|西湖|故宮)[^，]{0,3}(酒店|飯店|宴|館)|九城宮冰雪大世界|小布達拉宮', '', txt)
+    return ' '.join(w for w in KNOWN if w in txt)
 def build(tours, old, getpdf):
     G = {}; P = {}
     for t in tours:
@@ -111,7 +117,7 @@ def build(tours, old, getpdf):
         for x in (it.get(g['r']) or [])[1:-1]:
             for s in x['s'][:2]:
                 if s not in sp: sp.append(s)
-        g['s'] = sp[:6]; gs.append(g)
+        g['s'] = sp[:6]; g['k'] = known(g, it); gs.append(g)
     gs.sort(key=lambda g: -sum(len(r) for r in g['dp'].values()))
     return gs, it
 def check(txt):   # 最後把關：有任何金額就不發布
