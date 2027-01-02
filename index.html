@@ -183,6 +183,7 @@ select{font-size:16px;background:var(--bg);border:2px solid var(--line);border-r
 .vpdf{background:light-dark(#eef0f2,#111);position:relative;min-height:0}
 .vpdf iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
 .vload{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;color:var(--mute);font-size:14px;padding:20px}
+#opn{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}#opn[hidden]{display:none}#opn b{font-size:20px;line-height:1.5;max-width:20em}#opn span{color:var(--mute);font-size:16px}#opn .btn{min-width:200px;min-height:48px}#opn #opnX{border:0;background:none;color:var(--link);font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:8px 16px;cursor:pointer}
 .spin{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--sea);animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .vload a{color:var(--link);font-weight:700}
 .vhint{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;background:rgba(20,10,14,.82);color:#fff;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;pointer-events:none;white-space:nowrap;animation:hb 1.6s ease-in-out infinite}
@@ -1015,6 +1016,8 @@ html.bigtxt #bigT{background:var(--red,#b81846);color:#fff}
 </style>
 </head>
 <body>
+<div id="opn" hidden role="status"><div class="spin"></div><b id="opnT"></b><span id="opnS">正在打開行程，請稍等幾秒…</span><a class="btn g" id="opnL" hidden target="_blank" rel="noopener">用 LINE 問這團</a><button type="button" class="btn" id="opnR" hidden>再試一次</button><button type="button" id="opnX">先看其他行程</button></div>
+<script>/* 1/2 吳頡霖：點分享連結進來，資料還在載入時不要停在首頁，先蓋一頁「正在打開行程」 */(function(){if(!/^#[tp]=/.test(location.hash))return;var t='';try{t=sessionStorage.getItem('zdl-tt')||'';sessionStorage.removeItem('zdl-tt')}catch(e){}document.getElementById('opnT').textContent=t.replace(/\s*NT\$[\d,]+.*$/,'');document.getElementById('opn').hidden=false})()</script>
 <div class="demo" id="demo" hidden></div>
 <header>
   <div class="wrap bar">
@@ -2202,9 +2205,7 @@ async function load(refresh) {
     else $('#list').innerHTML = '<p class="loadmsg">正在載入最新團況，第一次大約 3～5 秒…</p>' + '<div class="skel"><i style="width:60%"></i><i style="width:40%"></i><i style="height:64px"></i></div>'.repeat(3);
   }
   try {
-    const r = await fetch(CONFIG.API_URL + (refresh ? '?refresh=1' : ''), { cache: 'no-store' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const j = await r.json();
+    const j = await getJ(CONFIG.API_URL + (refresh ? '?refresh=1' : ''), { cache: 'no-store' }, refresh ? 1 : 2, 45000);   // 失敗再試一次
     if (!j || !Array.isArray(j.tours) || !j.lastSuccessAt) throw new Error('資料格式不正確');
     const was = vwId && $('#vw').classList.contains('open') ? JSON.stringify(tById(vwId) || null) : '', old = PUBOLD; PUB = j; PUBOLD = 0; store.set('zdl-last', j); setup(); showSync(false); setTimeout(loadItIdx, 600); meCN();
     if (was) freshVw(was, old);
@@ -2212,7 +2213,7 @@ async function load(refresh) {
     PUB = PUB || store.get('zdl-last');      // 失敗時保留上次成功資料
     if (PUBOLD) { PUBOLD = 2; if (vwId) barNote('團費以 LINE 確認為準'); }
     if (PUB) setup(); else $('#list').innerHTML = '<div class="empty">暫時讀不到行程資料，請稍後再試，或直接用 LINE 詢問。</div>';
-    showSync(true);
+    showSync(true); if (!deepDone) opnFail();
   } finally { }
 }
 function demoLoad() {
@@ -3217,7 +3218,7 @@ $('#inGrid').addEventListener('click', e => { const b = e.target.closest('[data-
 // ===== 每日行程文字版（12/4）：itin/<PDF檔案ID>.json 由 GitHub 每天從行程表 PDF 拆出來；拆不好的團照舊顯示 PDF =====
 let ITIDX = null, ITIDX_V = null; const ITC = {};
 // 1/2：客人訊號不好時讀檔會失敗 → 最多試 3 次；還是不行就下次再試，不要記成「沒有文字版」
-const getJ = (u, o, n = 3) => { const c = new AbortController(), h = setTimeout(() => c.abort(), 12000); return fetch(u, Object.assign({ signal: c.signal }, o)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).finally(() => clearTimeout(h)).catch(e => n > 1 ? new Promise(s => setTimeout(s, 900)).then(() => getJ(u, o, n - 1)) : Promise.reject(e)); };
+const getJ = (u, o, n = 3, ms = 12000) => { const c = new AbortController(), h = setTimeout(() => c.abort(), ms); return fetch(u, Object.assign({ signal: c.signal }, o)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).finally(() => clearTimeout(h)).catch(e => n > 1 ? new Promise(s => setTimeout(s, 900)).then(() => getJ(u, o, n - 1, ms)) : Promise.reject(e)); };
 const loadItIdx = () => ITIDX || (ITIDX = getJ('itin/index.json', { cache: 'no-cache' }).then(j => (ITIDX_V = j)).catch(() => { ITIDX = null; return {}; }));
 let PGX = null; const loadPg = () => PGX || (PGX = getJ('itin/pg/index.json', { cache: 'no-cache' }, 2).catch(() => { PGX = null; return {}; }));
 let PHOK = null, PHOK_V = {};   // 人工看過、確認沒放錯的照片才顯示；其他天用目的地代表照
@@ -3682,8 +3683,20 @@ function landS() {
   [60, 500, 1500].forEach(ms => setTimeout(() => { const b = $('#pkBan'); if (b && !moved && !vwId) b.scrollIntoView({ block: 'start' }); }, ms));
 }
 let deepDone = false;
+const opnOff = () => { $('#opn').hidden = true; clearTimeout(opnOff.t); };
+const opnLine = () => { const a = $('#opnL'), m = location.hash.match(/^#t=([^&]+)/); let id = ''; try { id = m ? decodeURIComponent(m[1]) : ''; } catch (e) {} a.href = lineMsg('你好，我想詢問' + ($('#opnT').textContent ? '【' + $('#opnT').textContent + '】' : '行程') + (id ? '（團號 ' + id + '）' : '')); a.hidden = false; };
+const opnFail = () => { if ($('#opn').hidden) return; clearTimeout(opnOff.t); $('#opn .spin').hidden = true; $('#opnS').textContent = '網路不太順，暫時打不開。'; $('#opnR').hidden = false; opnLine(); };
+if (!$('#opn').hidden) opnOff.t = setTimeout(() => { $('#opnS').textContent = '網路比較慢，還在載入…'; opnLine(); }, 9000);
+$('#opnX').addEventListener('click', () => { deepDone = true; try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} opnOff(); });
+$('#opnR').addEventListener('click', () => location.reload());
+addEventListener('hashchange', () => { if (/^#[tp]=/.test(location.hash) && PUB && !$('#vw').classList.contains('open')) { deepDone = false; openDeep._tried = 0; openDeep(); } });   // 網站已經開著、又點另一團的連結
 function openDeep() {
   if (deepDone || !PUB || openDeep._pending) return;
+  const want = location.hash.match(/^#([tp])=([^&]+)/);   // 手機存的舊資料裡沒有這一團 → 等最新的進來再開，不要直接放棄
+  if (want && PUBOLD === 1 && decodeURIComponent(want[2]).split(want[1] === 'p' ? ',' : '\n').some(id => !tById(id))) return;
+  openDeep1(); if (!openDeep._pending) opnOff();
+}
+function openDeep1() {
   dropCN();
   if (loadHash()) { if ($("#q").value.trim()) ensureKw(); deepDone = true; setup(); landS(); return; }
   deepDone = true;
@@ -3702,7 +3715,8 @@ function openDeep() {
   const id = decodeURIComponent(m[1]); let t = tById(id);
   if (!t && !openDeep._tried) { openDeep._tried = 1; openDeep._pending = 1; deepDone = false; fetchHid([id]).then(() => { openDeep._pending = 0; openDeep(); }); return; }
   if (t) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} openViewer(id); }
-  else $('#count').insertAdjacentHTML('beforebegin', '<div class="empty" style="margin-top:14px">這一團已經額滿或出發了，看看下面其他日期，或直接用 LINE 問我們。</div>');
+  else $('#count').insertAdjacentHTML('beforebegin', '<div class="empty" id="noT" style="margin-top:14px">這一團已經額滿或出發了，看看下面其他日期，或直接用 LINE 問我們。</div>');
+  if (!t) setTimeout(() => { const n = $('#noT'); if (n) n.scrollIntoView({ block: 'center' }); }, 300);
 }
 
 /* ---------- 手動匯入 ---------- */

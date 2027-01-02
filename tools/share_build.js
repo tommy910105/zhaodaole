@@ -47,7 +47,7 @@ function pickPic(ts, it, sig) {
     const to = '/#t=' + encodeURIComponent(t.id), f = path.join(DIR, t.id + '.html'); idx[t.id] = t.price;
     const out = `<!DOCTYPE html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(ti)}</title>
 <meta name="description" content="${esc(de)}"><meta property="og:title" content="${esc(ti)}"><meta property="og:description" content="${esc(de)}"><meta property="og:type" content="website"><meta property="og:site_name" content="找到了旅遊"><meta property="og:url" content="${SITE}/t/${t.id}"><meta property="og:image" content="${esc(img)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<script>try{sessionStorage.setItem('zdl-ref',document.referrer)}catch(e){}location.replace('/'+location.search+'${to.slice(1)}')</script></head><body><p><a href="${to}">${esc(ti)}</a></p></body></html>
+<script>try{sessionStorage.setItem('zdl-ref',document.referrer);sessionStorage.setItem('zdl-tt',document.title)}catch(e){}location.replace('/'+location.search+'${to.slice(1)}')</script></head><body><p><a href="${to}">${esc(ti)}</a></p></body></html>
 `;
     if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== out) { fs.writeFileSync(f, out); n++; }
   }
