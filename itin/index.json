@@ -29,11 +29,12 @@
 "1Mk4z0JlS90X07mOj-PGj1qK7yG0zx-iF": {
 "version": "2026-06-08 15:36",
 "v": 8,
-"ok": false,
-"why": "天數 3≠5、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "2. 歡樂帛琉五日遊-中華航空.pdf",
-"photos": 0,
-"days": 0
+"photos": 3,
+"days": 5
 },
 "1gh4_kzbLf0lWmzAoJY7gy_X7MhsK7Sg-": {
 "version": "2026-12-28 16:11",
@@ -236,20 +237,22 @@
 "1-E0FScexS-ZFw53sE4_csygUgCEGalXk": {
 "version": "2026-12-16 14:04",
 "v": 8,
-"ok": false,
-"why": "抓不到每天的行程",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "豪華中越秘境9日-星宇航空.pdf",
-"photos": 0,
-"days": 0
+"photos": 4,
+"days": 9
 },
 "12NtDEFuUyCua-lXw1uMLVEUf14NwqdCN": {
 "version": "2026-12-22 08:53",
 "v": 8,
-"ok": false,
-"why": "天數 17≠15、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "[早班機]豪華土耳其15日*送熱氣球-土航.pdf",
-"photos": 0,
-"days": 0
+"photos": 14,
+"days": 15
 },
 "1n2nrDpMMLCp_0NaSJZOc-qKuyxEXH60Z": {
 "version": "2026-12-02 15:46",
@@ -317,11 +320,12 @@
 "1Lk-HRCEmBjn_l5DTdeKM_5ijkPE2AT6Z": {
 "version": "2026-10-06 14:45",
 "v": 8,
-"ok": false,
-"why": "第3天沒有住宿",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "(CI華航晚晚)精彩花現四國溫泉五日.pdf",
-"photos": 0,
-"days": 0
+"photos": 16,
+"days": 5
 },
 "1YOZsu-78OpgGveadtHliMgBH-_gmyhZ9": {
 "version": "2026-12-02 14:29",
@@ -389,11 +393,12 @@
 "1GpNvoCfox9SywTsmiKjn9190XqBBCGG6": {
 "version": "2026-12-30 18:27",
 "v": 8,
-"ok": false,
-"why": "天數 12≠10、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "華航直飛 超值[西歐10天].pdf",
-"photos": 0,
-"days": 0
+"photos": 11,
+"days": 10
 },
 "1l5Nj9wSPfsZNBd0rBIzC1ZFDuNEOsIgb": {
 "version": "2026-11-18 16:11",
@@ -425,11 +430,12 @@
 "1VS005sGlUpS2RVzO0yX_I6vVg9_LJYUm": {
 "version": "2026-09-22 08:18",
 "v": 8,
-"ok": false,
-"why": "天數 19≠15、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "(--) 馬德里進、巴賽出[西班牙、葡萄牙15日] *國航CA.pdf",
-"photos": 0,
-"days": 0
+"photos": 12,
+"days": 15
 },
 "1tlpszLNW-p4_HexSHge9w9VQzHxOO92m": {
 "version": "2026-10-29 09:42",
@@ -443,6 +449,7 @@
 "1APgvUoeAGOHjvo_RsbH6BXKWUdOXpVHA": {
 "version": "2026-09-30 00:09",
 "v": 8,
+"fx": 2,
 "ok": false,
 "why": "天數 4≠15、天數不連續",
 "name": "(1、2、3) 11-3月 精彩[雙國家公園-克斯15日]*國航CA.pdf",
@@ -452,11 +459,12 @@
 "162uS-GDWG19thhRsCKhFbtKO6RoboBFB": {
 "version": "2026-11-23 15:03",
 "v": 8,
-"ok": false,
-"why": "天數 19≠15、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "2027年1-3月 (--) 羅弗敦島極光15日-斯德哥爾摩進 哥本哈根出*國航",
-"photos": 0,
-"days": 0
+"photos": 17,
+"days": 15
 },
 "1uil6onRfMnXEnxNYRMmBjl3xaFihKRRY": {
 "version": "2026-12-31 10:22",
@@ -470,8 +478,9 @@
 "1KXO9RK6yXFlmMEHX3GaelZd0hP3SKnz5": {
 "version": "2026-12-28 16:19",
 "v": 8,
+"fx": 2,
 "ok": false,
-"why": "天數不連續",
+"why": "天數 4≠5、天數不連續",
 "name": "(7G星悅)九州霧冰點燈溫泉五日.pdf",
 "photos": 0,
 "days": 0
@@ -497,11 +506,12 @@
 "1gXTpuKPMOqvN60f1fVQod29rRVHWT1xP": {
 "version": "2026-12-09 13:50",
 "v": 8,
-"ok": false,
-"why": "天數 7≠8",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "1. 精彩北越全覽8日遊-台中出發.pdf",
-"photos": 0,
-"days": 0
+"photos": 10,
+"days": 8
 },
 "1pFkk7RCqo8d8PvD1erY7IcZQxylqljx5": {
 "version": "2026-09-09 16:05",
@@ -596,11 +606,12 @@
 "1d1BLcgtXnfhVDikrxlOyBfytBIqW1XT0": {
 "version": "2026-12-30 18:00",
 "v": 8,
-"ok": false,
-"why": "天數 3≠5",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "02月4.5.6釜山「超值」五日.pdf",
-"photos": 0,
-"days": 0
+"photos": 4,
+"days": 5
 },
 "1kRZam8HIt5_NJRu2PK3ejUbXSLb1pDRJ": {
 "version": "2026-12-30 18:00",
@@ -785,11 +796,12 @@
 "1WqMt5XMnivcReHm2TkQaxdb50sDTB7bi": {
 "version": "2026-12-11 11:38",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "豪華澳洲雪梨6日*吉祥 HO.pdf",
-"photos": 0,
-"days": 0
+"photos": 3,
+"days": 6
 },
 "1CKG-yFjnw4j9KuBLMOao8jcSNSx_KcUr": {
 "version": "2026-11-11 16:57",
@@ -803,6 +815,7 @@
 "1iuG9tdHpjTfujx8GZvW0L2W6XQsFs5hv": {
 "version": "2026-12-02 14:18",
 "v": 8,
+"fx": 2,
 "ok": false,
 "why": "天數 5≠6、天數不連續",
 "name": "(CX國泰)東京超值溫泉六日.pdf",
@@ -839,11 +852,12 @@
 "1ThZtrewr5yo8gQDtfWP3molqI1U35-0P": {
 "version": "2026-12-30 18:01",
 "v": 8,
-"ok": false,
-"why": "天數 3≠5",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "釜山「超值」五日.pdf",
-"photos": 0,
-"days": 0
+"photos": 5,
+"days": 5
 },
 "1IubU6v87henM0HClpiPpF98DUdWTT-Tr": {
 "version": "2026-12-02 15:08",
@@ -866,11 +880,12 @@
 "1YvGHBB_FzLphIPiwNj_dvF2xpr6p0ATT": {
 "version": "2026-10-03 00:50",
 "v": 8,
-"ok": false,
-"why": "天數 14≠15、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "(1、2) 精彩南法15日* 國航CA 米蘭.pdf",
-"photos": 0,
-"days": 0
+"photos": 21,
+"days": 15
 },
 "1VXM8QV6xSzuwtndfw14QFkaFHhwvlcIW": {
 "version": "2026-12-22 09:44",
@@ -893,20 +908,22 @@
 "1jDHvD1lL8polCf4xCxRfTxMQ5jxp6fzN": {
 "version": "2026-12-09 13:50",
 "v": 8,
-"ok": false,
-"why": "天數 7≠8",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "1. 精彩北越全覽8日遊-台南出發.pdf",
-"photos": 0,
-"days": 0
+"photos": 8,
+"days": 8
 },
 "1oqoKf0ILH9KYAHoTrI1Zf_b4XEwlGzyY": {
 "version": "2026-12-04 14:57",
 "v": 8,
-"ok": false,
-"why": "天數 13≠9、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "1. 北中南越全覽9日-星宇航空(JX715+712).pdf",
-"photos": 0,
-"days": 0
+"photos": 11,
+"days": 9
 },
 "18laWeor3UsibC2kdDDJ7RD8nEjidj_-B": {
 "version": "2026-12-30 11:25",
@@ -947,11 +964,12 @@
 "1uZQmWJE08nMZMKS6ma8IXF-3wE2WuXyv": {
 "version": "2026-12-30 18:27",
 "v": 8,
-"ok": false,
-"why": "天數 13≠11、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "華航直飛 超值[西歐11天].pdf",
-"photos": 0,
-"days": 0
+"photos": 13,
+"days": 11
 },
 "1puYBYc-_KBHpNHVDRYgkBryv70kNyym2": {
 "version": "2026-12-03 14:28",
@@ -992,11 +1010,12 @@
 "1LkMTdKBGG8M4Es404qmIIQuSfegFni1g": {
 "version": "2026-08-19 17:09",
 "v": 8,
-"ok": false,
-"why": "天數 9≠10、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "[精彩]東航-埃及尼羅河古文明10日*桃出松回.pdf",
-"photos": 0,
-"days": 0
+"photos": 6,
+"days": 10
 },
 "1SlfhTDohQQvqU4PDX4zE6_dJnTCxfbqP": {
 "version": "2026-12-03 15:43",
@@ -1091,11 +1110,12 @@
 "1_OzgPh12jCCF2iGyGd5JQuHofvLhsOiJ": {
 "version": "2026-12-03 11:26",
 "v": 8,
-"ok": false,
-"why": "天數 11≠12、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "紐西蘭南北島精彩12天(星宇航空).pdf",
-"photos": 0,
-"days": 0
+"photos": 14,
+"days": 12
 },
 "1sZfRB8jXQFZtPt38tWTyEO79NuTx6eHS": {
 "version": "2026-09-30 08:26",
@@ -1109,11 +1129,12 @@
 "1vsg_DizN-bEVYDPi_P3XPHfFAe8H8_h4": {
 "version": "2026-09-15 15:15",
 "v": 8,
-"ok": false,
-"why": "天數 14≠10、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "(2)精彩x花季[荷比法10天]CA 國航- 布魯塞爾.pdf",
-"photos": 0,
-"days": 0
+"photos": 10,
+"days": 10
 },
 "1iqCXGxh92XyRbmveuJHKpUtIA_xEndo2": {
 "version": "2026-11-30 13:45",
@@ -1199,11 +1220,12 @@
 "1JkNMLHcKjRYzx3Ix5s4FIy_wh1qk3Wad": {
 "version": "2026-09-15 15:16",
 "v": 8,
-"ok": false,
-"why": "天數 14≠10、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "精彩x花季[荷比法10天]CA 國航- 布魯塞爾.pdf",
-"photos": 0,
-"days": 0
+"photos": 10,
+"days": 10
 },
 "11mM1owZJXTaKNMpTv0RI5-6cXbXbPBIc": {
 "version": "2026-12-30 17:59",
@@ -1298,6 +1320,7 @@
 "1ln4Cb3rSTy7c-h0NZpQfyan2seUgcXz7": {
 "version": "2026-09-15 15:29",
 "v": 8,
+"fx": 2,
 "ok": false,
 "why": "天數 4≠15、天數不連續",
 "name": "4-8月 精彩[克羅埃西亞、斯洛維尼、波士尼亞15日]*國航CA(0915更新)",
@@ -1352,11 +1375,12 @@
 "15et3PwE-FS1jo1kxfZBxGzcNfEnM1DjN": {
 "version": "2026-11-17 13:34",
 "v": 8,
-"ok": false,
-"why": "天數 15≠11、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "(限0521.0820.1022出發)[歐洲河輪~里歐號] 河輪假期11日.pd",
-"photos": 0,
-"days": 0
+"photos": 14,
+"days": 11
 },
 "1htFCxN9mXZYhLFLuTs6OJul0ienz_4uP": {
 "version": "2026-12-01 16:27",
@@ -1424,11 +1448,12 @@
 "1kNyKRatwEJEY8PMgvOK0NjNOig1uRREN": {
 "version": "2026-12-04 13:28",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "6. 精彩峴港無購物六日遊-台灣虎航.pdf",
-"photos": 0,
-"days": 0
+"photos": 6,
+"days": 6
 },
 "1pJG8BEOhUcdFW5Mx1c3L2jWyskLDtEtk": {
 "version": "2026-12-04 13:27",
@@ -1451,11 +1476,12 @@
 "1Dd6VXQKZeTzTkZ8R7KbOOx3Df08slv-F": {
 "version": "2026-12-04 14:23",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "6. 精彩峴港無購物六日遊-高雄出發.pdf",
-"photos": 0,
-"days": 0
+"photos": 4,
+"days": 6
 },
 "14qqe3XDqL4J9vWOzJPjEMexm1ubKPt3p": {
 "version": "2026-12-04 14:19",
@@ -1505,11 +1531,12 @@
 "1i1lcfl-ONbijfM7rmgZG9_FJNvmFJ543": {
 "version": "2026-12-04 16:25",
 "v": 8,
-"ok": false,
-"why": "天數 8≠6、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "1. 超值富國島6日-星宇航空(JX705+706).pdf",
-"photos": 0,
-"days": 0
+"photos": 3,
+"days": 6
 },
 "1NCAUhsWfcCvYOc5zvgWbs5aSIafWBVXU": {
 "version": "2026-12-04 13:29",
@@ -1541,11 +1568,12 @@
 "1DflVsZGaiq02KX62SW4EJxGrA3g0LXBX": {
 "version": "2026-12-04 13:42",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "2. 精彩峴港無購物六日遊-台中出發-星宇.pdf",
-"photos": 0,
-"days": 0
+"photos": 6,
+"days": 6
 },
 "1YYB3t89NDI4zRN6pTyskFo5L0D-eaSPo": {
 "version": "2026-12-02 16:09",
@@ -1559,11 +1587,12 @@
 "1KHwU9Y8dcG2SDfmmhZ22gvb9v5AK13XD": {
 "version": "2026-12-04 16:32",
 "v": 8,
-"ok": false,
-"why": "天數 8≠6、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "3. 豪華富國島6日-星宇航空(JX705+706).pdf",
-"photos": 0,
-"days": 0
+"photos": 3,
+"days": 6
 },
 "1Ioz-kSAOxDIzskMTMkH2g2I4e_sOUlqx": {
 "version": "2026-12-28 16:27",
@@ -1676,11 +1705,12 @@
 "1agQEDbAtOPVgYG5H6W-C7VwlbCO-efw6": {
 "version": "2026-12-09 17:34",
 "v": 8,
-"ok": false,
-"why": "天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "(星悅-北九州進出)山陰山陽花季溫泉五日.pdf",
-"photos": 0,
-"days": 0
+"photos": 18,
+"days": 5
 },
 "1EiV5HqXLvQj14ylrq-NlJbwr7JQa-TwN": {
 "version": "2026-12-09 16:50",
@@ -1739,11 +1769,12 @@
 "1kfocgGkQMxZIpJ4wTUVQgcjeGGa4MVf3": {
 "version": "2026-12-10 16:56",
 "v": 8,
-"ok": false,
-"why": "天數 11≠13、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "紐西蘭南北島精彩13天(星宇航空).pdf",
-"photos": 0,
-"days": 0
+"photos": 16,
+"days": 13
 },
 "17-UAGcrYiyJiquEX4MXMZeHjlP6rRWku": {
 "version": "2026-12-29 16:04",
@@ -1766,11 +1797,12 @@
 "167uh7be40l2hWBy9eyTEm_VPndFAYRl0": {
 "version": "2026-12-11 09:16",
 "v": 8,
-"ok": false,
-"why": "天數 14≠10、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "精彩[北法10天]CA 國航 布魯塞爾.pdf",
-"photos": 0,
-"days": 0
+"photos": 9,
+"days": 10
 },
 "1DuCqkxzmxHPW1VsXi91qApScf42IovWH": {
 "version": "2026-12-29 16:04",
@@ -1784,11 +1816,12 @@
 "1IMZqQGEBRx--KPNWsNbUm_wKVJRcSnzT": {
 "version": "2026-12-21 13:28",
 "v": 8,
-"ok": false,
-"why": "天數 6≠7、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "豪華雪梨7日*星宇 JX.pdf",
-"photos": 0,
-"days": 0
+"photos": 7,
+"days": 7
 },
 "1LDJtL9KMY2MIXAVf5IUN2ZTPBvHwE262": {
 "version": "2026-12-02 14:22",
@@ -2009,11 +2042,12 @@
 "19AC-S_-UoAGbPpEn-Kr05v23Kj3B7c7s": {
 "version": "2026-12-17 15:57",
 "v": 8,
-"ok": false,
-"why": "天數 13≠9、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "精彩[冰島]極光之旅9日* 國航 CA 雷克雅維克.pdf",
-"photos": 0,
-"days": 0
+"photos": 5,
+"days": 9
 },
 "1U46stw1HPaPEacySg6r4wjvL1O6GBcfz": {
 "version": "2026-09-30 10:54",
@@ -2126,11 +2160,12 @@
 "1sORUMM9acQeGmQdfZvDJO05y72foigC0": {
 "version": "2026-12-04 13:53",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "6. 精彩峴港無購物六日遊-台中出發.pdf",
-"photos": 0,
-"days": 0
+"photos": 4,
+"days": 6
 },
 "14bUYRXibtdhq8Vr10Ue4vnn3-uTqLl4O": {
 "version": "2026-12-30 18:22",
@@ -2198,11 +2233,12 @@
 "1A8pC_mglNkb4NMLvyQzrEBZ26zO77m7k": {
 "version": "2026-09-15 15:16",
 "v": 8,
-"ok": false,
-"why": "天數 14≠10、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "精彩[荷比法10天]CA 國航- 布魯塞爾.pdf",
-"photos": 0,
-"days": 0
+"photos": 11,
+"days": 10
 },
 "1pR8TYCtSWn3u-4JHd6vyi1XqtdJwxTfF": {
 "version": "2026-12-22 15:30",
@@ -2297,11 +2333,12 @@
 "1klPNssbw6nZOOdUK21y7FVl6B6aUnf9C": {
 "version": "2026-12-09 13:50",
 "v": 8,
-"ok": false,
-"why": "天數 7≠8",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "1. 精彩北越全覽8日遊-高雄出發.pdf",
-"photos": 0,
-"days": 0
+"photos": 10,
+"days": 8
 },
 "1RGMJ8InqdtdegQFpph4gWlsZEZyW_Cpn": {
 "version": "2026-12-24 10:23",
@@ -2477,6 +2514,7 @@
 "1vCMl2umZdeShGzdphnTJG542hGQeCP2I": {
 "version": "2026-09-15 15:27",
 "v": 8,
+"fx": 2,
 "ok": false,
 "why": "天數 1≠15、天數不連續",
 "name": "9-10月 賞楓[克羅埃西亞、斯洛維尼、波士尼亞15日]*國航CA 米蘭進 慕尼",
@@ -2639,11 +2677,12 @@
 "1dWPpEwAdtrjupWkyKvtWv9ymh120-qpo": {
 "version": "2026-12-29 16:18",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "0203.0207過年限定_超值沙巴6日.pdf",
-"photos": 0,
-"days": 0
+"photos": 4,
+"days": 6
 },
 "1tepadHe1hKdrs0F2GGkAUURIjEWQsP8V": {
 "version": "2026-12-29 15:41",
@@ -2657,11 +2696,12 @@
 "1CYPJpcjO3N6Qd581LcIhcMjRqe6RYe3G": {
 "version": "2026-12-29 16:18",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "0204.0206.0208過年_超值沙巴6日.pdf",
-"photos": 0,
-"days": 0
+"photos": 4,
+"days": 6
 },
 "15QwDAShvHKFn_-DeHPsRnZXxZ0OshL-y": {
 "version": "2026-12-29 16:00",
@@ -2702,11 +2742,12 @@
 "1nu6mKWFheJi43vaJ6krAmY9wiicPZtxo": {
 "version": "2026-12-29 16:15",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "1.超值沙巴6日.pdf",
-"photos": 0,
-"days": 0
+"photos": 5,
+"days": 6
 },
 "1uLWSB9n0BxiU_CcqYUyB0TPNxGYlC61o": {
 "version": "2026-12-29 16:22",
@@ -2765,11 +2806,12 @@
 "1CN7gRjeK8xDR3pdWM5eg3ungtfpAnLCQ": {
 "version": "2026-12-29 16:23",
 "v": 8,
-"ok": false,
-"why": "天數 12≠8、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "3.古晉+汶萊8日.pdf",
-"photos": 0,
-"days": 0
+"photos": 10,
+"days": 8
 },
 "12zxt1OrW7Mgb_vemMJuiMqt03AGNP35g": {
 "version": "2026-12-29 16:04",
@@ -2792,11 +2834,12 @@
 "13A5CVgv4vwNSgVuCTflIwrFw4e3lePgt": {
 "version": "2026-12-29 16:16",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "2.精彩沙巴6日.pdf",
-"photos": 0,
-"days": 0
+"photos": 2,
+"days": 6
 },
 "16Fp9JIXI3ahJKKts-VTz3daxVktjJZbd": {
 "version": "2026-12-29 15:26",
@@ -2990,11 +3033,12 @@
 "1O32M9pZJ7cd2UQUEA785sH0-mw4M-y1D": {
 "version": "2026-12-30 09:27",
 "v": 8,
-"ok": false,
-"why": "天數 4≠8",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "清邁全覽8日.pdf",
-"photos": 0,
-"days": 0
+"photos": 11,
+"days": 7
 },
 "1D03OhbVRTDHAbdku8BQoI_E55gfCWoCg": {
 "version": "2026-12-30 09:14",
@@ -3080,11 +3124,12 @@
 "10ctbuEgTI1hhNRhrpCAze9lqtBCrxwAd": {
 "version": "2026-09-22 08:22",
 "v": 8,
-"ok": false,
-"why": "天數 19≠15、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "(--) 北歐15日-斯德哥爾摩進 哥本哈根出*國航CA.pdf",
-"photos": 0,
-"days": 0
+"photos": 11,
+"days": 15
 },
 "1jku8ZqI_CnBeOMBtEiXuIPx0iS1kdSK9": {
 "version": "2026-12-30 08:19",
@@ -3134,11 +3179,12 @@
 "1GIbVKgNCtx8zLyCn16-IBFJUI9nlRiwy": {
 "version": "2026-12-31 10:57",
 "v": 8,
-"ok": false,
-"why": "天數 8≠6、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "5. 精彩富國島6日-越捷航空.pdf",
-"photos": 0,
-"days": 0
+"photos": 3,
+"days": 6
 },
 "1YgnoEyf1RZxgcJAgkwO6f6nTmbW8XvFt": {
 "version": "2026-12-30 16:21",
@@ -3152,11 +3198,12 @@
 "1YTB6erKZJQ-9d5yfQDiDCFuR7saxY-0o": {
 "version": "2026-12-30 17:11",
 "v": 8,
-"ok": false,
-"why": "天數 19≠15、天數不連續",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "(1) 北歐15日-斯德哥爾摩進 哥本哈根出*國航CA.pdf",
-"photos": 0,
-"days": 0
+"photos": 9,
+"days": 15
 },
 "1AQqzYQrC7juPUN9toyuyyVXdEZosgJXZ": {
 "version": "2026-12-30 14:48",
@@ -3197,11 +3244,12 @@
 "1xDAC1huVqrPaDoReivda7pHMqdMOj7qy": {
 "version": "2026-12-31 10:17",
 "v": 8,
-"ok": false,
-"why": "天數 5≠6",
+"fx": 2,
+"ok": true,
+"why": "",
 "name": "6. 精彩峴港無購物六日遊-越旅-高雄出發.pdf",
-"photos": 0,
-"days": 0
+"photos": 4,
+"days": 6
 },
 "13aM4UJ4dTAnryQcwn5g03_ABHfPQGT5X": {
 "version": "2026-12-31 10:03",
@@ -3228,15 +3276,6 @@
 "why": "",
 "name": "2. 精彩峴港無購物五日遊-越旅-高雄出發.pdf",
 "photos": 4,
-"days": 5
-},
-"1ORiqrPChXzHzc5xWyZYetHMVuUYLSuyk": {
-"version": "2026-12-30 09:03",
-"v": 8,
-"ok": true,
-"why": "",
-"name": "1.亞航高出-樂活曼谷6日.pdf",
-"photos": 3,
 "days": 5
 },
 "1hLh2UuLWwhhw83SPQUsyJm1xwxTW73Vr": {
