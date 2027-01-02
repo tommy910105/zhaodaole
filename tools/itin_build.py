@@ -4,9 +4,10 @@
 # 輸出：itin/<PDF檔案ID>.json、itin/img/<PDF檔案ID>/*.webp、itin/index.json（版本，沒改版就不重讀）
 import hashlib, sys, os, re, io, json, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from itin_core import pymupdf, clean, rows_of, parse_days, DAY, DAY_PRE, cnum
+from itin_core import pymupdf, clean, rows_of, parse_days, DAY, DAY_PRE, DAYX, lab_of, cnum
 
 V = 8   # 改了解析規則就加 1，全部重讀
+FX = 2  # 只想讓「之前拆不成功」的重讀一次，就加 1（1/2：全形數字第６天、航班表的第1天第14天、標籤歪掉）
 
 def norm_digits(s):
     return re.sub('[０-９]', lambda c: chr(ord(c.group()) - 0xFEE0), s)
@@ -15,11 +16,11 @@ def row_text(r):
     return ' '.join(i[3] for i in r['items']).strip()
 
 def is_day_label(i):
-    return i[1] < 62 and (DAY.match(i[3].strip()) or DAY.match(i[3].replace(' ', '')) or DAY_PRE.match(i[3].strip()))
+    return i[1] < DAYX and lab_of(i)
 
 def first_day_index(rows):
     for k, r in enumerate(rows):
-        if any(is_day_label(i) for i in r['items']): return k
+        if not r.get('pre') and any(is_day_label(i) for i in r['items']): return k
     return None
 
 # ---------- 航班 ----------
@@ -142,9 +143,10 @@ def parse_optional(rows, k0):
 def day_labels(rows):
     labs = []
     for r in rows:
+        if r.get('pre'): continue
         for i in r['items']:
             if is_day_label(i):
-                m = DAY.match(i[3].strip()) or DAY.match(i[3].replace(' ', '')) or DAY_PRE.match(i[3].strip())
+                m = lab_of(i)
                 labs.append((r['p'], r['y'], cnum(m.group(1))))
     return labs
 
@@ -342,6 +344,8 @@ def build_one(pdf_path, file_id, meta, out_root, wiki=None):
     opt = parse_optional(rows, k0)
     probs = []
     want = meta.get('days')
+    bad = [q for q, d in enumerate(days) if d['n'] != q + 1]
+    if want and len(days) == want and len(bad) == 1 and bad[0] and days[bad[0]]['n'] == days[bad[0] - 1]['n']: days[bad[0]]['n'] = bad[0] + 1   # 行程表打錯一個天數（例：第4天寫了兩次）
     if not days: probs.append('抓不到每天的行程')
     if want and days and len(days) != want and not (len(days) == want - 1 and '機上' in days[-1].get('hotel', '')): probs.append(f'天數 {len(days)}≠{want}')   # 夜宿機上、隔天才到 → 行程表少寫一天是正常的
     nums = [d['n'] for d in days]
@@ -380,7 +384,7 @@ def main():
         if not fid or fid in need: continue
         need[fid] = {'name': p.get('name', ''), 'version': str(p.get('version', '')), 'days': t.get('days'), 'category': t.get('category', ''), 'dest': t.get('dest', '')}
     wiki = Wiki(os.path.join(out_root, 'photo_cache.json'))
-    todo = [f for f, m in need.items() if (idx.get(f) or {}).get('version') != m['version'] or (idx.get(f) or {}).get('v') != V]
+    todo = [f for f, m in need.items() if (idx.get(f) or {}).get('version') != m['version'] or (idx.get(f) or {}).get('v') != V or (not idx[f].get('ok') and idx[f].get('fx') != FX)]
     print(f'網站用到 {len(need)} 份行程表，這次要讀 {len(todo)} 份', flush=True)
     done = 0
     for fid in todo:
@@ -389,14 +393,14 @@ def main():
         try:
             r = requests.get('https://drive.usercontent.google.com/download', params={'id': fid, 'export': 'download', 'confirm': 't'}, timeout=180)
             if not r.content.startswith(b'%PDF'):
-                idx[fid] = {'version': m['version'], 'v': V, 'ok': False, 'why': '下載不到'}; done += 1; continue
+                idx[fid] = {'version': m['version'], 'v': V, 'fx': FX, 'ok': False, 'why': '下載不到'}; done += 1; continue
             path = '/tmp/itin.pdf'; open(path, 'wb').write(r.content)
             res = build_one(path, fid, m, out_root, wiki)
             json.dump(res, open(os.path.join(out_root, fid + '.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-            idx[fid] = {'version': m['version'], 'v': V, 'ok': res['ok'], 'why': '、'.join(res['probs'][:2]), 'name': m['name'][:40],
+            idx[fid] = {'version': m['version'], 'v': V, 'fx': FX, 'ok': res['ok'], 'why': '、'.join(res['probs'][:2]), 'name': m['name'][:40],
                         'photos': sum(len(d['img']) for d in res['days']), 'days': len(res['days'])}
         except Exception as e:
-            idx[fid] = {'version': m['version'], 'v': V, 'ok': False, 'why': '錯誤：' + str(e)[:80]}
+            idx[fid] = {'version': m['version'], 'v': V, 'fx': FX, 'ok': False, 'why': '錯誤：' + str(e)[:80]}
         done += 1
         if done % 10 == 0:
             json.dump(idx, open(idx_path, 'w'), ensure_ascii=False, indent=0); wiki.save()

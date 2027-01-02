@@ -33,6 +33,12 @@ jobs:
           MINUTES: '140'
           LIMIT: ${{ github.event.inputs.limit }}
         run: python tools/itin_build.py
+      - name: 行程表圖片版（拆不出文字的那幾份，轉成圖片放自己網站，客人不會被 Google Cookie 擋住）
+        continue-on-error: true
+        env:
+          API_URL: https://script.google.com/macros/s/AKfycbwsW3FBWyJ-yZiw6OrHiQSr2edNOTff7XGFr_6hNVi038vHfvYbj422yn2ewPud1sb2Jw/exec
+          OUT: itin
+        run: python tools/pages_build.py
       - name: 行程系列自動檢查（主題瀏覽：同一個行程的不同版本合成一張卡）
         continue-on-error: true
         env:

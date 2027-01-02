@@ -13,15 +13,29 @@ def cnum(s):
     if s[0]=='十': return 10+CN.get(s[1],0)
     if len(s)>1 and s[1]=='十': return CN[s[0]]*10+(CN.get(s[2],0) if len(s)>2 else 0)
     return 0
-DAY = re.compile(r'^第\s*([0-9一二三四五六七八九十]{1,3})\s*天$')
-DAY_PRE = re.compile(r'^第\s*([0-9一二三四五六七八九十]{1,3})\s*天\s+(\S.{3,})$')
+DAY = re.compile(r'^第\s*([0-9０-９一二三四五六七八九十]{1,3})\s*天$')
+DAY_PRE = re.compile(r'^第\s*([0-9０-９一二三四五六七八九十]{1,3})\s*天\s+(\S.+)$')
+DAYX = 66   # 「第8 天」有時會往右歪一點（1/2）
+def lab_of(i):
+    return DAY.match(i[3].strip()) or DAY.match(i[3].replace(' ', '')) or (DAY_PRE.match(i[3].strip()) if i[1] < 62 else None)
+def mark_pre(rows):
+    # 航班表也會寫「第1天、第14天」（1/2）：真正的每日行程是最後一段從第 1 天連著編下去的，前面的都不算
+    L = [(k, cnum(m.group(1))) for k, r in enumerate(rows) for i in r['items'] if i[1] < DAYX for m in [lab_of(i)] if m]
+    ones = [q for q, (k, n) in enumerate(L) if n == 1]
+    if len(ones) < 2: return
+    def run(q):
+        c = 1
+        while q + c < len(L) and L[q + c][1] == c + 1: c += 1
+        return c
+    best = max(ones, key=lambda q: (run(q), q))
+    for r in rows[:L[best][0]]: r['pre'] = True
 def rows_of(doc):
     out = []
     for pno, pg in enumerate(doc):
         L = []
         for b in pg.get_text('dict')['blocks']:
             for l in b.get('lines', []):
-                t = ''.join(s['text'] for s in l['spans']).strip()
+                t = re.sub(r'\s*\uf051\s*', '→', ''.join(s['text'] for s in l['spans'])).strip()   # 小飛機圖示 → 箭頭
                 if t: L.append([l['bbox'][1], l['bbox'][0], l['bbox'][3], t])
         L.sort()
         rows = []
@@ -33,13 +47,16 @@ def rows_of(doc):
         H = pg.rect.height
         rows = [r for r in rows if not (len(r['items']) == 1 and re.fullmatch(r'[-－\s]*\d{1,3}[-－\s]*|第?\s*\d+\s*頁|\d+\s*/\s*\d+', r['items'][0][3].strip()) and (r['y'] > H - 60 or r['y1'] < 50))]   # 頁碼
         out += rows
+    mark_pre(out)
     return out
 def parse_days(doc, rows):
     LABX = 56
     # 標籤
     for r in rows:
         r['lab'] = None; r['right'] = [i for i in r['items'] if i[1] >= LABX]; r['left'] = [i for i in r['items'] if i[1] < LABX]
+        for i in [i for i in r['right'] if i[1] < DAYX and DAY.match(i[3].replace(' ', ''))]: r['right'].remove(i); r['left'].append(i)
         for i in r['left']:
+            if r.get('pre'): break
             t = i[3].replace(' ', '')
             m = DAY.match(i[3].strip()) or DAY.match(t)
             if m: r['lab'] = ('day', cnum(m.group(1)), i); r['left'].remove(i); break
@@ -56,6 +73,7 @@ def parse_days(doc, rows):
                 r['left'].remove(i); r['right'].append(rest); r['right'].sort(key=lambda q: q[1]); i = lab; t = m2.group(1)
             if t in ('食', '餐', '餐食'): r['lab'] = ('meal', 0, i); r['left'].remove(i) if i in r['left'] else None; break
             if t in ('宿', '住宿', '住'): r['lab'] = ('stay', 0, i); r['left'].remove(i) if i in r['left'] else None; break
+        if r['lab'] and r['lab'][0] in ('meal', 'stay') and r['left'] and all(i[1] > 45 for i in r['left']): r['right'] = sorted(r['right'] + r['left'], key=lambda q: q[1]); r['left'] = []   # 住宿內容離「宿」字很近
     # 右欄連續的一串＝一格
     def cluster_around(k):
         r = rows[k]; ly = (r['lab'][2][0] + r['lab'][2][2]) / 2
@@ -83,6 +101,7 @@ def parse_days(doc, rows):
                 if not t: continue
                 if re.search(r'[。，；]', t) and '→' not in t: spill.append(t)
                 else: rl.append(t)
+            if not rl and spill and '。' not in ''.join(spill) and len(''.join(spill)) < 160: rl, spill = spill, []   # 整格都是用「，」隔開的景點（1/2）
             route = clean(' '.join(rl))
             m = re.search(r'【[^【】→]*】[^→\-~～]{6,}$', route)   # 「→飯店【人氣景點小樽運河】北海道的…」：從【開始是說明
             if m and m.start() > 0: spill.insert(0, route[m.start():]); route = route[:m.start()].strip()
@@ -130,6 +149,8 @@ def parse_days(doc, rows):
                 if rr['p'] != prev['p'] or rr['y'] - prev['y1'] > 22: break
                 t = ' '.join(i[3] for i in rr['items'] if not (rr['lab'] and i is rr['lab'][2]))
                 if '→' in t or re.match(r'^飯店\s*[→\-]', t): break
+                nx = rows[j + 1] if j + 1 < len(rows) else None
+                if nx and nx['lab'] and nx['lab'][0] == 'day' and nx['p'] == rr['p'] and nx['y'] < rr['y1']: break   # 下一天的路線（和「第N天」同一列，只是字比較高）
                 if t: hl.append(t)
                 used.add(j); prev = rr; j += 1
             cur['hotel'] = clean(' '.join(hl))
